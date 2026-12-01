@@ -2,8 +2,9 @@ name: Auto News Publisher (The Adhikar India)
 
 on:
   schedule:
-    # Runs automatically every 3 hours (UTC)
-    - cron: '0 */3 * * *'
+    # Off-minute cron every 3 hours (UTC) to avoid GitHub Actions :00 queue drops
+    # Fires at 00:23, 03:23, 06:23, 09:23, 12:23, 15:23, 18:23, 21:23 UTC
+    - cron: '23 */3 * * *'
   workflow_dispatch:
     inputs:
       max_posts:
@@ -38,8 +39,20 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Cache Playwright Chromium browser
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
       - name: Install Playwright Chromium & OS dependencies
-        run: npx playwright install --with-deps chromium
+        run: |
+          if [ "${{ steps.playwright-cache.outputs.cache-hit }}" != "true" ]; then
+            npx playwright install --with-deps chromium
+          else
+            npx playwright install-deps chromium
+          fi
 
       - name: Ensure clean transparent brand logo
         run: npm run process-logo
