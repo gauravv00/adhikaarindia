@@ -1,10 +1,7 @@
 name: Auto News Publisher (The Adhikar India)
 
 on:
-  schedule:
-    # Off-minute cron every 3 hours (UTC) to avoid GitHub Actions :00 queue drops
-    # Fires at 00:23, 03:23, 06:23, 09:23, 12:23, 15:23, 18:23, 21:23 UTC
-    - cron: '23 */3 * * *'
+  # Triggered on exact schedule via cron-job.org (and manually via Run workflow)
   workflow_dispatch:
     inputs:
       max_posts:
