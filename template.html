@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, initial-scale=1.0" />
+  <title>The Adhikar India — Instagram News Post Template</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 1080px;
+      height: 1350px;
+      overflow: hidden;
+      background-color: #000000;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .canvas {
+      position: relative;
+      width: 1080px;
+      height: 1350px;
+      overflow: hidden;
+      background-color: #111111;
+    }
+
+    /* Layer 1: Full-bleed dynamic news photo */
+    .bg-image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      display: block;
+      z-index: 1;
+    }
+
+    /* Layer 2: Smooth bottom dark linear gradient for crisp text & logo readability */
+    .gradient-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: linear-gradient(
+        to top,
+        rgba(0, 0, 0, 0.96) 0%,
+        rgba(0, 0, 0, 0.78) 28%,
+        rgba(0, 0, 0, 0) 62%
+      );
+    }
+
+    /* Layer 3: Top-left red category badge */
+    .category-badge {
+      position: absolute;
+      top: 84px;
+      left: 108px;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 58px;
+      padding: 10px 22px;
+      background-color: #DE192A;
+      color: #FFFFFF;
+      font-size: 31px;
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: 0.015em;
+      text-transform: uppercase;
+      border-radius: 0;
+      white-space: nowrap;
+      max-width: 560px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Layer 4: Top-right downward arrow + Read more */
+    .read-more {
+      position: absolute;
+      top: 88px;
+      right: 85px;
+      height: 58px;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: 13px;
+      color: #000000;
+      font-size: 35px;
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .read-more.light-mode {
+      color: #FFFFFF;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+    }
+
+    .read-more-arrow {
+      width: 48px;
+      height: 48px;
+      display: block;
+      flex-shrink: 0;
+      transform: translateY(1px);
+    }
+
+    .read-more.light-mode .read-more-arrow {
+      filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.55));
+    }
+
+    /* Layer 5: Bottom centered headline + subheadline block */
+    .text-block {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 162px;
+      padding: 0 70px;
+      z-index: 4;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .headline {
+      color: #FFFFFF;
+      font-size: 51px;
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: 0.032em;
+      text-transform: uppercase;
+      max-width: 940px;
+      text-wrap: balance;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .subheadline {
+      margin-top: 24px;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 28px;
+      font-weight: 300;
+      line-height: 1.44;
+      letter-spacing: 0.01em;
+      max-width: 750px;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Layer 6: Bottom-left brand logo */
+    .brand-logo {
+      position: absolute;
+      bottom: 54px;
+      left: 84px;
+      width: 186px;
+      height: auto;
+      z-index: 4;
+      display: block;
+      object-fit: contain;
+      user-select: none;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas" id="canvas">
+    <img
+      id="bg-image"
+      class="bg-image"
+      src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1080' height='1350'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23e7e3de'/%3E%3Cstop offset='60%25' stop-color='%239c938a'/%3E%3Cstop offset='100%25' stop-color='%231d1917'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1080' height='1350' fill='url(%23g)'/%3E%3C/svg%3E"
+      alt="News visual"
+    />
+
+    <div class="gradient-overlay"></div>
+
+    <div id="category-badge" class="category-badge">NEWS UPDATE</div>
+
+    <div id="read-more" class="read-more">
+      <svg
+        class="read-more-arrow"
+        viewBox="0 0 48 48"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        <path
+          d="M24 6V39M10 25L24 39L38 25"
+          stroke="currentColor"
+          stroke-width="6.5"
+          stroke-linecap="square"
+          stroke-linejoin="miter"
+        />
+      </svg>
+      <span>Read more</span>
+    </div>
+
+    <div class="text-block">
+      <h1 id="headline" class="headline">PM MODI INTERACTS WITH ALSTOM CEO MARTIN SION</h1>
+      <p id="subheadline" class="subheadline">Urging global tech giants to collaborate directly with India's youth</p>
+    </div>
+
+    <img
+      id="brand-logo"
+      class="brand-logo"
+      src="./assets/logo-clean.png"
+      alt="The Adhikar India"
+    />
+  </div>
+
+  <script>
+    /**
+     * Fit an element to at most `maxLines` lines by gently stepping down font-size if needed.
+     */
+    function fitToLines(el, maxLines, minFontPx) {
+      const style = window.getComputedStyle(el);
+      let fontSize = parseFloat(style.fontSize);
+      const lineHeightRatio = parseFloat(style.lineHeight) / fontSize || 1.2;
+
+      // Temporarily disable clamp so scrollHeight reflects true unwrapped height
+      el.style.webkitLineClamp = 'unset';
+      el.style.overflow = 'visible';
+
+      while (fontSize > minFontPx) {
+        const maxHeight = Math.ceil(fontSize * lineHeightRatio * maxLines + 4);
+        if (el.scrollHeight <= maxHeight) break;
+        fontSize -= 2;
+        el.style.fontSize = `${fontSize}px`;
+      }
+
+      el.style.webkitLineClamp = String(maxLines);
+      el.style.overflow = 'hidden';
+    }
+
+    /**
+     * Automatically adapts the top-right "Read more" contrast if the photo's top-right region is dark.
+     */
+    function adaptTopRightContrast(imgEl, readMoreEl, forceMode) {
+      if (forceMode === 'light') {
+        readMoreEl.classList.add('light-mode');
+        return;
+      }
+      if (forceMode === 'dark') {
+        readMoreEl.classList.remove('light-mode');
+        return;
+      }
+      try {
+        const sampleCanvas = document.createElement('canvas');
+        sampleCanvas.width = 108;
+        sampleCanvas.height = 135;
+        const ctx = sampleCanvas.getContext('2d');
+        // Compute cover-fit crop equivalent for 1080x1350 -> 108x135
+        const iw = imgEl.naturalWidth || 1080;
+        const ih = imgEl.naturalHeight || 1350;
+        const targetRatio = 1080 / 1350;
+        const imgRatio = iw / ih;
+        let sx = 0, sy = 0, sw = iw, sh = ih;
+        if (imgRatio > targetRatio) {
+          sw = ih * targetRatio;
+          sx = (iw - sw) / 2;
+        } else {
+          sh = iw / targetRatio;
+          sy = (ih - sh) / 2;
+        }
+        ctx.drawImage(imgEl, sx, sy, sw, sh, 0, 0, 108, 135);
+        // Sample top-right area where "↓ Read more" sits (x: 72..100, y: 7..16)
+        const pixels = ctx.getImageData(72, 7, 28, 10).data;
+        let lumSum = 0;
+        const count = pixels.length / 4;
+        for (let i = 0; i < pixels.length; i += 4) {
+          lumSum += 0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2];
+        }
+        const avgLum = lumSum / count;
+        if (avgLum < 85) {
+          readMoreEl.classList.add('light-mode');
+        } else {
+          readMoreEl.classList.remove('light-mode');
+        }
+      } catch (_) {
+        // Cross-origin image without CORS headers: keep default dark style
+      }
+    }
+
+    /**
+     * Inject dynamic post content into the template.
+     */
+    window.setPostData = async function setPostData(data = {}) {
+      const badgeEl = document.getElementById('category-badge');
+      const headlineEl = document.getElementById('headline');
+      const subheadlineEl = document.getElementById('subheadline');
+      const bgImgEl = document.getElementById('bg-image');
+      const logoEl = document.getElementById('brand-logo');
+      const readMoreEl = document.getElementById('read-more');
+
+      if (data.category) {
+        badgeEl.textContent = String(data.category).trim().toUpperCase();
+      }
+      if (data.headline) {
+        headlineEl.style.fontSize = '51px';
+        headlineEl.textContent = String(data.headline).trim().toUpperCase();
+      }
+      if (typeof data.subheadline === 'string') {
+        subheadlineEl.style.fontSize = '28px';
+        subheadlineEl.textContent = data.subheadline.trim();
+        subheadlineEl.style.display = data.subheadline.trim() ? '-webkit-box' : 'none';
+      }
+
+      const loadImage = (el, src) =>
+        new Promise((resolve, reject) => {
+          if (!src) return resolve();
+          el.onload = () => resolve();
+          el.onerror = (err) => reject(new Error(`Failed to load image: ${src}`));
+          el.src = src;
+        });
+
+      if (data.imageUrl) {
+        await loadImage(bgImgEl, data.imageUrl);
+      }
+      if (data.logoUrl) {
+        await loadImage(logoEl, data.logoUrl);
+      }
+
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+
+      fitToLines(headlineEl, 2, 34);
+      fitToLines(subheadlineEl, 2, 20);
+      adaptTopRightContrast(bgImgEl, readMoreEl, data.readMoreMode);
+    };
+  </script>
+</body>
+</html>

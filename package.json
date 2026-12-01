@@ -1,0 +1,26 @@
+{
+  "name": "adhikar-news-bot",
+  "version": "1.0.0",
+  "description": "Zero-cost automated Instagram news publishing pipeline for The Adhikar India",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "auto": "node index.js --auto",
+    "dry-run": "node index.js --dry-run",
+    "process-logo": "node scripts/process-logo.js",
+    "verify-template": "node scripts/render-template-check.js"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "cheerio": "^1.0.0",
+    "cloudinary": "^2.5.1",
+    "dotenv": "^16.4.7",
+    "playwright": "^1.50.0",
+    "rss-parser": "^3.13.0",
+    "sharp": "^0.33.5"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
