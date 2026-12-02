@@ -151,14 +151,24 @@ async function enrichFromArticlePage(articleUrl) {
     );
 
     const paragraphs = [];
+    const seenParagraphs = new Set();
+    const boilerplateRe =
+      /^(subscribe|sign up|read more|also read|published\s*-|updated\s*-|follow us|download the|click here|advertisement|copyright)/i;
+
     $('article p, main p, .articlebodycontent p, .story-element-text p, p').each((_, el) => {
       const text = cleanText($(el).text());
-      if (text.length >= 60 && paragraphs.length < 4) {
+      if (
+        text.length >= 55 &&
+        !boilerplateRe.test(text) &&
+        !seenParagraphs.has(text) &&
+        paragraphs.length < 9
+      ) {
+        seenParagraphs.add(text);
         paragraphs.push(text);
       }
     });
 
-    const excerpt = [ogDescription, ...paragraphs].filter(Boolean).join(' ').slice(0, 1800);
+    const excerpt = [ogDescription, ...paragraphs].filter(Boolean).join('\n\n').slice(0, 3600);
 
     return { resolvedUrl: finalUrl, imageUrl, excerpt };
   } catch {
