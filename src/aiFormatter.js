@@ -1,6 +1,46 @@
 import { GoogleGenAI, Type } from '@google/genai';
 import { config, requireEnv } from './config.js';
 
+const VIRAL_SELECTOR_SCHEMA = {
+  type: Type.OBJECT,
+  properties: {
+    selected: {
+      type: Type.ARRAY,
+      description: 'Top viral-worthy stories sorted from highest viral_score to lowest.',
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          index: {
+            type: Type.INTEGER,
+            description: 'The 0-based index of the article from the provided list.',
+          },
+          viral_score: {
+            type: Type.INTEGER,
+            description: 'Virality score from 1 to 10 for Indian Instagram audiences.',
+          },
+          reason: {
+            type: Type.STRING,
+            description: 'Short 1-line reason why this story can go viral on Instagram.',
+          },
+        },
+        required: ['index', 'viral_score', 'reason'],
+      },
+    },
+  },
+  required: ['selected'],
+};
+
+const VIRAL_SELECTOR_INSTRUCTION = `You are the Viral Growth Editor for "The Adhikar India" (@theadhikarindia), an Indian digital news page on Instagram.
+
+Your job is to filter a list of fresh news headlines and select ONLY stories that have genuine viral potential (high saves, shares, comments, and broad Indian public interest).
+
+SCORING GUIDE (1-10):
+- 9-10 (Must-post viral): Nationwide impact or huge debate — fuel/LPG/gold/tax/RBI/EMI/salary shocks, major Supreme Court or landmark High Court orders, major Parliament/national policy shifts, massive aviation/railway/tech/AI/UPI disruptions, major India geopolitics/security breakthroughs, or huge trending public-interest controversies.
+- 7-8 (Strong viral): Broad national appeal, clear consumer/youth/citizen impact, sharp drama or surprising verified numbers that people will share on Stories or debate in comments.
+- 1-6 (SKIP — DO NOT SELECT): Dry bureaucratic press releases, routine political speeches without concrete news, obscure local district events, minor corporate filings, routine diplomatic meetings, or low-interest procedural updates.
+
+Return up to 8 top stories sorted by viral_score descending. Be strict and selective — only give 7+ to stories that truly deserve to be on a viral Indian Instagram news feed.`;
+
 const EDITORIAL_SCHEMA = {
   type: Type.OBJECT,
   properties: {
@@ -21,7 +61,7 @@ const EDITORIAL_SCHEMA = {
     instagram_caption: {
       type: Type.STRING,
       description:
-        'Detailed, completely rephrased, viral-structured Instagram news caption (900-1600 chars, max 2100 chars) with a scroll-stopping hook, rephrased story summary, 4-5 detailed 🔹 key takeaway bullets, a "Why It Matters" angle, an engaging comment/share CTA question, Source credit, @theadhikarindia follow line, and 10-14 targeted hashtags.',
+        'Detailed, completely rephrased, viral-structured Instagram news caption (900-1600 chars, max 2100 chars). STRICTLY minimal emojis (max 1-2 in the entire caption, NO emoji bullets — use plain • bullets). EVERY new sentence MUST start on a new line for crisp mobile readability.',
     },
   },
   required: ['category_tag', 'headline', 'subheadline', 'instagram_caption'],
@@ -35,7 +75,9 @@ STRICT FACTUAL GROUNDING RULES (NON-NEGOTIABLE):
 3. Keep the journalism credible, balanced, and trustworthy — make it gripping and share-worthy through sharp framing, vivid active verbs, and crystal-clear storytelling, NEVER through fake clickbait or fabrication.
 4. COMPLETELY REPHRASE everything in your own fresh, modern, punchy voice. Do NOT copy-paste sentences verbatim from the raw title or RSS excerpt.
 
-HOW TO MAKE THE HEADLINE & CAPTION GO VIRAL:
+STRICT STYLE & FORMATTING RULES:
+- MINIMAL EMOJIS: Use at most 1 to 2 subtle emojis in the ENTIRE caption (for example, 1 subtle emoji on the opening hook or closing CTA — ZERO emojis on bullet points, ZERO emojis on headings like "Why it matters:"). Keep the aesthetic sleek, sharp, and editorial.
+- ONE SENTENCE PER LINE: EVERY single new sentence in the caption MUST start on a brand-new line (separated by a newline). Never combine 2 or 3 sentences together into one dense paragraph.
 - category_tag: 1 to 2 uppercase words ONLY (e.g., "BREAKING", "NEWS UPDATE", "POLICY", "ECONOMY", "NATIONAL", "GOVERNANCE", "DIPLOMACY").
 - headline (STRICTLY UNDER 55 CHARACTERS, ALL CAPS, NO EMOJIS, NO TRAILING PERIOD):
   • Write like a front-page viral Instagram news card that stops mid-scroll.
@@ -44,12 +86,12 @@ HOW TO MAKE THE HEADLINE & CAPTION GO VIRAL:
 - subheadline (STRICTLY UNDER 85 CHARACTERS, sentence case, NO EMOJIS):
   • Immediately answer "Why does this matter to everyday Indians?" with crisp, punchy context.
 - instagram_caption (TARGET 900 to 1,600 CHARACTERS; STRICTLY UNDER 2,100 CHARACTERS):
-  Structure with clean line breaks so it reads effortlessly on mobile:
-  1) HOOK LINE: 1 bold, scroll-stopping opening sentence with 1 fitting emoji (e.g. 🚨, ⚡, 🇮🇳, 🏛️, 📉) that hooks readers before Instagram's "...more" cut-off.
-  2) THE FULL STORY: Blank line + 2-3 punchy, completely rephrased sentences explaining what happened and the core context in clear, human language.
-  3) KEY HIGHLIGHTS: Blank line + 4 to 5 detailed, scannable bullet points starting with "🔹 " covering every major verified fact, number, decision, or official statement from the source.
-  4) WHY IT MATTERS: Blank line + 1 short, sharp takeaway ("💡 Why it matters: ...") connecting the news to citizens, consumers, markets, or India's future (using only grounded facts).
-  5) ENGAGEMENT CTA: Blank line + a smart, neutral, conversation-starting question that drives comments + a brief share/save nudge (e.g., "What's your take on this move? Tell us in the comments 👇 | Share this with someone who should know 📲").
+  Structure cleanly with blank lines between sections and EVERY new sentence on its own new line:
+  1) HOOK LINE: 1 bold, scroll-stopping opening sentence (at most 1 subtle emoji or none) that hooks readers before Instagram's "...more" cut-off.
+  2) THE FULL STORY: Blank line + 2 to 3 punchy, completely rephrased sentences — EACH sentence on its own new line — explaining what happened in clear, gripping language.
+  3) KEY HIGHLIGHTS: Blank line + 4 to 5 detailed, scannable bullet points starting with plain "• " (NO emoji bullets, 1 crisp sentence per bullet) covering every major verified fact, number, decision, or official statement from the source.
+  4) WHY IT MATTERS: Blank line + "Why it matters:" followed on the next line by 1 to 2 sharp sentences (each on its own new line) connecting the news to everyday Indians, markets, or governance (grounded strictly in the source).
+  5) ENGAGEMENT CTA: Blank line + a sharp, neutral, debate-sparking question on its own line, followed on a new line by a brief share/save line (use at most 1 subtle emoji here only if total caption emojis stays <= 2).
   6) ATTRIBUTION & HASHTAGS:
      • Blank line + "Source: <Publication Name>"
      • "Follow @theadhikarindia for crisp, fact-checked Indian news every day."
@@ -96,7 +138,15 @@ function normalizeEditorial(parsed, article) {
   };
 }
 
-async function generateWithFallback(ai, prompt) {
+async function generateWithFallback(
+  ai,
+  prompt,
+  {
+    systemInstruction = SYSTEM_INSTRUCTION,
+    responseSchema = EDITORIAL_SCHEMA,
+    temperature = 0.55,
+  } = {}
+) {
   const fallbackModels = [
     config.geminiModel,
     'gemini-3.5-flash',
@@ -115,10 +165,10 @@ async function generateWithFallback(ai, prompt) {
           model,
           contents: prompt,
           config: {
-            systemInstruction: SYSTEM_INSTRUCTION,
-            temperature: 0.55,
+            systemInstruction,
+            temperature,
             responseMimeType: 'application/json',
-            responseSchema: EDITORIAL_SCHEMA,
+            responseSchema,
             httpOptions: { timeout: 25000 },
           },
         });
@@ -157,6 +207,59 @@ async function generateWithFallback(ai, prompt) {
   }
 
   throw lastErr || new Error('All Gemini models failed to generate editorial content.');
+}
+
+/**
+ * Ranks fresh, unposted RSS articles and returns ONLY those with strong viral potential
+ * (viral_score >= minScore), ordered from highest virality to lowest.
+ */
+export async function selectMostViralCandidates(
+  articles,
+  { minScore = Number(process.env.MIN_VIRAL_SCORE || 7), maxInspect = 30 } = {}
+) {
+  requireEnv(['GEMINI_API_KEY']);
+
+  const pool = articles.slice(0, maxInspect);
+  if (pool.length === 0) return [];
+
+  const ai = new GoogleGenAI({ apiKey: config.geminiApiKey });
+
+  const listText = pool
+    .map((a, idx) => `[${idx}] (${a.source}) ${a.title}${a.summary ? ` — ${a.summary.slice(0, 140)}` : ''}`)
+    .join('\n');
+
+  const prompt = [
+    `Evaluate these ${pool.length} fresh Indian news candidates and pick ONLY the top viral-worthy stories (viral_score >= ${minScore} out of 10) for @theadhikarindia on Instagram:`,
+    '',
+    listText,
+  ].join('\n');
+
+  const response = await generateWithFallback(ai, prompt, {
+    systemInstruction: VIRAL_SELECTOR_INSTRUCTION,
+    responseSchema: VIRAL_SELECTOR_SCHEMA,
+    temperature: 0.25,
+  });
+
+  const parsed = JSON.parse((response.text || '{}').trim());
+  const ranked = Array.isArray(parsed.selected) ? parsed.selected : [];
+
+  const seen = new Set();
+  const viralArticles = [];
+
+  for (const item of ranked.sort((a, b) => (b.viral_score || 0) - (a.viral_score || 0))) {
+    const idx = Number(item.index);
+    const score = Number(item.viral_score || 0);
+    if (!Number.isInteger(idx) || idx < 0 || idx >= pool.length || seen.has(idx)) continue;
+    if (score < minScore) continue;
+    seen.add(idx);
+    viralArticles.push({
+      ...pool[idx],
+      viralScore: score,
+      viralReason: item.reason || '',
+    });
+  }
+
+  return viralArticles;
 }
 
 /**

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { config } from './src/config.js';
 import { fetchLatestNews, hydrateArticleMedia } from './src/newsFetcher.js';
 import { loadPostedStore, isDuplicateArticle, recordArticle } from './src/deduplicator.js';
-import { formatEditorialWithGemini } from './src/aiFormatter.js';
+import { formatEditorialWithGemini, selectMostViralCandidates } from './src/aiFormatter.js';
 import { renderPost } from './src/renderer.js';
 import { requestTelegramApproval } from './src/telegramGate.js';
 import { publishToInstagram } from './src/instagramPublisher.js';
@@ -129,18 +129,41 @@ async function runPipeline(flags) {
     return;
   }
 
-  let publishedCount = 0;
-
-  for (const rawArticle of candidates) {
-    if (publishedCount >= flags.maxPosts) break;
-
+  // Filter out already-posted/skipped stories before viral ranking
+  const freshUnique = candidates.filter((rawArticle) => {
     const dupCheck = isDuplicateArticle(rawArticle, store);
     if (dupCheck.duplicate) {
-      console.log(`[pipeline] Skipping duplicate (${dupCheck.reason}): ${rawArticle.title}`);
-      continue;
+      return false;
     }
+    return true;
+  });
 
-    console.log(`[pipeline] Inspecting candidate: "${rawArticle.title}" (${rawArticle.source})`);
+  if (freshUnique.length === 0) {
+    console.log('[pipeline] All fresh RSS articles have already been posted or skipped. Exiting.');
+    return;
+  }
+
+  console.log(`[pipeline] Ranking ${Math.min(freshUnique.length, 30)} unique stories for viral potential...`);
+  const viralQueue = await selectMostViralCandidates(freshUnique);
+
+  if (viralQueue.length === 0) {
+    console.log('[pipeline] No stories met the viral quality threshold this cycle. Skipping post to keep feed high-impact.');
+    return;
+  }
+
+  console.log('[pipeline] Top viral picks:');
+  for (const pick of viralQueue.slice(0, 5)) {
+    console.log(`  • [${pick.viralScore}/10] "${pick.title}" (${pick.source}) — ${pick.viralReason}`);
+  }
+
+  let publishedCount = 0;
+
+  for (const rawArticle of viralQueue) {
+    if (publishedCount >= flags.maxPosts) break;
+
+    console.log(
+      `[pipeline] Inspecting viral candidate (${rawArticle.viralScore}/10): "${rawArticle.title}" (${rawArticle.source})`
+    );
     const article = await hydrateArticleMedia(rawArticle);
     if (!article) {
       console.log('[pipeline] Skipping article (no verified high-res image found).');
