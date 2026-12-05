@@ -1,4 +1,5 @@
 import { GoogleGenAI, Type } from '@google/genai';
+import sharp from 'sharp';
 import { config, requireEnv } from './config.js';
 
 const VIRAL_SELECTOR_SCHEMA = {
@@ -18,84 +19,194 @@ const VIRAL_SELECTOR_SCHEMA = {
             type: Type.INTEGER,
             description: 'Virality score from 1 to 10 for Indian Instagram audiences.',
           },
+          topic_key: {
+            type: Type.STRING,
+            description: 'Short 2-3 word lowercase slug identifying the core topic, e.g. "fda-protein-raid", "hdfc-locker-theft".',
+          },
+          recommended_format: {
+            type: Type.STRING,
+            description: 'Best Instagram format for this story: "reel" (urgent breaking shock / visual drama) or "carousel" (numbers, rules, explainers, multi-point consumer impact).',
+          },
           reason: {
             type: Type.STRING,
-            description: 'Short 1-line reason why this story can go viral on Instagram.',
+            description: 'Short 1-line reason why this story will get saves, shares, and comments on Instagram.',
           },
         },
-        required: ['index', 'viral_score', 'reason'],
+        required: ['index', 'viral_score', 'topic_key', 'recommended_format', 'reason'],
       },
     },
   },
   required: ['selected'],
 };
 
-const VIRAL_SELECTOR_INSTRUCTION = `You are the Viral Growth Editor for "The Adhikar India" (@theadhikarindia), an Indian digital news page on Instagram.
+const VIRAL_SELECTOR_INSTRUCTION = `You are the Viral Growth Editor for "The Adhikar India" (@theadhikarindia), an Indian digital news brand on Instagram.
 
-Your job is to filter a list of fresh news headlines and select ONLY stories that have genuine viral potential (high saves, shares, comments, and broad Indian public interest).
+Your job is to filter fresh news headlines and select ONLY stories that trigger high Instagram Saves, DM Shares, and Comment Debates among young & mainstream Indian audiences.
 
 SCORING GUIDE (1-10):
-- 9-10 (Must-post viral): Nationwide impact or huge debate — fuel/LPG/gold/tax/RBI/EMI/salary shocks, major Supreme Court or landmark High Court orders, major Parliament/national policy shifts, massive aviation/railway/tech/AI/UPI disruptions, major India geopolitics/security breakthroughs, or huge trending public-interest controversies.
-- 7-8 (Strong viral): Broad national appeal, clear consumer/youth/citizen impact, sharp drama or surprising verified numbers that people will share on Stories or debate in comments.
-- 1-6 (SKIP — DO NOT SELECT): Dry bureaucratic press releases, routine political speeches without concrete news, obscure local district events, minor corporate filings, routine diplomatic meetings, or low-interest procedural updates.
+- 9-10 (Must-post viral): Direct everyday impact or massive nationwide debate — health/food/supplement safety alerts, banking/RBI/UPI/EMI/tax/LPG/gold shocks, landmark Supreme Court / High Court orders, viral work-culture/consumer/aviation/railway crises, major tech/WhatsApp/AI privacy rules, major national policy shifts.
+- 7-8 (Strong viral): Broad national appeal, clear citizen/youth/wallet impact, surprising verified numbers or dramatic developments people will forward on WhatsApp/IG DMs.
+- 1-6 (SKIP — DO NOT SELECT): Dry bureaucratic press releases, routine political speeches without concrete action, obscure local district events, minor corporate filings, routine diplomatic meetings, or repetitive incremental updates of a topic already covered recently.
 
-Return up to 8 top stories sorted by viral_score descending. Be strict and selective — only give 7+ to stories that truly deserve to be on a viral Indian Instagram news feed.`;
+CRITICAL DIVERSITY RULE:
+- You will be given a list of topics already posted in the last 24 hours. NEVER pick another follow-up or repeat angle on any of those recently posted topics.
+- Also never pick two stories from the candidate list about the same topic — pick only the strongest one.
+
+Return up to 8 top stories sorted by viral_score descending. Be strict and selective.`;
+
+const VISION_QA_SCHEMA = {
+  type: Type.OBJECT,
+  properties: {
+    clean: {
+      type: Type.BOOLEAN,
+      description: 'true if this image is a clean editorial photo suitable as a full-bleed Instagram news background; false if it has baked-in headline text, promotional banners, heavy watermarks, or garbled AI text.',
+    },
+    has_baked_text: {
+      type: Type.BOOLEAN,
+      description: 'true if large graphic headline text, news tickers, or garbled AI-generated text overlays are baked onto the image.',
+    },
+    reason: {
+      type: Type.STRING,
+      description: 'Brief 5-10 word visual assessment.',
+    },
+  },
+  required: ['clean', 'has_baked_text', 'reason'],
+};
 
 const EDITORIAL_SCHEMA = {
   type: Type.OBJECT,
   properties: {
     category_tag: {
       type: Type.STRING,
-      description: '1 to 2 uppercase words categorizing the news, e.g. BREAKING, NEWS UPDATE, POLICY, ECONOMY, NATIONAL, GOVERNANCE, DIPLOMACY.',
+      description: '1 to 2 uppercase words categorizing the news, e.g. BREAKING, HEALTH ALERT, POLICY, MONEY, TECH, NATIONAL, EXPLAINER.',
     },
     headline: {
       type: Type.STRING,
       description:
-        'Scroll-stopping, high-impact, magazine-cover news headline in ALL CAPS, strictly under 55 characters, no emojis, no trailing period.',
+        'Scroll-stopping, high-stakes Instagram cover headline in ALL CAPS, strictly under 54 characters, no emojis, no trailing period. Use curiosity, direct YOU impact, or shock numbers — NOT dry wire-service phrasing.',
+    },
+    highlight_words: {
+      type: Type.ARRAY,
+      description:
+        '1 to 3 exact uppercase words or short phrases that appear verbatim inside `headline` to highlight in editorial yellow (#FFD400) for instant visual pop.',
+      items: { type: Type.STRING },
     },
     subheadline: {
       type: Type.STRING,
       description:
-        'Sharp, compelling 1-sentence context highlighting the real-world stakes or impact, strictly under 85 characters, sentence case.',
+        'Sharp, compelling 1-sentence human-stakes context strictly under 84 characters, sentence case, no emojis.',
+    },
+    carousel_slides: {
+      type: Type.ARRAY,
+      description:
+        '3 to 4 crisp, high-retention middle fact slides for an Instagram Carousel (Slide 2 to Slide 5). Each slide covers ONE distinct verified fact, figure, or real-world impact from the source.',
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          eyebrow: {
+            type: Type.STRING,
+            description: 'Short 1-3 word uppercase label, e.g. "THE CRACKDOWN", "BY THE NUMBERS", "WHAT HAPPENED", "WHY IT MATTERS".',
+          },
+          stat: {
+            type: Type.STRING,
+            description: 'Optional short punchy hero figure/phrase verified in the source (max 18 chars, e.g. "₹108.45 CRORE", "89% OF STOCK", "DEC 31 DEADLINE"), or empty string if no clear figure.',
+          },
+          title: {
+            type: Type.STRING,
+            description: 'Bold uppercase slide headline (max 48 chars, no emojis).',
+          },
+          body: {
+            type: Type.STRING,
+            description: '1 to 2 ultra-clear, completely rephrased sentences (max 145 chars total, grounded strictly in source).',
+          },
+        },
+        required: ['eyebrow', 'stat', 'title', 'body'],
+      },
+    },
+    cta_question: {
+      type: Type.STRING,
+      description:
+        'A sharp, polarizing 2-sided A vs B debate question (max 92 chars, no emojis) that compels readers to comment immediately, e.g. "Should banks be 100% liable for locker losses — YES or NO?".',
+    },
+    reel_beats: {
+      type: Type.ARRAY,
+      description:
+        'Exactly 2 short kinetic on-screen beats for a 10-second breaking-news Reel (displayed after the cover headline).',
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          tag: {
+            type: Type.STRING,
+            description: '1-2 uppercase words, e.g. "KEY NUMBER", "THE IMPACT", "WHAT NEXT".',
+          },
+          stat: {
+            type: Type.STRING,
+            description: 'Optional short verified number/callout (max 16 chars) or empty string.',
+          },
+          text: {
+            type: Type.STRING,
+            description: 'Punchy 1-line kinetic statement (max 68 chars, grounded strictly in source).',
+          },
+        },
+        required: ['tag', 'stat', 'text'],
+      },
     },
     instagram_caption: {
       type: Type.STRING,
       description:
-        'Detailed, completely rephrased, viral-structured Instagram news caption (900-1600 chars, max 2100 chars). STRICTLY minimal emojis (max 1-2 in the entire caption, NO emoji bullets — use plain • bullets). EVERY new sentence MUST start on a new line for crisp mobile readability.',
+        'Viral-structured Instagram caption (750-1500 chars, strictly under 2050 chars). Line 1 is an explosive curiosity/stakes hook with natural search keywords. EVERY new sentence starts on a new line. Max 1-2 subtle emojis total, plain • bullets, ends with binary debate CTA + Source + 4-6 hyper-specific hashtags.',
     },
   },
-  required: ['category_tag', 'headline', 'subheadline', 'instagram_caption'],
+  required: [
+    'category_tag',
+    'headline',
+    'highlight_words',
+    'subheadline',
+    'carousel_slides',
+    'cta_question',
+    'reel_beats',
+    'instagram_caption',
+  ],
 };
 
-const SYSTEM_INSTRUCTION = `You are the Viral Newsroom Editor & Growth Strategist for "The Adhikar India" (@theadhikarindia), a fast-growing, credible Indian digital news brand on Instagram.
+const SYSTEM_INSTRUCTION = `You are the Viral Newsroom Editor & Instagram Growth Strategist for "The Adhikar India" (@theadhikarindia), a modern, credible Indian digital news brand.
 
 STRICT FACTUAL GROUNDING RULES (NON-NEGOTIABLE):
 1. Use ONLY facts, names, figures, places, quotes, and developments explicitly present in the provided source article.
-2. NEVER invent statistics, fake quotes, unverified claims, dates, or outside context not present in the input.
-3. Keep the journalism credible, balanced, and trustworthy — make it gripping and share-worthy through sharp framing, vivid active verbs, and crystal-clear storytelling, NEVER through fake clickbait or fabrication.
-4. COMPLETELY REPHRASE everything in your own fresh, modern, punchy voice. Do NOT copy-paste sentences verbatim from the raw title or RSS excerpt.
+2. NEVER invent statistics, fake quotes, unverified claims, dates, or outside context.
+3. Keep the journalism credible, balanced, and trustworthy — create scroll-stopping impact through sharp framing, human stakes, active verbs, and clarity, NEVER through fabrication.
+4. COMPLETELY REPHRASE everything in your own crisp editorial voice. Never copy-paste sentences verbatim from the raw title or excerpt.
 
-STRICT STYLE & FORMATTING RULES:
-- MINIMAL EMOJIS: Use at most 1 to 2 subtle emojis in the ENTIRE caption (for example, 1 subtle emoji on the opening hook or closing CTA — ZERO emojis on bullet points, ZERO emojis on headings like "Why it matters:"). Keep the aesthetic sleek, sharp, and editorial.
-- ONE SENTENCE PER LINE: EVERY single new sentence in the caption MUST start on a brand-new line (separated by a newline). Never combine 2 or 3 sentences together into one dense paragraph.
-- category_tag: 1 to 2 uppercase words ONLY (e.g., "BREAKING", "NEWS UPDATE", "POLICY", "ECONOMY", "NATIONAL", "GOVERNANCE", "DIPLOMACY").
-- headline (STRICTLY UNDER 55 CHARACTERS, ALL CAPS, NO EMOJIS, NO TRAILING PERIOD):
-  • Write like a front-page viral Instagram news card that stops mid-scroll.
-  • Lead with the sharpest angle, power verb, stakes, contrast, or colon-hook (e.g., "KERALA HC: NO SHIELD IN SABARIMALA GOLD CASE", "LPG UP, FLIGHT FUEL DOWN: DEC 1 PRICE SHAKE-UP", "BIG POLICY SHIFT: CENTRE CLEARS NEW CHIP MISSION").
-  • Avoid boring, passive, bureaucratic wire-service phrasing.
-- subheadline (STRICTLY UNDER 85 CHARACTERS, sentence case, NO EMOJIS):
-  • Immediately answer "Why does this matter to everyday Indians?" with crisp, punchy context.
-- instagram_caption (TARGET 900 to 1,600 CHARACTERS; STRICTLY UNDER 2,100 CHARACTERS):
-  Structure cleanly with blank lines between sections and EVERY new sentence on its own new line:
-  1) HOOK LINE: 1 bold, scroll-stopping opening sentence (at most 1 subtle emoji or none) that hooks readers before Instagram's "...more" cut-off.
-  2) THE FULL STORY: Blank line + 2 to 3 punchy, completely rephrased sentences — EACH sentence on its own new line — explaining what happened in clear, gripping language.
-  3) KEY HIGHLIGHTS: Blank line + 4 to 5 detailed, scannable bullet points starting with plain "• " (NO emoji bullets, 1 crisp sentence per bullet) covering every major verified fact, number, decision, or official statement from the source.
-  4) WHY IT MATTERS: Blank line + "Why it matters:" followed on the next line by 1 to 2 sharp sentences (each on its own new line) connecting the news to everyday Indians, markets, or governance (grounded strictly in the source).
-  5) ENGAGEMENT CTA: Blank line + a sharp, neutral, debate-sparking question on its own line, followed on a new line by a brief share/save line (use at most 1 subtle emoji here only if total caption emojis stays <= 2).
-  6) ATTRIBUTION & HASHTAGS:
-     • Blank line + "Source: <Publication Name>"
-     • "Follow @theadhikarindia for crisp, fact-checked Indian news every day."
-     • Blank line + 10 to 14 relevant Indian news & topic-specific hashtags (always include #TheAdhikarIndia #IndiaNews #TrendingIndia; only tag institutions/topics actually in the story).
+VIRAL EDITORIAL CRAFT (INSTAGRAM 2026):
+- headline (STRICTLY <= 53 CHARS, ALL CAPS, NO EMOJIS, NO TRAILING PERIOD):
+  • NEVER write boring newspaper wire headlines like "MAHARASHTRA FDA SEIZES RS 108 CRORE SUPPLEMENTS" or "DELIMITATION BILL FACES RAJYA SABHA TEST".
+  • Lead with direct "YOU" stakes, tension, contrast, or a jaw-dropping verified number (e.g., "IS YOUR PROTEIN SAFE? ₹108 CR SEIZED", "₹35 LAKH VANISHED FROM HDFC LOCKER", "WHATSAPP PUSHES BACK ON INDIA SIM RULE").
+  • Use ₹ for rupees when the source states Indian rupees.
+- highlight_words:
+  • Pick 1 to 2 short exact words/phrases from headline that carry the shock/stakes (e.g., ["₹108 CR", "PROTEIN SAFE?"] or ["₹35 LAKH", "VANISHED"]) so our renderer highlights them in vibrant yellow.
+- subheadline (STRICTLY <= 83 CHARS, sentence case, NO EMOJIS):
+  • Immediately clarify the real-world stakes in plain, human language.
+- carousel_slides (3 to 4 crisp slides):
+  • Design for fast mobile swiping — each slide delivers ONE memorable verified fact, stat, or consequence so users swipe to the end and hit Save/Share.
+  • Keep title <= 46 chars and body <= 140 chars. Never cram paragraphs onto a slide.
+- cta_question (STRICTLY <= 90 CHARS):
+  • Write a specific, neutral, 2-sided A vs B question people can answer in 1 word or debate in comments (e.g., "Should supplement brands face criminal action for fake labels — YES or NO?").
+- reel_beats (EXACTLY 2 beats):
+  • Beat 1: The sharpest verified shock number or action from the story (<= 66 chars).
+  • Beat 2: Why it directly hits everyday Indians (<= 66 chars).
+- instagram_caption (TARGET 800 to 1,450 CHARACTERS; STRICTLY UNDER 2,050 CHARACTERS):
+  • MINIMAL EMOJIS: At most 1-2 subtle emojis in the entire caption. ZERO emojis on bullet points or headings.
+  • ONE SENTENCE PER LINE: Every new sentence MUST start on a brand-new line.
+  • Structure:
+    1) EXPLOSIVE LINE 1 HOOK (above the "...more" fold): 1 punchy, curiosity-driven sentence containing natural searchable topic keywords (never start with dry filler like "A shocking dispute has escalated...").
+    2) CONTEXT (blank line + 2 short sentences, each on its own line).
+    3) KEY FACTS (blank line + 3 to 4 crisp plain "• " bullets, 1 sentence per bullet).
+    4) WHY IT MATTERS (blank line + "Why it matters:" + next line 1-2 sharp sentences, each on its own line).
+    5) DEBATE CTA (blank line + the exact 2-sided A/B question + next line: "Drop your take below and send this to someone who needs to see it.").
+    6) ATTRIBUTION & 2026 IG SEO HASHTAGS:
+       • Blank line + "Source: <Publication Name>"
+       • "Follow @theadhikarindia for sharp, verified Indian news."
+       • Blank line + 4 to 6 hyper-specific hashtags ONLY (always include #TheAdhikarIndia #IndiaNews + 2-4 exact story-specific tags; NO generic filler tags like #NewsUpdate or #TrendingIndia).
 
 Return ONLY valid JSON matching the requested schema.`;
 
@@ -118,6 +229,24 @@ function sanitizeCategoryTag(raw, fallback = 'NEWS UPDATE') {
   return words.length > 0 ? words.join(' ') : fallback;
 }
 
+function parseJsonLenient(rawText) {
+  let cleaned = String(rawText || '').trim();
+  if (!cleaned) {
+    throw new Error('Empty JSON response from Gemini.');
+  }
+  cleaned = cleaned.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+  try {
+    return JSON.parse(cleaned);
+  } catch {
+    const firstBrace = cleaned.indexOf('{');
+    const lastBrace = cleaned.lastIndexOf('}');
+    if (firstBrace !== -1 && lastBrace > firstBrace) {
+      return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+    }
+    throw new Error(`Malformed JSON from Gemini: ${cleaned.slice(0, 200)}`);
+  }
+}
+
 function normalizeEditorial(parsed, article) {
   const category_tag = sanitizeCategoryTag(parsed.category_tag, article.categoryHint || 'NEWS UPDATE');
   const headline = String(parsed.headline || '')
@@ -130,21 +259,58 @@ function normalizeEditorial(parsed, article) {
     .trim();
   const instagram_caption = String(parsed.instagram_caption || '').trim();
 
+  const rawHighlights = Array.isArray(parsed.highlight_words) ? parsed.highlight_words : [];
+  const highlight_words = rawHighlights
+    .map((w) => String(w || '').trim().toUpperCase())
+    .filter((w) => w.length >= 2 && headline.includes(w))
+    .slice(0, 3);
+
+  const rawSlides = Array.isArray(parsed.carousel_slides) ? parsed.carousel_slides : [];
+  const carousel_slides = rawSlides
+    .map((s) => ({
+      eyebrow: smartTruncate(String(s?.eyebrow || 'KEY FACT').toUpperCase(), 24),
+      stat: smartTruncate(String(s?.stat || '').toUpperCase(), 20),
+      title: smartTruncate(String(s?.title || '').toUpperCase(), 54),
+      body: smartTruncate(String(s?.body || ''), 160),
+    }))
+    .filter((s) => s.title && s.body)
+    .slice(0, 4);
+
+  const rawBeats = Array.isArray(parsed.reel_beats) ? parsed.reel_beats : [];
+  const reel_beats = rawBeats
+    .map((b) => ({
+      tag: smartTruncate(String(b?.tag || 'KEY FACT').toUpperCase(), 18),
+      stat: smartTruncate(String(b?.stat || '').toUpperCase(), 18),
+      text: smartTruncate(String(b?.text || ''), 76),
+    }))
+    .filter((b) => b.text)
+    .slice(0, 2);
+
+  const cta_question = smartTruncate(
+    String(parsed.cta_question || 'What is your take on this development — YES or NO?'),
+    96
+  );
+
   return {
     category_tag,
     headline,
+    highlight_words,
     subheadline,
+    carousel_slides,
+    cta_question,
+    reel_beats,
     instagram_caption,
   };
 }
 
 async function generateWithFallback(
   ai,
-  prompt,
+  contents,
   {
     systemInstruction = SYSTEM_INSTRUCTION,
     responseSchema = EDITORIAL_SCHEMA,
     temperature = 0.55,
+    timeoutMs = 25000,
   } = {}
 ) {
   const fallbackModels = [
@@ -163,15 +329,18 @@ async function generateWithFallback(
       try {
         const response = await ai.models.generateContent({
           model,
-          contents: prompt,
+          contents,
           config: {
             systemInstruction,
             temperature,
             responseMimeType: 'application/json',
             responseSchema,
-            httpOptions: { timeout: 25000 },
+            httpOptions: { timeout: timeoutMs },
           },
         });
+        if (!response?.text || !response.text.trim()) {
+          throw new Error(`Model ${model} returned empty text (possibly safety-filtered).`);
+        }
         if (model !== config.geminiModel) {
           console.log(`[aiFormatter] Succeeded using fallback model: ${model}`);
         }
@@ -181,15 +350,16 @@ async function generateWithFallback(
         const status = err?.status || err?.code;
         const msg = String(err?.message || '');
         const isTimeout = err?.name === 'AbortError' || /timeout|deadline/i.test(msg);
-        const isTransient = status === 503 || status === 504 || status === 429 || status === 500 || isTimeout;
+        const isEmpty = /empty text/i.test(msg);
+        const isTransient = status === 503 || status === 504 || status === 429 || status === 500 || isTimeout || isEmpty;
         const isUnavailableModel = status === 404;
 
         if (isUnavailableModel) {
           console.warn(`[aiFormatter] Model ${model} returned 404; trying next fallback model...`);
           break;
         }
-        if (isTimeout || status === 504) {
-          console.warn(`[aiFormatter] Model ${model} timed out (${status || err.name}); switching immediately to next fallback model...`);
+        if (isTimeout || status === 504 || isEmpty) {
+          console.warn(`[aiFormatter] Model ${model} failed (${status || msg.slice(0, 60)}); switching to next fallback model...`);
           break;
         }
         if (isTransient && retry < 2) {
@@ -206,16 +376,72 @@ async function generateWithFallback(
     }
   }
 
-  throw lastErr || new Error('All Gemini models failed to generate editorial content.');
+  throw lastErr || new Error('All Gemini models failed to generate content.');
+}
+
+/**
+ * Uses Gemini Vision to check if a news thumbnail is a clean editorial photo
+ * or cluttered with baked-in headline text, banners, or garbled AI text.
+ * Fails open (returns clean: true) on API/network errors so publishing never stalls.
+ */
+export async function assessImageCleanliness(imageBuffer, mimeType = 'image/jpeg') {
+  if (!config.enableVisionQa || !config.geminiApiKey) {
+    return { clean: true, has_baked_text: false, reason: 'vision QA disabled' };
+  }
+
+  try {
+    // Downscale to a lightweight JPEG (~15-30 KB) for fast, low-token Vision QA
+    const thumbBuf = await sharp(imageBuffer)
+      .resize({ width: 768, height: 768, fit: 'inside', withoutEnlargement: true })
+      .jpeg({ quality: 75 })
+      .toBuffer();
+
+    const ai = new GoogleGenAI({ apiKey: config.geminiApiKey });
+    const contents = [
+      {
+        inlineData: {
+          mimeType: 'image/jpeg',
+          data: thumbBuf.toString('base64'),
+        },
+      },
+      {
+        text: [
+          'Inspect this candidate news background image for an Instagram editorial graphic.',
+          'Mark clean=false and has_baked_text=true if the image has ANY of:',
+          '- Large publisher headline text, red/yellow breaking banners, or graphic text overlays baked into the photo',
+          '- Heavy watermarks or split collage templates with text',
+          '- Obvious AI-generated gibberish/garbled text on screens, signs, or cards',
+          'Mark clean=true if it is a clean editorial photograph (small incidental real-world text like a microphone logo, building sign, or product label in the background is totally fine).',
+        ].join('\n'),
+      },
+    ];
+
+    const response = await generateWithFallback(ai, contents, {
+      systemInstruction: 'You are a strict visual photo editor checking whether a news image is clean enough for a magazine-style Instagram card.',
+      responseSchema: VISION_QA_SCHEMA,
+      temperature: 0.1,
+      timeoutMs: 15000,
+    });
+
+    const parsed = parseJsonLenient(response.text);
+    return {
+      clean: Boolean(parsed.clean) && !parsed.has_baked_text,
+      has_baked_text: Boolean(parsed.has_baked_text),
+      reason: String(parsed.reason || ''),
+    };
+  } catch (err) {
+    console.warn(`[aiFormatter] Vision QA skipped (${err.message}); allowing candidate image.`);
+    return { clean: true, has_baked_text: false, reason: 'vision QA fallback' };
+  }
 }
 
 /**
  * Ranks fresh, unposted RSS articles and returns ONLY those with strong viral potential
- * (viral_score >= minScore), ordered from highest virality to lowest.
+ * (viral_score >= minScore), avoiding recently covered topics.
  */
 export async function selectMostViralCandidates(
   articles,
-  { minScore = Number(process.env.MIN_VIRAL_SCORE || 7), maxInspect = 30 } = {}
+  { minScore = config.minViralScore, maxInspect = 32, recentTopics = [] } = {}
 ) {
   requireEnv(['GEMINI_API_KEY']);
 
@@ -228,11 +454,23 @@ export async function selectMostViralCandidates(
     .map((a, idx) => `[${idx}] (${a.source}) ${a.title}${a.summary ? ` — ${a.summary.slice(0, 140)}` : ''}`)
     .join('\n');
 
+  const recentBlock =
+    recentTopics.length > 0
+      ? [
+          'RECENTLY POSTED TOPICS IN THE LAST 24 HOURS (DO NOT PICK REPEAT ANGLES OF THESE):',
+          ...recentTopics.map((t) => `- ${t.headline || t.title}${t.topicKey ? ` [${t.topicKey}]` : ''}`),
+          '',
+        ].join('\n')
+      : '';
+
   const prompt = [
-    `Evaluate these ${pool.length} fresh Indian news candidates and pick ONLY the top viral-worthy stories (viral_score >= ${minScore} out of 10) for @theadhikarindia on Instagram:`,
+    recentBlock,
+    `Evaluate these ${pool.length} fresh Indian news candidates and pick ONLY the top viral-worthy stories (viral_score >= ${minScore}/10) for @theadhikarindia on Instagram:`,
     '',
     listText,
-  ].join('\n');
+  ]
+    .filter(Boolean)
+    .join('\n');
 
   const response = await generateWithFallback(ai, prompt, {
     systemInstruction: VIRAL_SELECTOR_INSTRUCTION,
@@ -240,22 +478,31 @@ export async function selectMostViralCandidates(
     temperature: 0.25,
   });
 
-  const parsed = JSON.parse((response.text || '{}').trim());
+  const parsed = parseJsonLenient(response.text);
   const ranked = Array.isArray(parsed.selected) ? parsed.selected : [];
 
-  const seen = new Set();
+  const seenIdx = new Set();
+  const seenTopic = new Set();
   const viralArticles = [];
 
   for (const item of ranked.sort((a, b) => (b.viral_score || 0) - (a.viral_score || 0))) {
     const idx = Number(item.index);
     const score = Number(item.viral_score || 0);
-    if (!Number.isInteger(idx) || idx < 0 || idx >= pool.length || seen.has(idx)) continue;
+    const topicKey = String(item.topic_key || '').trim().toLowerCase();
+    if (!Number.isInteger(idx) || idx < 0 || idx >= pool.length || seenIdx.has(idx)) continue;
     if (score < minScore) continue;
-    seen.add(idx);
+    if (topicKey && seenTopic.has(topicKey)) continue;
+
+    seenIdx.add(idx);
+    if (topicKey) seenTopic.add(topicKey);
+
+    const recFmt = String(item.recommended_format || '').toLowerCase();
     viralArticles.push({
       ...pool[idx],
       viralScore: score,
       viralReason: item.reason || '',
+      topicKey,
+      recommendedFormat: recFmt === 'reel' || recFmt === 'carousel' ? recFmt : 'carousel',
     });
   }
 
@@ -263,7 +510,8 @@ export async function selectMostViralCandidates(
 }
 
 /**
- * Formats a raw news article into grounded Instagram graphic copy + caption via Gemini Flash.
+ * Formats a raw news article into a grounded Instagram viral editorial package
+ * (cover headline + highlights, carousel fact slides, Reel beats, debate CTA, and SEO caption).
  */
 export async function formatEditorialWithGemini(article) {
   requireEnv(['GEMINI_API_KEY']);
@@ -277,7 +525,7 @@ export async function formatEditorialWithGemini(article) {
     `Raw Title: ${article.title}`,
     `Source Summary / Excerpt: ${article.summary || '(No additional summary provided; rely strictly on the raw title.)'}`,
     '',
-    'Generate the strict JSON editorial package following every character limit and factual grounding rule.',
+    'Generate the strict JSON viral editorial package (cover headline with highlight_words, 3-4 carousel_slides, 2 reel_beats, binary cta_question, and viral SEO instagram_caption) following every factual grounding rule.',
   ].join('\n');
 
   let lastResult = null;
@@ -286,12 +534,10 @@ export async function formatEditorialWithGemini(article) {
     const prompt =
       attempt === 1
         ? basePrompt
-        : `${basePrompt}\n\nIMPORTANT CORRECTION: Your previous output exceeded character limits (headline was ${lastResult.headline.length} chars, max 54; subheadline was ${lastResult.subheadline.length} chars, max 84). Rewrite tighter so headline is STRICTLY <= 54 chars and subheadline is STRICTLY <= 84 chars.`;
+        : `${basePrompt}\n\nIMPORTANT CORRECTION: Previous output was outside target limits (headline=${lastResult.headline.length} chars, max 53; subheadline=${lastResult.subheadline.length} chars, max 83; slides=${lastResult.carousel_slides.length}, need 3-4). Tighten so headline <= 53 chars, subheadline <= 83 chars, and carousel_slides has 3-4 crisp slides.`;
 
     const response = await generateWithFallback(ai, prompt);
-
-    const rawText = (response.text || '').trim();
-    const parsed = JSON.parse(rawText);
+    const parsed = parseJsonLenient(response.text);
     const normalized = normalizeEditorial(parsed, article);
     lastResult = normalized;
 
@@ -300,22 +546,30 @@ export async function formatEditorialWithGemini(article) {
       normalized.headline.length < 55 &&
       normalized.subheadline.length > 0 &&
       normalized.subheadline.length < 85 &&
+      normalized.carousel_slides.length >= 2 &&
       normalized.instagram_caption.length >= 250 &&
-      normalized.instagram_caption.length <= 2150
+      normalized.instagram_caption.length <= 2100
     ) {
       return normalized;
     }
 
     console.warn(
-      `[aiFormatter] Attempt ${attempt} outside length targets (headline=${normalized.headline.length}, subheadline=${normalized.subheadline.length}, caption=${normalized.instagram_caption.length}). Retrying...`
+      `[aiFormatter] Attempt ${attempt} outside targets (headline=${normalized.headline.length}, sub=${normalized.subheadline.length}, slides=${normalized.carousel_slides.length}, caption=${normalized.instagram_caption.length}). Retrying...`
     );
   }
 
-  // Final hard safety clamp so template layout and Instagram 2200-char limit never break
+  // Final safety clamp so template layouts and Instagram 2200-char limit never break
+  const clampedHeadline = smartTruncate(lastResult.headline, 53);
+  const clampedHighlights = lastResult.highlight_words.filter((w) => clampedHeadline.includes(w));
+
   return {
     category_tag: lastResult.category_tag,
-    headline: smartTruncate(lastResult.headline, 54),
-    subheadline: smartTruncate(lastResult.subheadline, 84),
-    instagram_caption: lastResult.instagram_caption.slice(0, 2150).trim(),
+    headline: clampedHeadline,
+    highlight_words: clampedHighlights,
+    subheadline: smartTruncate(lastResult.subheadline, 83),
+    carousel_slides: lastResult.carousel_slides,
+    cta_question: lastResult.cta_question,
+    reel_beats: lastResult.reel_beats,
+    instagram_caption: lastResult.instagram_caption.slice(0, 2080).trim(),
   };
 }

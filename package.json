@@ -7,6 +7,10 @@
   "scripts": {
     "start": "node index.js",
     "auto": "node index.js --auto",
+    "auto:carousel": "node index.js --auto --format=carousel",
+    "auto:reel": "node index.js --auto --format=reel",
+    "render:carousel": "node index.js --render-only --format=carousel",
+    "render:reel": "node index.js --render-only --format=reel",
     "dry-run": "node index.js --dry-run",
     "process-logo": "node scripts/process-logo.js",
     "verify-template": "node scripts/render-template-check.js"
@@ -16,6 +20,7 @@
     "cheerio": "^1.0.0",
     "cloudinary": "^2.5.1",
     "dotenv": "^16.4.7",
+    "ffmpeg-static": "^5.3.0",
     "playwright": "^1.50.0",
     "rss-parser": "^3.13.0",
     "sharp": "^0.33.5"

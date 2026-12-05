@@ -1,13 +1,23 @@
 name: Auto News Publisher (The Adhikar India)
 
 on:
-  # Triggered on exact schedule via cron-job.org (and manually via Run workflow)
+  # Triggered on peak IST schedule via cron-job.org (recommended: 8:30 AM, 1:30 PM, 8:00 PM IST)
   workflow_dispatch:
     inputs:
       max_posts:
         description: 'Maximum posts to publish in this run'
         required: false
         default: '1'
+      post_format:
+        description: 'Instagram format (auto alternates Carousels & Reels)'
+        required: false
+        type: choice
+        default: 'auto'
+        options:
+          - auto
+          - carousel
+          - reel
+          - image
 
 permissions:
   contents: write
@@ -19,7 +29,7 @@ concurrency:
 jobs:
   publish-news:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
@@ -43,12 +53,17 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
-      - name: Install Playwright Chromium & OS dependencies
+      - name: Ensure Playwright Chromium & OS dependencies
         run: |
           if [ "${{ steps.playwright-cache.outputs.cache-hit }}" != "true" ]; then
-            npx playwright install --with-deps chromium
+            npx playwright install chromium
+          fi
+          # Only run apt-based install-deps if Chromium cannot launch out of the box
+          if ! node -e "import('playwright').then(async ({chromium}) => { const b = await chromium.launch({headless:true, args:['--no-sandbox']}); await b.close(); })"; then
+            echo "Installing missing Chromium OS libraries..."
+            timeout 300 npx playwright install-deps chromium
           else
-            npx playwright install-deps chromium
+            echo "Chromium launched cleanly — skipping redundant apt install-deps."
           fi
 
       - name: Ensure clean transparent brand logo
@@ -64,6 +79,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           MAX_POSTS_PER_RUN: ${{ github.event.inputs.max_posts || '1' }}
+          POST_FORMAT: ${{ github.event.inputs.post_format || vars.POST_FORMAT || 'auto' }}
         run: node index.js --auto
 
       - name: Commit updated posted.json back to repo

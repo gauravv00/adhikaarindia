@@ -1,6 +1,9 @@
 node_modules/
 .env
 output/*.png
+output/*.jpg
+output/*.jpeg
+output/*.mp4
 !output/test_post.png
 *.log
 .DS_Store

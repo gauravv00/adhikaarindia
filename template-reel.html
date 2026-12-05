@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, initial-scale=1.0" />
+  <title>The Adhikar India — 9:16 Breaking News Reel Overlay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .canvas {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    .bg-image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+      z-index: 1;
+    }
+
+    .bg-image.visible {
+      display: block;
+    }
+
+    .gradient-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background:
+        linear-gradient(
+          to bottom,
+          rgba(0, 0, 0, 0.72) 0%,
+          rgba(0, 0, 0, 0.2) 22%,
+          rgba(0, 0, 0, 0.05) 45%,
+          rgba(0, 0, 0, 0.78) 72%,
+          rgba(0, 0, 0, 0.96) 100%
+        );
+    }
+
+    .top-bar-accent {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 10px;
+      background: linear-gradient(90deg, #DE192A 0%, #FF3B4B 60%, #FFD400 100%);
+      z-index: 5;
+    }
+
+    /* Top safe-zone brand & live badge (y = 210px avoids IG Reels top status bar) */
+    .top-header {
+      position: absolute;
+      top: 210px;
+      left: 68px;
+      right: 68px;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: #DE192A;
+      color: #FFFFFF;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      padding: 12px 24px;
+      border-radius: 6px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
+    }
+
+    .live-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #FFD400;
+    }
+
+    .brand-logo {
+      width: 190px;
+      height: auto;
+      display: block;
+      object-fit: contain;
+      filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.16)) drop-shadow(0 3px 12px rgba(0, 0, 0, 0.95));
+    }
+
+    /* Main safe-zone kinetic card (bottom >= 370px avoids IG Reels caption & right >= 130px avoids action icons) */
+    .stage {
+      position: absolute;
+      left: 68px;
+      right: 128px;
+      bottom: 390px;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    /* Phase 1: Cover Hook */
+    .hook-headline {
+      color: #FFFFFF;
+      font-size: 68px;
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: 0.012em;
+      text-transform: uppercase;
+      text-shadow: 0 6px 26px rgba(0, 0, 0, 0.85);
+      margin-bottom: 24px;
+    }
+
+    .hook-headline .hl {
+      color: #FFD400;
+    }
+
+    .hook-sub {
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 32px;
+      font-weight: 500;
+      line-height: 1.38;
+      text-shadow: 0 3px 14px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Phase 2 & 3: Kinetic Fact / CTA Card */
+    .beat-card {
+      width: 100%;
+      background: rgba(10, 11, 16, 0.82);
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      border-left: 10px solid #FFD400;
+      border-radius: 18px;
+      padding: 40px 42px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .beat-tag {
+      color: #FF4D5A;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .beat-stat {
+      color: #FFD400;
+      font-size: 74px;
+      font-weight: 900;
+      line-height: 1.05;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .beat-text {
+      color: #FFFFFF;
+      font-size: 40px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .cta-banner {
+      margin-top: 26px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: #DE192A;
+      color: #FFFFFF;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 14px 26px;
+      border-radius: 10px;
+    }
+
+    .handle-bar {
+      position: absolute;
+      left: 68px;
+      bottom: 318px;
+      z-index: 4;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas" id="canvas">
+    <div class="top-bar-accent"></div>
+    <img id="bg-image" class="bg-image" alt="" />
+    <div class="gradient-overlay"></div>
+
+    <div class="top-header">
+      <div class="live-pill">
+        <span class="live-dot"></span>
+        <span id="cat-label">BREAKING</span>
+      </div>
+      <img id="brand-logo" class="brand-logo" src="./assets/logo-clean.png" alt="The Adhikar India" />
+    </div>
+
+    <div id="phase-hook" class="stage">
+      <h1 id="hook-headline" class="hook-headline">IS YOUR PROTEIN SAFE?</h1>
+      <p id="hook-sub" class="hook-sub">Massive crackdown exposes misleading fitness supplements.</p>
+    </div>
+
+    <div id="phase-beat" class="stage hidden">
+      <div class="beat-card">
+        <div id="beat-tag" class="beat-tag">KEY NUMBER</div>
+        <div id="beat-stat" class="beat-stat">₹108 CRORE</div>
+        <div id="beat-text" class="beat-text">Worth of supplements confiscated in a two-day statewide raid.</div>
+        <div id="cta-banner" class="cta-banner hidden">COMMENT YOUR TAKE BELOW ↓</div>
+      </div>
+    </div>
+
+    <div class="handle-bar">@THEADHIKARINDIA • FULL DETAILS IN CAPTION ↓</div>
+  </div>
+
+  <script>
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeRegExp(str) {
+      return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function renderHighlightedHeadline(headlineText, highlightWords) {
+      const upper = String(headlineText || '').trim().toUpperCase();
+      const terms = (Array.isArray(highlightWords) ? highlightWords : [])
+        .map((w) => String(w || '').trim().toUpperCase())
+        .filter((w) => w.length >= 2 && upper.includes(w))
+        .sort((a, b) => b.length - a.length);
+
+      if (terms.length === 0) return escapeHtml(upper);
+      const re = new RegExp(`(${terms.map(escapeRegExp).join('|')})`, 'g');
+      return upper
+        .split(re)
+        .map((part) => (terms.includes(part) ? `<span class="hl">${escapeHtml(part)}</span>` : escapeHtml(part)))
+        .join('');
+    }
+
+    function fitElementHeight(el, maxHeightPx, minFontPx) {
+      let fontSize = parseFloat(window.getComputedStyle(el).fontSize);
+      while (fontSize > minFontPx && el.scrollHeight > maxHeightPx) {
+        fontSize -= 2;
+        el.style.fontSize = `${fontSize}px`;
+      }
+    }
+
+    window.setReelFrameData = async function setReelFrameData(data = {}) {
+      const bgImg = document.getElementById('bg-image');
+      const logoEl = document.getElementById('brand-logo');
+      const catEl = document.getElementById('cat-label');
+      const hookEl = document.getElementById('phase-hook');
+      const beatEl = document.getElementById('phase-beat');
+      const ctaBanner = document.getElementById('cta-banner');
+
+      catEl.textContent = String(data.category || 'BREAKING').toUpperCase();
+
+      if (data.showBackground && data.imageUrl) {
+        bgImg.classList.add('visible');
+      } else {
+        bgImg.classList.remove('visible');
+      }
+
+      if (data.phase === 'hook') {
+        hookEl.classList.remove('hidden');
+        beatEl.classList.add('hidden');
+        const h1 = document.getElementById('hook-headline');
+        const sub = document.getElementById('hook-sub');
+        h1.style.fontSize = '68px';
+        h1.innerHTML = renderHighlightedHeadline(data.headline, data.highlightWords);
+        fitElementHeight(h1, 310, 44);
+        sub.textContent = String(data.subheadline || '');
+      } else {
+        hookEl.classList.add('hidden');
+        beatEl.classList.remove('hidden');
+        const tagEl = document.getElementById('beat-tag');
+        const statEl = document.getElementById('beat-stat');
+        const textEl = document.getElementById('beat-text');
+
+        tagEl.textContent = String(data.tag || 'KEY FACT').toUpperCase();
+        const stat = String(data.stat || '').trim().toUpperCase();
+        if (stat) {
+          statEl.classList.remove('hidden');
+          statEl.style.fontSize = '74px';
+          statEl.textContent = stat;
+          fitElementHeight(statEl, 105, 46);
+        } else {
+          statEl.classList.add('hidden');
+        }
+
+        textEl.style.fontSize = '40px';
+        textEl.textContent = String(data.text || '');
+        fitElementHeight(textEl, 250, 28);
+
+        if (data.showCta) {
+          ctaBanner.classList.remove('hidden');
+        } else {
+          ctaBanner.classList.add('hidden');
+        }
+      }
+
+      const loadImage = (el, src) =>
+        new Promise((resolve) => {
+          if (!src) return resolve();
+          el.onload = () => resolve();
+          el.onerror = () => resolve();
+          el.src = src;
+        });
+
+      if (data.showBackground && data.imageUrl) await loadImage(bgImg, data.imageUrl);
+      if (data.logoUrl) await loadImage(logoEl, data.logoUrl);
+
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+    };
+  </script>
+</body>
+</html>

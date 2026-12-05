@@ -18,6 +18,21 @@ const STOP_WORDS = new Set([
   'the', 'a', 'an', 'in', 'on', 'at', 'to', 'for', 'of', 'with', 'by', 'from',
   'and', 'or', 'is', 'are', 'was', 'were', 'be', 'as', 'it', 'its', 'that',
   'this', 'over', 'after', 'into', 'new', 'says', 'say', 'will', 'has', 'have',
+  'not', 'out', 'all', 'but', 'how', 'why', 'what', 'who', 'when', 'where',
+]);
+
+// Generic high-frequency Indian news terms excluded from topic-cooldown matching
+const GENERIC_NEWS_WORDS = new Set([
+  ...STOP_WORDS,
+  'india', 'indian', 'govt', 'government', 'centre', 'central', 'union', 'state', 'states',
+  'minister', 'chief', 'prime', 'modi', 'supreme', 'court', 'high', 'police', 'officials',
+  'report', 'reports', 'today', 'live', 'updates', 'update', 'news', 'breaking', 'amid',
+  'against', 'under', 'between', 'during', 'before', 'about', 'their', 'there', 'could',
+  'would', 'should', 'bill', 'bills', 'session', 'parliament', 'lok', 'sabha', 'rajya',
+  'national', 'public', 'people', 'million', 'crore', 'lakh', 'percent', 'year', 'years',
+  'day', 'days', 'month', 'december', 'november', 'january', 'case', 'probe', 'order',
+  'delhi', 'mumbai', 'kerala', 'maharashtra', 'andhra', 'pradesh', 'tamil', 'nadu',
+  'bengaluru', 'hyderabad', 'chennai', 'kolkata', 'explainer', 'explained', 'watch',
 ]);
 
 export function normalizeUrl(rawUrl) {
@@ -36,13 +51,21 @@ export function normalizeUrl(rawUrl) {
   }
 }
 
-function tokenizeTitle(text) {
+export function normalizeTopicKey(raw) {
+  return String(raw || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48);
+}
+
+function tokenizeTitle(text, stopSet = STOP_WORDS) {
   return new Set(
     String(text || '')
       .toLowerCase()
       .replace(/[^a-z0-9\s]/g, ' ')
       .split(/\s+/)
-      .filter((word) => word.length > 2 && !STOP_WORDS.has(word))
+      .filter((word) => word.length > 2 && !stopSet.has(word))
   );
 }
 
@@ -54,6 +77,14 @@ function jaccardSimilarity(setA, setB) {
   }
   const union = setA.size + setB.size - intersection;
   return union === 0 ? 0 : intersection / union;
+}
+
+function sharedDistinctiveTokens(setA, setB) {
+  const shared = [];
+  for (const token of setA) {
+    if (setB.has(token)) shared.push(token);
+  }
+  return shared;
 }
 
 export async function loadPostedStore(filePath = config.postedFile) {
@@ -82,23 +113,92 @@ export async function savePostedStore(store, filePath = config.postedFile) {
   await fs.writeFile(filePath, JSON.stringify(trimmed, null, 2) + '\n', 'utf8');
 }
 
-export function isDuplicateArticle(article, store) {
+/**
+ * Returns entries posted within the topic cooldown window (default 24h)
+ * so the AI viral selector avoids picking repeat angles of the same story.
+ */
+export function getRecentTopics(store, cooldownHours = config.topicCooldownHours) {
+  const cutoffMs = Date.now() - cooldownHours * 60 * 60 * 1000;
+  return (store?.posted || [])
+    .filter((entry) => {
+      const ts = entry.postedAt ? Date.parse(entry.postedAt) : 0;
+      return ts >= cutoffMs;
+    })
+    .map((entry) => ({
+      title: entry.title || entry.headline || '',
+      headline: entry.headline || '',
+      topicKey: entry.topicKey || '',
+      postedAt: entry.postedAt,
+    }));
+}
+
+/**
+ * Returns the format ('carousel' | 'reel' | 'image' | null) of the most recently published post.
+ */
+export function getLastPublishedFormat(store) {
+  const entries = store?.posted || [];
+  for (let i = entries.length - 1; i >= 0; i--) {
+    if (entries[i].status === 'published') {
+      return entries[i].format || 'image';
+    }
+  }
+  return null;
+}
+
+export function isDuplicateArticle(
+  article,
+  store,
+  { topicCooldownHours = config.topicCooldownHours } = {}
+) {
   const entries = store?.posted || [];
   const normUrl = normalizeUrl(article.link);
-  const candidateTokens = tokenizeTitle(article.title);
+  const candidateTokens = tokenizeTitle(article.title, STOP_WORDS);
+  const candidateTopicTokens = tokenizeTitle(article.title, GENERIC_NEWS_WORDS);
+  const candidateTopicKey = normalizeTopicKey(article.topicKey);
+  const cooldownCutoffMs = Date.now() - topicCooldownHours * 60 * 60 * 1000;
 
   for (const entry of entries) {
     if (normUrl && (entry.normalizedUrl === normUrl || normalizeUrl(entry.url) === normUrl)) {
       return { duplicate: true, reason: 'exact URL match' };
     }
 
-    const entryTokens = tokenizeTitle(entry.title || entry.headline);
+    const entryText = `${entry.title || ''} ${entry.headline || ''}`.trim();
+    const entryTokens = tokenizeTitle(entry.title || entry.headline, STOP_WORDS);
     const similarity = jaccardSimilarity(candidateTokens, entryTokens);
     if (similarity >= 0.55) {
       return {
         duplicate: true,
         reason: `similar story (${Math.round(similarity * 100)}% overlap with "${entry.title || entry.headline}")`,
       };
+    }
+
+    // Topic cooldown check for recently covered stories (prevents posting 5 follow-ups on the same bill/event)
+    const entryTs = entry.postedAt ? Date.parse(entry.postedAt) : 0;
+    if (entryTs >= cooldownCutoffMs) {
+      const entryTopicKey = normalizeTopicKey(entry.topicKey);
+      if (candidateTopicKey && entryTopicKey && candidateTopicKey === entryTopicKey) {
+        return {
+          duplicate: true,
+          reason: `topic cooldown (${topicCooldownHours}h) on "${entryTopicKey}"`,
+        };
+      }
+
+      if (similarity >= 0.32) {
+        return {
+          duplicate: true,
+          reason: `recent topic overlap (${Math.round(similarity * 100)}% with "${entry.headline || entry.title}")`,
+        };
+      }
+
+      const entryTopicTokens = tokenizeTitle(entryText, GENERIC_NEWS_WORDS);
+      const shared = sharedDistinctiveTokens(candidateTopicTokens, entryTopicTokens);
+      const hasUniqueAnchor = shared.some((tok) => tok.length >= 9);
+      if (shared.length >= 2 || hasUniqueAnchor) {
+        return {
+          duplicate: true,
+          reason: `recent topic cooldown (${shared.slice(0, 3).join(', ')})`,
+        };
+      }
     }
   }
 
@@ -112,6 +212,8 @@ export async function recordArticle(store, record, filePath = config.postedFile)
     title: record.title || '',
     headline: record.headline || '',
     source: record.source || '',
+    format: record.format || 'image',
+    topicKey: normalizeTopicKey(record.topicKey),
     status: record.status || 'published',
     instagramMediaId: record.instagramMediaId || null,
     postedAt: new Date().toISOString(),

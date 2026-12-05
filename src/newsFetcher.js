@@ -2,6 +2,7 @@ import Parser from 'rss-parser';
 import * as cheerio from 'cheerio';
 import sharp from 'sharp';
 import { RSS_FEEDS, config } from './config.js';
+import { assessImageCleanliness } from './aiFormatter.js';
 
 const USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
@@ -30,6 +31,9 @@ const BLOCKED_IMAGE_PATTERNS = [
   /\.svg(\?|$)/i,
   /1x1/i,
   /pixel/i,
+  /sprite/i,
+  /avatar/i,
+  /author[-_]/i,
 ];
 
 function isValidCandidateImageUrl(url) {
@@ -50,7 +54,7 @@ function cleanText(raw = '') {
     .trim();
 }
 
-function extractRssImage(item) {
+function extractRssImages(item) {
   const candidates = [];
 
   if (Array.isArray(item.mediaContent)) {
@@ -69,24 +73,43 @@ function extractRssImage(item) {
     }
   }
 
-  // Fallback: check <img> tag inside description/contentEncoded
   const htmlChunk = item.contentEncoded || item.content || '';
   if (htmlChunk && htmlChunk.includes('<img')) {
     const $ = cheerio.load(htmlChunk);
-    const imgSrc = $('img').first().attr('src');
-    if (imgSrc) candidates.push(imgSrc);
+    $('img').each((_, el) => {
+      const imgSrc = $(el).attr('src') || $(el).attr('data-src');
+      if (imgSrc) candidates.push(imgSrc);
+    });
   }
 
-  return candidates.find(isValidCandidateImageUrl) || null;
+  return [...new Set(candidates.filter(isValidCandidateImageUrl))];
+}
+
+function resolveUniqueAbsoluteUrls(rawList, baseUrl) {
+  const out = [];
+  const seen = new Set();
+  for (const raw of rawList) {
+    if (!raw || typeof raw !== 'string') continue;
+    try {
+      const absUrl = new URL(raw.trim(), baseUrl).href;
+      if (isValidCandidateImageUrl(absUrl) && !seen.has(absUrl)) {
+        seen.add(absUrl);
+        out.push(absUrl);
+      }
+    } catch {
+      // Ignore invalid URLs
+    }
+  }
+  return out;
 }
 
 /**
- * Fetches an article page to extract high-resolution og:image / twitter:image
- * and clean paragraph context for grounded AI summarization.
+ * Fetches an article page to extract multiple high-resolution candidate photos
+ * (og:image, JSON-LD, and clean in-article <figure>/<img> photos) plus fuller paragraph context.
  */
 async function enrichFromArticlePage(articleUrl) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 12000);
+  const timer = setTimeout(() => controller.abort(), 14000);
 
   try {
     const res = await fetch(articleUrl, {
@@ -99,13 +122,13 @@ async function enrichFromArticlePage(articleUrl) {
       },
     });
 
-    if (!res.ok) return { resolvedUrl: articleUrl, imageUrl: null, excerpt: '' };
+    if (!res.ok) return { resolvedUrl: articleUrl, imageCandidates: [], excerpt: '' };
 
     const finalUrl = res.url || articleUrl;
     const html = await res.text();
     const $ = cheerio.load(html);
 
-    const metaImageCandidates = [
+    const rawCandidates = [
       $('meta[property="og:image:secure_url"]').attr('content'),
       $('meta[property="og:image"]').attr('content'),
       $('meta[name="twitter:image"]').attr('content'),
@@ -113,36 +136,38 @@ async function enrichFromArticlePage(articleUrl) {
       $('link[rel="image_src"]').attr('href'),
     ];
 
-    // Also inspect JSON-LD structured data for NewsArticle image
+    // Inspect JSON-LD NewsArticle images
     $('script[type="application/ld+json"]').each((_, el) => {
       try {
         const json = JSON.parse($(el).text());
         const items = Array.isArray(json) ? json : [json];
         for (const entry of items) {
           const img = entry?.image;
-          if (typeof img === 'string') metaImageCandidates.push(img);
-          else if (Array.isArray(img) && typeof img[0] === 'string') metaImageCandidates.push(img[0]);
-          else if (Array.isArray(img) && img[0]?.url) metaImageCandidates.push(img[0].url);
-          else if (img?.url) metaImageCandidates.push(img.url);
+          if (typeof img === 'string') rawCandidates.push(img);
+          else if (Array.isArray(img)) {
+            for (const sub of img.slice(0, 3)) {
+              if (typeof sub === 'string') rawCandidates.push(sub);
+              else if (sub?.url) rawCandidates.push(sub.url);
+            }
+          } else if (img?.url) {
+            rawCandidates.push(img.url);
+          }
         }
       } catch {
-        // Ignore malformed JSON-LD blocks
+        // Ignore malformed JSON-LD
       }
     });
 
-    let imageUrl = null;
-    for (const rawCandidate of metaImageCandidates) {
-      if (!rawCandidate) continue;
-      try {
-        const absUrl = new URL(rawCandidate.trim(), finalUrl).href;
-        if (isValidCandidateImageUrl(absUrl)) {
-          imageUrl = absUrl;
-          break;
-        }
-      } catch {
-        // Ignore invalid URLs
-      }
-    }
+    // Also harvest clean in-article photos (great fallback when og:image has baked-in headline text!)
+    $('article figure img, article img, .story-element-image img, .custom-caption img, main figure img').each((_, el) => {
+      const src =
+        $(el).attr('data-src') ||
+        $(el).attr('data-lazy-src') ||
+        $(el).attr('src');
+      if (src) rawCandidates.push(src);
+    });
+
+    const imageCandidates = resolveUniqueAbsoluteUrls(rawCandidates, finalUrl);
 
     const ogDescription = cleanText(
       $('meta[property="og:description"]').attr('content') ||
@@ -153,7 +178,7 @@ async function enrichFromArticlePage(articleUrl) {
     const paragraphs = [];
     const seenParagraphs = new Set();
     const boilerplateRe =
-      /^(subscribe|sign up|read more|also read|published\s*-|updated\s*-|follow us|download the|click here|advertisement|copyright)/i;
+      /^(subscribe|sign up|read more|also read|published\s*-|updated\s*-|follow us|download the|click here|advertisement|copyright|catch all the)/i;
 
     $('article p, main p, .articlebodycontent p, .story-element-text p, p').each((_, el) => {
       const text = cleanText($(el).text());
@@ -168,24 +193,25 @@ async function enrichFromArticlePage(articleUrl) {
       }
     });
 
-    const excerpt = [ogDescription, ...paragraphs].filter(Boolean).join('\n\n').slice(0, 3600);
+    const excerpt = [ogDescription, ...paragraphs].filter(Boolean).join('\n\n').slice(0, 3800);
 
-    return { resolvedUrl: finalUrl, imageUrl, excerpt };
+    return { resolvedUrl: finalUrl, imageCandidates, excerpt };
   } catch {
-    return { resolvedUrl: articleUrl, imageUrl: null, excerpt: '' };
+    return { resolvedUrl: articleUrl, imageCandidates: [], excerpt: '' };
   } finally {
     clearTimeout(timer);
   }
 }
 
 /**
- * Verifies an image URL is downloadable and meets minimum resolution for crisp 1080x1350 rendering.
+ * Downloads and verifies a high-resolution image, returning its cached buffer & dataUri
+ * so downstream Vision QA and Playwright rendering never need a second fragile HTTP fetch.
  */
-async function verifyHighResImage(imageUrl) {
-  if (!isValidCandidateImageUrl(imageUrl)) return false;
+async function downloadAndVerifyHighResImage(imageUrl) {
+  if (!isValidCandidateImageUrl(imageUrl)) return null;
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 12000);
+  const timer = setTimeout(() => controller.abort(), 14000);
   try {
     const res = await fetch(imageUrl, {
       signal: controller.signal,
@@ -196,17 +222,34 @@ async function verifyHighResImage(imageUrl) {
         Referer: new URL(imageUrl).origin + '/',
       },
     });
-    if (!res.ok) return false;
-    const contentType = (res.headers.get('content-type') || '').toLowerCase();
-    if (!contentType.startsWith('image/')) return false;
+    if (!res.ok) return null;
+    const contentType = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    if (!contentType.startsWith('image/')) return null;
 
     const buf = Buffer.from(await res.arrayBuffer());
-    if (buf.length < 10_000) return false;
+    if (buf.length < 12_000) return null;
 
     const meta = await sharp(buf).metadata();
-    return Boolean(meta.width && meta.height && meta.width >= 500 && meta.height >= 300);
+    if (!meta.width || !meta.height || meta.width < 520 || meta.height < 320) {
+      return null;
+    }
+
+    // Normalize to clean high-quality JPEG buffer so Chromium & FFmpeg always handle WebP/AVIF/CMYK cleanly
+    const normalizedJpeg = await sharp(buf)
+      .rotate()
+      .jpeg({ quality: 92, mozjpeg: true })
+      .toBuffer();
+
+    return {
+      url: imageUrl,
+      buffer: normalizedJpeg,
+      mimeType: 'image/jpeg',
+      dataUri: `data:image/jpeg;base64,${normalizedJpeg.toString('base64')}`,
+      width: meta.width,
+      height: meta.height,
+    };
   } catch {
-    return false;
+    return null;
   } finally {
     clearTimeout(timer);
   }
@@ -232,65 +275,92 @@ export async function fetchLatestNews({ maxAgeHours = config.maxArticleAgeHours 
       return (parsed.items || []).slice(0, 12).map((item) => {
         const rawDate = item.isoDate || item.pubDate;
         const parsedTime = rawDate ? Date.parse(rawDate) : Number.NaN;
-        const rssImage = extractRssImage(item);
+        const rssImages = extractRssImages(item);
         return {
           title: cleanText(item.title || ''),
           summary: cleanText(item.contentSnippet || item.content || item.summary || ''),
           link: (item.link || '').trim(),
           source: feed.name,
           categoryHint: feed.categoryHint,
+          photoQualityPriority: feed.photoQualityPriority || 2,
           pubTimestamp: Number.isNaN(parsedTime) ? fallbackNoDateMs : parsedTime,
-          rssImage,
+          rssImage: rssImages[0] || null,
+          rssImages,
         };
       });
     })
   );
 
   const rawArticles = [];
+  let succeededFeeds = 0;
   for (let i = 0; i < feedResults.length; i++) {
     const result = feedResults[i];
     if (result.status === 'fulfilled') {
+      succeededFeeds++;
       rawArticles.push(...result.value);
     } else {
-      console.warn(`[newsFetcher] Feed failed (${RSS_FEEDS[i].name}): ${result.reason?.message || result.reason}`);
+      const reasonMsg = result.reason?.message || String(result.reason);
+      // Google News often returns 429 on shared cloud runner IPs; log cleanly as non-fatal
+      console.warn(`[newsFetcher] Feed skipped (${RSS_FEEDS[i].name}): ${reasonMsg}`);
     }
   }
 
-  // Filter valid, fresh, English articles and sort newest first
   const freshArticles = rawArticles
     .filter((a) => a.title && a.link && isPrimarilyEnglish(a.title) && a.pubTimestamp >= cutoffMs)
     .sort((a, b) => b.pubTimestamp - a.pubTimestamp);
 
-  console.log(`[newsFetcher] Collected ${freshArticles.length} fresh English articles across ${RSS_FEEDS.length} feeds.`);
+  console.log(
+    `[newsFetcher] Collected ${freshArticles.length} fresh English articles across ${succeededFeeds}/${RSS_FEEDS.length} active feeds.`
+  );
   return freshArticles;
 }
 
 /**
- * Resolves a high-resolution image and fuller factual excerpt for a candidate article.
- * Returns null if no acceptable high-resolution image can be obtained.
+ * Resolves a verified, clean (no baked-in headline text / garbled AI text) high-res image
+ * and fuller factual excerpt for a candidate article.
  */
 export async function hydrateArticleMedia(article) {
   const enriched = await enrichFromArticlePage(article.link);
-  const candidateImages = [enriched.imageUrl, article.rssImage].filter(Boolean);
+  const candidateUrls = [
+    ...enriched.imageCandidates,
+    ...(article.rssImages || []),
+    article.rssImage,
+  ].filter(Boolean);
 
-  let verifiedImage = null;
-  for (const imgUrl of candidateImages) {
-    if (await verifyHighResImage(imgUrl)) {
-      verifiedImage = imgUrl;
-      break;
+  const uniqueUrls = [...new Set(candidateUrls)].slice(0, 5);
+
+  let selectedImage = null;
+
+  for (const imgUrl of uniqueUrls) {
+    const downloaded = await downloadAndVerifyHighResImage(imgUrl);
+    if (!downloaded) continue;
+
+    if (config.enableVisionQa) {
+      const qa = await assessImageCleanliness(downloaded.buffer, downloaded.mimeType);
+      if (!qa.clean) {
+        console.log(`[newsFetcher] Rejected cluttered/text-overlay image (${qa.reason}): ${imgUrl.slice(0, 90)}`);
+        continue;
+      }
+      console.log(`[newsFetcher] Vision QA passed (${qa.reason || 'clean photo'}).`);
     }
+
+    selectedImage = downloaded;
+    break;
   }
 
-  if (!verifiedImage) {
+  if (!selectedImage) {
     return null;
   }
 
   return {
     ...article,
     link: enriched.resolvedUrl || article.link,
-    imageUrl: verifiedImage,
-    summary: enriched.excerpt && enriched.excerpt.length > article.summary.length
-      ? enriched.excerpt
-      : article.summary,
+    imageUrl: selectedImage.url,
+    imageDataUri: selectedImage.dataUri,
+    imageBuffer: selectedImage.buffer,
+    summary:
+      enriched.excerpt && enriched.excerpt.length > article.summary.length
+        ? enriched.excerpt
+        : article.summary,
   };
 }

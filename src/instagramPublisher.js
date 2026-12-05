@@ -1,9 +1,16 @@
 import { v2 as cloudinary } from 'cloudinary';
+import sharp from 'sharp';
 import { config, requireEnv } from './config.js';
 
+const GRAPH_TIMEOUT_MS = 30_000;
+const TRANSIENT_META_CODES = new Set([1, 2, 4, 17, 341, 2207050]);
+const FATAL_META_CODES = new Set([190, 10, 200, 368]);
+
+let cloudinaryConfigured = false;
+
 function configureCloudinary() {
+  if (cloudinaryConfigured) return;
   requireEnv(['CLOUDINARY_URL']);
-  // Parse CLOUDINARY_URL explicitly because ESM imports hoist before dotenv.config() runs
   const parsed = new URL(config.cloudinaryUrl.trim());
   if (parsed.protocol !== 'cloudinary:' || !parsed.hostname || !parsed.username || !parsed.password) {
     throw new Error('Invalid CLOUDINARY_URL format. Expected cloudinary://<API_KEY>:<API_SECRET>@<CLOUD_NAME>');
@@ -14,121 +21,331 @@ function configureCloudinary() {
     api_secret: decodeURIComponent(parsed.password),
     secure: true,
   });
+  cloudinaryConfigured = true;
+}
+
+function formatMetaError(label, res, json) {
+  const err = json?.error;
+  if (!err) {
+    return new Error(`${label} failed (HTTP ${res.status}): ${JSON.stringify(json)}`);
+  }
+  const parts = [
+    `${label} failed (HTTP ${res.status}`,
+    err.code !== undefined ? `code=${err.code}` : null,
+    err.error_subcode !== undefined ? `subcode=${err.error_subcode}` : null,
+    err.type ? `type=${err.type}` : null,
+  ]
+    .filter(Boolean)
+    .join(', ') + ')';
+
+  const details = [
+    err.message,
+    err.error_user_title ? `[${err.error_user_title}]` : null,
+    err.error_user_msg,
+    err.fbtrace_id ? `(fbtrace_id=${err.fbtrace_id})` : null,
+  ]
+    .filter(Boolean)
+    .join(' — ');
+
+  const error = new Error(`${parts}: ${details}`);
+  error.metaCode = err.code;
+  error.metaSubcode = err.error_subcode;
+  error.isTransient = Boolean(err.is_transient || TRANSIENT_META_CODES.has(err.code) || res.status >= 500);
+  error.isFatalAccountError = Boolean(
+    FATAL_META_CODES.has(err.code) || err.error_subcode === 2207051 || err.error_subcode === 2207027
+  );
+  return error;
+}
+
+async function graphRequest(url, options = {}, { label = 'Instagram Graph API', retries = 2 } = {}) {
+  let lastErr = null;
+
+  for (let attempt = 1; attempt <= retries + 1; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), GRAPH_TIMEOUT_MS);
+
+    try {
+      const res = await fetch(url, { ...options, signal: controller.signal });
+      const text = await res.text();
+      let json = {};
+      try {
+        json = text ? JSON.parse(text) : {};
+      } catch {
+        json = { raw: text.slice(0, 400) };
+      }
+
+      if (!res.ok || json.error) {
+        const err = formatMetaError(label, res, json);
+        if (err.isTransient && attempt <= retries) {
+          const delayMs = 2500 * attempt;
+          console.warn(`[instagramPublisher] ${err.message} — retrying in ${delayMs}ms (${attempt}/${retries})...`);
+          await new Promise((r) => setTimeout(r, delayMs));
+          lastErr = err;
+          continue;
+        }
+        throw err;
+      }
+
+      return json;
+    } catch (err) {
+      lastErr = err;
+      const isNetworkOrTimeout =
+        err.name === 'AbortError' || err.code === 'ECONNRESET' || err.code === 'ETIMEDOUT' || err.isTransient;
+      if (isNetworkOrTimeout && attempt <= retries) {
+        const delayMs = 2500 * attempt;
+        console.warn(`[instagramPublisher] Transient error in ${label} (${err.message}); retrying in ${delayMs}ms...`);
+        await new Promise((r) => setTimeout(r, delayMs));
+        continue;
+      }
+      throw err;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  throw lastErr;
 }
 
 /**
- * Uploads a local PNG image to Cloudinary and returns its public HTTPS secure_url.
+ * Converts a local image to high-quality sRGB JPEG (Meta Graph API's officially
+ * required format for Instagram image & carousel publishing) and uploads to Cloudinary.
  */
-export async function uploadToCloudinary(imagePath) {
+export async function uploadImageToCloudinary(imagePath) {
   configureCloudinary();
 
-  const result = await cloudinary.uploader.upload(imagePath, {
+  const jpegBuffer = await sharp(imagePath)
+    .flatten({ background: '#000000' })
+    .jpeg({ quality: 92, mozjpeg: true, chromaSubsampling: '4:4:4' })
+    .toBuffer();
+
+  const dataUri = `data:image/jpeg;base64,${jpegBuffer.toString('base64')}`;
+
+  const result = await cloudinary.uploader.upload(dataUri, {
     folder: config.cloudinaryFolder,
     resource_type: 'image',
-    format: 'png',
+    format: 'jpg',
     overwrite: false,
+    timeout: 60_000,
   });
 
   if (!result?.secure_url) {
-    throw new Error('Cloudinary upload succeeded without returning secure_url.');
+    throw new Error('Cloudinary image upload succeeded without returning secure_url.');
   }
 
-  console.log(`[instagramPublisher] Uploaded to Cloudinary: ${result.secure_url}`);
+  console.log(`[instagramPublisher] Uploaded JPEG to Cloudinary: ${result.secure_url}`);
   return {
     secureUrl: result.secure_url,
     publicId: result.public_id,
   };
 }
 
-async function waitForContainerReady(creationId) {
+/**
+ * Uploads an MP4 Reel video to Cloudinary and returns its public HTTPS secure_url.
+ */
+export async function uploadVideoToCloudinary(videoPath) {
+  configureCloudinary();
+
+  const result = await cloudinary.uploader.upload(videoPath, {
+    folder: `${config.cloudinaryFolder}/reels`,
+    resource_type: 'video',
+    format: 'mp4',
+    overwrite: false,
+    timeout: 120_000,
+  });
+
+  if (!result?.secure_url) {
+    throw new Error('Cloudinary video upload succeeded without returning secure_url.');
+  }
+
+  console.log(`[instagramPublisher] Uploaded Reel MP4 to Cloudinary: ${result.secure_url}`);
+  return {
+    secureUrl: result.secure_url,
+    publicId: result.public_id,
+  };
+}
+
+// Preserve backwards-compatible export name
+export const uploadToCloudinary = uploadImageToCloudinary;
+
+async function waitForContainerReady(creationId, { maxAttempts = 16, intervalMs = 2500 } = {}) {
   const baseUrl = `https://graph.facebook.com/${config.igGraphVersion}`;
-  const maxAttempts = 12;
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     const statusUrl = `${baseUrl}/${creationId}?fields=status_code,status&access_token=${encodeURIComponent(
       config.igAccessToken
     )}`;
-    const res = await fetch(statusUrl);
-    const data = await res.json();
-
-    if (!res.ok || data.error) {
-      throw new Error(`Instagram status check failed: ${data.error?.message || res.statusText}`);
-    }
+    const data = await graphRequest(statusUrl, {}, { label: `IG container status (${creationId})`, retries: 2 });
 
     const code = data.status_code;
     if (code === 'FINISHED' || code === 'PUBLISHED') {
       return;
     }
     if (code === 'ERROR' || code === 'EXPIRED') {
-      throw new Error(`Instagram media container failed with status ${code}: ${data.status || 'unknown error'}`);
+      throw new Error(`Instagram media container ${creationId} failed (${code}): ${data.status || 'unknown error'}`);
     }
 
-    await new Promise((resolve) => setTimeout(resolve, 2500));
+    await new Promise((resolve) => setTimeout(resolve, intervalMs));
   }
 
   throw new Error(`Instagram media container ${creationId} did not reach FINISHED state in time.`);
 }
 
-/**
- * Uploads the rendered PNG to Cloudinary and publishes it to Instagram
- * via the official Meta Instagram Graph API (POST /media -> POST /media_publish).
- */
-export async function publishToInstagram({ imagePath, caption }) {
-  requireEnv(['CLOUDINARY_URL', 'IG_USER_ID', 'IG_ACCESS_TOKEN']);
-
-  const { secureUrl } = await uploadToCloudinary(imagePath);
-
+async function createMediaContainer(paramsObj, label = 'Instagram POST /media') {
   const baseUrl = `https://graph.facebook.com/${config.igGraphVersion}`;
-
-  // Step 1: Create media container (POST /{ig-user-id}/media)
-  const createParams = new URLSearchParams({
-    image_url: secureUrl,
-    caption,
+  const params = new URLSearchParams({
+    ...paramsObj,
     access_token: config.igAccessToken,
   });
 
-  const createRes = await fetch(`${baseUrl}/${config.igUserId}/media`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: createParams.toString(),
-  });
-  const createJson = await createRes.json();
+  const data = await graphRequest(
+    `${baseUrl}/${config.igUserId}/media`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: params.toString(),
+    },
+    { label, retries: 2 }
+  );
 
-  if (!createRes.ok || createJson.error || !createJson.id) {
-    throw new Error(
-      `Instagram POST /media failed: ${createJson.error?.message || JSON.stringify(createJson)}`
-    );
+  if (!data?.id) {
+    throw new Error(`${label} returned no container id: ${JSON.stringify(data)}`);
   }
+  return data.id;
+}
 
-  const creationId = createJson.id;
-  console.log(`[instagramPublisher] Created IG media container: ${creationId}`);
-
-  // Wait until Meta finishes fetching & processing the Cloudinary image
-  await waitForContainerReady(creationId);
-
-  // Step 2: Publish media container (POST /{ig-user-id}/media_publish)
+async function publishContainer(creationId) {
+  const baseUrl = `https://graph.facebook.com/${config.igGraphVersion}`;
   const publishParams = new URLSearchParams({
     creation_id: creationId,
     access_token: config.igAccessToken,
   });
 
-  const publishRes = await fetch(`${baseUrl}/${config.igUserId}/media_publish`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: publishParams.toString(),
-  });
-  const publishJson = await publishRes.json();
+  const data = await graphRequest(
+    `${baseUrl}/${config.igUserId}/media_publish`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: publishParams.toString(),
+    },
+    { label: 'Instagram POST /media_publish', retries: 2 }
+  );
 
-  if (!publishRes.ok || publishJson.error || !publishJson.id) {
-    throw new Error(
-      `Instagram POST /media_publish failed: ${publishJson.error?.message || JSON.stringify(publishJson)}`
-    );
+  if (!data?.id) {
+    throw new Error(`Instagram POST /media_publish returned no media id: ${JSON.stringify(data)}`);
+  }
+  return data.id;
+}
+
+/**
+ * Publishes a single JPEG image post to Instagram.
+ */
+export async function publishImageToInstagram({ imagePath, caption }) {
+  requireEnv(['CLOUDINARY_URL', 'IG_USER_ID', 'IG_ACCESS_TOKEN']);
+
+  const { secureUrl } = await uploadImageToCloudinary(imagePath);
+  const creationId = await createMediaContainer({ image_url: secureUrl, caption }, 'Instagram POST /media (IMAGE)');
+  console.log(`[instagramPublisher] Created IG image container: ${creationId}`);
+
+  await waitForContainerReady(creationId);
+  const mediaId = await publishContainer(creationId);
+
+  console.log(`[instagramPublisher] Published IMAGE to Instagram! Media ID: ${mediaId}`);
+  return { mediaId, creationId, imageUrl: secureUrl, format: 'image' };
+}
+
+/**
+ * Publishes a multi-slide Carousel (2–10 JPEG slides) to Instagram.
+ */
+export async function publishCarouselToInstagram({ imagePaths, caption }) {
+  requireEnv(['CLOUDINARY_URL', 'IG_USER_ID', 'IG_ACCESS_TOKEN']);
+
+  if (!Array.isArray(imagePaths) || imagePaths.length < 2) {
+    throw new Error('Carousel publishing requires at least 2 slide images.');
   }
 
-  console.log(`[instagramPublisher] Published to Instagram! Media ID: ${publishJson.id}`);
-  return {
-    mediaId: publishJson.id,
-    creationId,
-    imageUrl: secureUrl,
+  const uploadedUrls = [];
+  const childIds = [];
+
+  for (let i = 0; i < imagePaths.length; i++) {
+    const { secureUrl } = await uploadImageToCloudinary(imagePaths[i]);
+    uploadedUrls.push(secureUrl);
+
+    const childId = await createMediaContainer(
+      {
+        image_url: secureUrl,
+        is_carousel_item: 'true',
+      },
+      `Instagram POST /media (CAROUSEL child ${i + 1}/${imagePaths.length})`
+    );
+    childIds.push(childId);
+    console.log(`[instagramPublisher] Created carousel child ${i + 1}/${imagePaths.length}: ${childId}`);
+  }
+
+  for (const childId of childIds) {
+    await waitForContainerReady(childId);
+  }
+
+  const parentId = await createMediaContainer(
+    {
+      media_type: 'CAROUSEL',
+      children: childIds.join(','),
+      caption,
+    },
+    'Instagram POST /media (CAROUSEL parent)'
+  );
+  console.log(`[instagramPublisher] Created IG CAROUSEL container: ${parentId}`);
+
+  await waitForContainerReady(parentId);
+  const mediaId = await publishContainer(parentId);
+
+  console.log(`[instagramPublisher] Published ${imagePaths.length}-slide CAROUSEL to Instagram! Media ID: ${mediaId}`);
+  return { mediaId, creationId: parentId, imageUrls: uploadedUrls, format: 'carousel' };
+}
+
+/**
+ * Publishes an MP4 Reel (9:16 1080x1920) with optional cover JPEG to Instagram.
+ */
+export async function publishReelToInstagram({ videoPath, coverImagePath, caption }) {
+  requireEnv(['CLOUDINARY_URL', 'IG_USER_ID', 'IG_ACCESS_TOKEN']);
+
+  const { secureUrl: videoUrl } = await uploadVideoToCloudinary(videoPath);
+
+  const payload = {
+    media_type: 'REELS',
+    video_url: videoUrl,
+    caption,
+    share_to_feed: 'true',
   };
+
+  let coverUrl = null;
+  if (coverImagePath) {
+    const coverUpload = await uploadImageToCloudinary(coverImagePath);
+    coverUrl = coverUpload.secureUrl;
+    payload.cover_url = coverUrl;
+  }
+
+  const creationId = await createMediaContainer(payload, 'Instagram POST /media (REELS)');
+  console.log(`[instagramPublisher] Created IG REELS container: ${creationId}`);
+
+  // Video processing takes longer on Meta's servers (wait up to ~2.5 min)
+  await waitForContainerReady(creationId, { maxAttempts: 40, intervalMs: 4000 });
+  const mediaId = await publishContainer(creationId);
+
+  console.log(`[instagramPublisher] Published REEL to Instagram! Media ID: ${mediaId}`);
+  return { mediaId, creationId, videoUrl, coverUrl, format: 'reel' };
+}
+
+/**
+ * Unified Instagram publisher supporting 'carousel', 'reel', and 'image'.
+ */
+export async function publishToInstagram(payload) {
+  const format = payload.format || (payload.videoPath ? 'reel' : payload.imagePaths ? 'carousel' : 'image');
+
+  if (format === 'reel') {
+    return publishReelToInstagram(payload);
+  }
+  if (format === 'carousel') {
+    return publishCarouselToInstagram(payload);
+  }
+  return publishImageToInstagram(payload);
 }

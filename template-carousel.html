@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, initial-scale=1.0" />
+  <title>The Adhikar India — Carousel Fact & CTA Slide Template</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 1080px;
+      height: 1350px;
+      overflow: hidden;
+      background-color: #090a0d;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .canvas {
+      position: relative;
+      width: 1080px;
+      height: 1350px;
+      overflow: hidden;
+      background: #0b0c10;
+      color: #ffffff;
+    }
+
+    /* Atmospheric blurred background from the story's verified photo */
+    .bg-blur {
+      position: absolute;
+      inset: -40px;
+      width: calc(100% + 80px);
+      height: calc(100% + 80px);
+      object-fit: cover;
+      filter: blur(26px) brightness(0.26) saturate(1.15);
+      z-index: 1;
+    }
+
+    .backdrop-wash {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(222, 25, 42, 0.22) 0%, rgba(11, 12, 16, 0) 52%),
+        linear-gradient(180deg, rgba(8, 9, 13, 0.72) 0%, rgba(10, 11, 16, 0.88) 55%, rgba(6, 7, 10, 0.96) 100%);
+    }
+
+    .top-bar-accent {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 8px;
+      background: linear-gradient(90deg, #DE192A 0%, #FF3B4B 60%, #FFD400 100%);
+      z-index: 5;
+    }
+
+    /* Header row */
+    .header {
+      position: absolute;
+      top: 72px;
+      left: 84px;
+      right: 84px;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .cat-pill {
+      background: #DE192A;
+      color: #ffffff;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 10px 20px;
+      border-radius: 4px;
+    }
+
+    .slide-counter {
+      color: rgba(255, 255, 255, 0.65);
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .progress-track {
+      width: 240px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 50%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #DE192A, #FFD400);
+    }
+
+    /* Fact slide body */
+    .fact-stage {
+      position: absolute;
+      top: 210px;
+      left: 84px;
+      right: 84px;
+      bottom: 200px;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .fact-card {
+      background: rgba(255, 255, 255, 0.055);
+      border: 1.5px solid rgba(255, 255, 255, 0.13);
+      border-left: 8px solid #DE192A;
+      border-radius: 18px;
+      padding: 58px 56px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .eyebrow {
+      color: #FF4D5A;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .stat-callout {
+      color: #FFD400;
+      font-size: 84px;
+      font-weight: 900;
+      line-height: 1.04;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+      text-shadow: 0 6px 28px rgba(255, 212, 0, 0.22);
+    }
+
+    .slide-title {
+      color: #FFFFFF;
+      font-size: 46px;
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+    }
+
+    .divider {
+      width: 84px;
+      height: 5px;
+      background: #FFD400;
+      border-radius: 999px;
+      margin-bottom: 30px;
+    }
+
+    .slide-body {
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 35px;
+      font-weight: 400;
+      line-height: 1.48;
+      letter-spacing: 0.005em;
+    }
+
+    .context-chip {
+      margin-top: 32px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: rgba(255, 255, 255, 0.62);
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    /* Final CTA Debate Slide */
+    .cta-stage {
+      position: absolute;
+      top: 195px;
+      left: 84px;
+      right: 84px;
+      bottom: 195px;
+      z-index: 4;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .cta-stage.active {
+      display: flex;
+    }
+
+    .fact-stage.hidden {
+      display: none;
+    }
+
+    .verdict-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 212, 0, 0.14);
+      border: 1.5px solid rgba(255, 212, 0, 0.55);
+      color: #FFD400;
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 12px 28px;
+      border-radius: 999px;
+      margin-bottom: 40px;
+    }
+
+    .cta-question {
+      color: #FFFFFF;
+      font-size: 56px;
+      font-weight: 800;
+      line-height: 1.22;
+      max-width: 880px;
+      text-wrap: balance;
+      margin-bottom: 52px;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      margin-bottom: 52px;
+      flex-wrap: wrap;
+    }
+
+    .action-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 16px 28px;
+      border-radius: 999px;
+    }
+
+    .action-pill.primary {
+      background: #DE192A;
+      border-color: #DE192A;
+    }
+
+    .follow-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      padding: 26px 40px;
+      max-width: 780px;
+    }
+
+    .follow-box-title {
+      color: #FFD400;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      margin-bottom: 8px;
+    }
+
+    .follow-box-sub {
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 24px;
+      font-weight: 400;
+    }
+
+    /* Footer */
+    .footer {
+      position: absolute;
+      left: 84px;
+      right: 84px;
+      bottom: 48px;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-logo {
+      width: 186px;
+      height: auto;
+      display: block;
+      object-fit: contain;
+      filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.16)) drop-shadow(0 3px 10px rgba(0, 0, 0, 0.9));
+    }
+
+    .footer-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .handle {
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 23px;
+      font-weight: 600;
+    }
+
+    .swipe-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 212, 0, 0.15);
+      border: 1.5px solid rgba(255, 212, 0, 0.6);
+      color: #FFD400;
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      padding: 10px 22px;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas" id="canvas">
+    <div class="top-bar-accent"></div>
+    <img id="bg-blur" class="bg-blur" alt="" />
+    <div class="backdrop-wash"></div>
+
+    <div class="header">
+      <div class="header-left">
+        <div id="cat-pill" class="cat-pill">NEWS UPDATE</div>
+        <div id="slide-counter" class="slide-counter">02 / 05</div>
+      </div>
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+    </div>
+
+    <div id="fact-stage" class="fact-stage">
+      <div class="fact-card">
+        <div id="eyebrow" class="eyebrow">KEY FACT</div>
+        <div id="stat-callout" class="stat-callout">₹108.45 CR</div>
+        <h2 id="slide-title" class="slide-title">MASSIVE CRACKDOWN ON SUPPLEMENTS</h2>
+        <div class="divider"></div>
+        <p id="slide-body" class="slide-body">Officials raided warehouses across seven divisions over misleading health claims and labelling violations.</p>
+      </div>
+      <div id="context-chip" class="context-chip">SOURCE: LIVEMINT</div>
+    </div>
+
+    <div id="cta-stage" class="cta-stage">
+      <div class="verdict-badge">YOUR VERDICT</div>
+      <h2 id="cta-question" class="cta-question">Should brands face criminal penalties for misleading health claims — YES or NO?</h2>
+      <div class="action-row">
+        <div class="action-pill primary">COMMENT YOUR TAKE</div>
+        <div class="action-pill">SAVE FOR LATER</div>
+        <div class="action-pill">SHARE TO STORY</div>
+      </div>
+      <div class="follow-box">
+        <div class="follow-box-title">Follow @theadhikarindia</div>
+        <div class="follow-box-sub">Sharp, fact-checked Indian news in 60 seconds every day.</div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <img id="brand-logo" class="brand-logo" src="./assets/logo-clean.png" alt="The Adhikar India" />
+      <div class="footer-right">
+        <span id="handle" class="handle">@theadhikarindia</span>
+        <span id="swipe-pill" class="swipe-pill">SWIPE →</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function pad2(n) {
+      return String(n).padStart(2, '0');
+    }
+
+    function fitElementHeight(el, maxHeightPx, minFontPx) {
+      let fontSize = parseFloat(window.getComputedStyle(el).fontSize);
+      while (fontSize > minFontPx && el.scrollHeight > maxHeightPx) {
+        fontSize -= 2;
+        el.style.fontSize = `${fontSize}px`;
+      }
+    }
+
+    window.setSlideData = async function setSlideData(data = {}) {
+      const bgEl = document.getElementById('bg-blur');
+      const logoEl = document.getElementById('brand-logo');
+      const catEl = document.getElementById('cat-pill');
+      const counterEl = document.getElementById('slide-counter');
+      const progressFill = document.getElementById('progress-fill');
+      const factStage = document.getElementById('fact-stage');
+      const ctaStage = document.getElementById('cta-stage');
+      const swipePill = document.getElementById('swipe-pill');
+
+      const slideIndex = Number(data.slideIndex) || 2;
+      const slideCount = Number(data.slideCount) || 5;
+
+      catEl.textContent = String(data.category || 'NEWS UPDATE').toUpperCase();
+      counterEl.textContent = `${pad2(slideIndex)} / ${pad2(slideCount)}`;
+      progressFill.style.width = `${Math.round((slideIndex / slideCount) * 100)}%`;
+
+      if (data.mode === 'cta') {
+        factStage.classList.add('hidden');
+        ctaStage.classList.add('active');
+        swipePill.style.display = 'none';
+
+        const qEl = document.getElementById('cta-question');
+        qEl.style.fontSize = '56px';
+        qEl.textContent = String(data.ctaQuestion || 'What is your take — YES or NO?').trim();
+        fitElementHeight(qEl, 340, 34);
+      } else {
+        factStage.classList.remove('hidden');
+        ctaStage.classList.remove('active');
+        swipePill.style.display = 'inline-flex';
+
+        const eyebrowEl = document.getElementById('eyebrow');
+        const statEl = document.getElementById('stat-callout');
+        const titleEl = document.getElementById('slide-title');
+        const bodyEl = document.getElementById('slide-body');
+        const ctxEl = document.getElementById('context-chip');
+
+        eyebrowEl.textContent = String(data.eyebrow || 'KEY FACT').toUpperCase();
+        const statText = String(data.stat || '').trim().toUpperCase();
+        if (statText) {
+          statEl.style.display = 'block';
+          statEl.style.fontSize = '84px';
+          statEl.textContent = statText;
+          fitElementHeight(statEl, 110, 48);
+        } else {
+          statEl.style.display = 'none';
+        }
+
+        titleEl.style.fontSize = '46px';
+        titleEl.textContent = String(data.title || '').toUpperCase();
+        fitElementHeight(titleEl, 175, 32);
+
+        bodyEl.style.fontSize = '35px';
+        bodyEl.textContent = String(data.body || '');
+        fitElementHeight(bodyEl, 280, 26);
+
+        ctxEl.textContent = data.source ? `SOURCE: ${String(data.source).toUpperCase()}` : '';
+        ctxEl.style.display = data.source ? 'inline-flex' : 'none';
+      }
+
+      const loadImage = (el, src) =>
+        new Promise((resolve) => {
+          if (!src) return resolve();
+          el.onload = () => resolve();
+          el.onerror = () => resolve();
+          el.src = src;
+        });
+
+      if (data.imageUrl) await loadImage(bgEl, data.imageUrl);
+      if (data.logoUrl) await loadImage(logoEl, data.logoUrl);
+
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+    };
+  </script>
+</body>
+</html>

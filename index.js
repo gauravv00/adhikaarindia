@@ -2,9 +2,16 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { config } from './src/config.js';
 import { fetchLatestNews, hydrateArticleMedia } from './src/newsFetcher.js';
-import { loadPostedStore, isDuplicateArticle, recordArticle } from './src/deduplicator.js';
+import {
+  loadPostedStore,
+  isDuplicateArticle,
+  recordArticle,
+  getRecentTopics,
+  getLastPublishedFormat,
+} from './src/deduplicator.js';
 import { formatEditorialWithGemini, selectMostViralCandidates } from './src/aiFormatter.js';
-import { renderPost } from './src/renderer.js';
+import { renderPost, renderCarousel } from './src/renderer.js';
+import { generateReel } from './src/reelGenerator.js';
 import { requestTelegramApproval } from './src/telegramGate.js';
 import { publishToInstagram } from './src/instagramPublisher.js';
 
@@ -14,6 +21,7 @@ function parseArgs(argv) {
     dryRun: argv.includes('--dry-run'),
     renderOnly: argv.includes('--render-only'),
     maxPosts: config.maxPostsPerRun,
+    format: config.postFormat,
   };
 
   const maxArg = argv.find((a) => a.startsWith('--max-posts='));
@@ -22,15 +30,33 @@ function parseArgs(argv) {
     if (Number.isInteger(n) && n > 0) flags.maxPosts = n;
   }
 
+  const fmtArg = argv.find((a) => a.startsWith('--format='));
+  if (fmtArg) {
+    const val = fmtArg.split('=')[1].trim().toLowerCase();
+    if (['auto', 'carousel', 'reel', 'image'].includes(val)) {
+      flags.format = val;
+    }
+  }
+
   return flags;
 }
 
+function resolvePostFormat(requestedFormat, lastFormat, article) {
+  if (requestedFormat && requestedFormat !== 'auto') {
+    return requestedFormat;
+  }
+  if (lastFormat === 'reel') return 'carousel';
+  if (lastFormat === 'carousel') return 'reel';
+  return article?.recommendedFormat === 'reel' ? 'reel' : 'carousel';
+}
+
 /**
- * Generates a realistic offline/live sample dry-run post (output/test_post.png)
+ * Generates an offline/live sample dry-run (Cover, 5-slide Carousel, and 10s Motion Reel)
  * without requiring any external API keys.
  */
-async function runDryRun() {
+async function runDryRun(flags) {
   console.log('=== The Adhikar India — Local Dry-Run Test ===');
+  await fs.mkdir(config.outputDir, { recursive: true });
 
   const sampleArticle = {
     source: 'PIB India / The Hindu',
@@ -40,37 +66,85 @@ async function runDryRun() {
 
   const sampleEditorial = {
     category_tag: 'POLICY',
-    headline: 'INDIA EXPANDS SEMICONDUCTOR MISSION FOR CHIP PLANTS',
-    subheadline: 'Cabinet approves new incentives to boost domestic electronics supply chains',
+    headline: 'INDIA BETS BIG: NEW CHIP PLANTS CLEARED',
+    highlight_words: ['BIG:', 'CHIP PLANTS'],
+    subheadline: 'Cabinet expands semiconductor incentives to build chips at home',
+    carousel_slides: [
+      {
+        eyebrow: 'THE BIG DECISION',
+        stat: 'PHASE 2',
+        title: 'CABINET EXPANDS SEMICONDUCTOR MISSION',
+        body: 'The Union Cabinet cleared fresh incentives to attract domestic chip fabrication and packaging facilities across India.',
+      },
+      {
+        eyebrow: 'WHY IT MATTERS',
+        stat: 'SUPPLY CHAIN',
+        title: 'CUTTING DEPENDENCE ON FOREIGN CHIPS',
+        body: 'Domestic fabs aim to shield smartphones, EVs, and defence electronics from global chip shortages.',
+      },
+      {
+        eyebrow: 'YOUTH & JOBS',
+        stat: 'FAST-TRACK',
+        title: 'HIGH-SKILLED ENGINEERING JOBS',
+        body: 'Officials confirmed faster approvals and academic research grants for next-generation chip design talent.',
+      },
+    ],
+    cta_question: 'Can India become a global chip manufacturing hub in the next 5 years — YES or NO?',
+    reel_beats: [
+      {
+        tag: 'THE SHIFT',
+        stat: 'PHASE 2',
+        text: 'Union Cabinet clears expanded incentives for domestic chip fabs and packaging units.',
+      },
+      {
+        tag: 'WHY IT MATTERS',
+        stat: 'MAKE IN INDIA',
+        text: 'Aimed at high-skilled engineering jobs and stronger domestic electronics supply chains.',
+      },
+    ],
     instagram_caption: [
-      '• Union Cabinet clears expanded incentives under the India Semiconductor Mission to attract domestic chip fabrication and packaging facilities.',
-      '• The initiative aims to strengthen India’s electronics supply chain and create high-skilled engineering jobs across partner states.',
-      '• Officials confirmed fast-track approvals and academic research grants for next-generation semiconductor design.',
+      'India just cleared the next big push to manufacture its own semiconductor chips at home.',
+      '',
+      'The Union Cabinet has approved expanded incentives under the India Semiconductor Mission.',
+      'The move targets domestic chip fabrication, packaging, and next-generation design research.',
+      '',
+      '• Fresh capital support will attract global and domestic chip fabrication plants.',
+      '• Fast-track approvals aim to speed up electronics supply-chain projects across partner states.',
+      '• Academic research grants will train Indian engineers in advanced semiconductor design.',
+      '',
+      'Why it matters:',
+      'Building chips domestically reduces import dependence for phones, cars, and defence tech while creating high-paying tech jobs.',
+      '',
+      'Can India become a global chip hub in the next 5 years — YES or NO?',
+      'Drop your take below and send this to someone in tech.',
       '',
       `Source: ${sampleArticle.source}`,
+      'Follow @theadhikarindia for sharp, verified Indian news.',
       '',
-      '#TheAdhikarIndia #IndiaNews #SemiconductorIndia #MakeInIndia #IndianEconomy #PolicyUpdate',
+      '#TheAdhikarIndia #IndiaNews #SemiconductorIndia #MakeInIndia #IndianEconomy',
     ].join('\n'),
   };
 
-  // Try fetching a clean public-domain high-res photo from Wikimedia; fall back to a crisp local newsroom backdrop if offline
   const samplePhotos = [
-    'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Sansad_Bhavan%2C_New_Delhi.jpg/1280px-Sansad_Bhavan%2C_New_Delhi.jpg',
     'https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=1200&q=85',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Sansad_Bhavan%2C_New_Delhi.jpg/1280px-Sansad_Bhavan%2C_New_Delhi.jpg',
   ];
 
   let selectedImage = null;
+  let selectedBuffer = null;
   for (const url of samplePhotos) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
     try {
       const res = await fetch(url, {
-        headers: {
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-        },
+        signal: controller.signal,
+        headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' },
       });
       if (res.ok && (res.headers.get('content-type') || '').startsWith('image/')) {
         const buf = Buffer.from(await res.arrayBuffer());
         if (buf.length > 20_000) {
           const mime = res.headers.get('content-type').split(';')[0];
+          selectedBuffer = buf;
           selectedImage = `data:${mime};base64,${buf.toString('base64')}`;
           console.log(`[dry-run] Loaded sample photo: ${url}`);
           break;
@@ -78,6 +152,8 @@ async function runDryRun() {
       }
     } catch {
       // Try next sample photo
+    } finally {
+      clearTimeout(timer);
     }
   }
 
@@ -87,37 +163,63 @@ async function runDryRun() {
       `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350">
         <defs>
           <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#e8e2d8"/>
-            <stop offset="48%" stop-color="#c9bba8"/>
-            <stop offset="100%" stop-color="#2c241e"/>
+            <stop offset="0%" stop-color="#2b3a4a"/>
+            <stop offset="55%" stop-color="#1b2430"/>
+            <stop offset="100%" stop-color="#0b0e14"/>
           </linearGradient>
         </defs>
         <rect width="1080" height="1350" fill="url(#sky)"/>
-        <rect x="0" y="720" width="1080" height="630" fill="#5e4b3c" opacity="0.55"/>
-        <circle cx="540" cy="480" r="180" fill="#d9a05b" opacity="0.28"/>
+        <circle cx="540" cy="460" r="240" fill="#DE192A" opacity="0.22"/>
       </svg>`
     )}`;
   }
 
-  const outputPath = path.join(config.outputDir, 'test_post.png');
-  await renderPost({
-    category: sampleEditorial.category_tag,
-    headline: sampleEditorial.headline,
-    subheadline: sampleEditorial.subheadline,
-    imageUrl: selectedImage,
-    outputPath,
-  });
+  const fmt = flags.format === 'auto' ? 'all' : flags.format;
 
-  console.log('\n[dry-run] Rendered graphic:', outputPath);
-  console.log(`[dry-run] Headline (${sampleEditorial.headline.length} chars): ${sampleEditorial.headline}`);
-  console.log(`[dry-run] Subheadline (${sampleEditorial.subheadline.length} chars): ${sampleEditorial.subheadline}`);
+  if (fmt === 'all' || fmt === 'image') {
+    const outputPath = path.join(config.outputDir, 'test_post.png');
+    await renderPost({
+      category: sampleEditorial.category_tag,
+      headline: sampleEditorial.headline,
+      highlightWords: sampleEditorial.highlight_words,
+      subheadline: sampleEditorial.subheadline,
+      imageUrl: selectedImage,
+      outputPath,
+    });
+    console.log('[dry-run] Rendered single post:', outputPath);
+  }
+
+  if (fmt === 'all' || fmt === 'carousel') {
+    const carousel = await renderCarousel({
+      editorial: sampleEditorial,
+      imageUrl: selectedImage,
+      source: sampleArticle.source,
+      outputDir: config.outputDir,
+      prefix: 'dryrun_carousel',
+    });
+    console.log(`[dry-run] Rendered ${carousel.slideCount}-slide carousel:`, carousel.slidePaths.join(', '));
+  }
+
+  if (fmt === 'all' || fmt === 'reel') {
+    const reel = await generateReel({
+      editorial: sampleEditorial,
+      imageUrl: selectedImage,
+      imageBuffer: selectedBuffer,
+      outputDir: config.outputDir,
+      prefix: 'dryrun_reel',
+      durationSec: 8,
+    });
+    console.log(`[dry-run] Rendered ${reel.durationSec}s Motion Reel:`, reel.videoPath);
+    console.log('[dry-run] Rendered Reel cover:', reel.coverPath);
+  }
+
   console.log('\n[dry-run] Sample Instagram Caption:\n' + sampleEditorial.instagram_caption);
   console.log('\n=== Dry-Run Complete ===');
 }
 
 async function runPipeline(flags) {
   console.log(
-    `=== The Adhikar India News Pipeline (mode=${flags.auto ? 'AUTO' : flags.renderOnly ? 'RENDER-ONLY' : 'TELEGRAM-APPROVAL'}) ===`
+    `=== The Adhikar India News Pipeline (mode=${flags.auto ? 'AUTO' : flags.renderOnly ? 'RENDER-ONLY' : 'TELEGRAM-APPROVAL'}, format=${flags.format}) ===`
   );
 
   await fs.mkdir(config.outputDir, { recursive: true });
@@ -129,133 +231,212 @@ async function runPipeline(flags) {
     return;
   }
 
-  // Filter out already-posted/skipped stories before viral ranking
   const freshUnique = candidates.filter((rawArticle) => {
     const dupCheck = isDuplicateArticle(rawArticle, store);
-    if (dupCheck.duplicate) {
-      return false;
-    }
-    return true;
+    return !dupCheck.duplicate;
   });
 
   if (freshUnique.length === 0) {
-    console.log('[pipeline] All fresh RSS articles have already been posted or skipped. Exiting.');
+    console.log('[pipeline] All fresh RSS articles have already been posted or are in topic cooldown. Exiting.');
     return;
   }
 
-  console.log(`[pipeline] Ranking ${Math.min(freshUnique.length, 30)} unique stories for viral potential...`);
-  const viralQueue = await selectMostViralCandidates(freshUnique);
+  const recentTopics = getRecentTopics(store);
+  console.log(
+    `[pipeline] Ranking ${Math.min(freshUnique.length, 32)} unique stories for viral potential (${recentTopics.length} recent topics on cooldown)...`
+  );
+  const viralQueue = await selectMostViralCandidates(freshUnique, { recentTopics });
 
   if (viralQueue.length === 0) {
-    console.log('[pipeline] No stories met the viral quality threshold this cycle. Skipping post to keep feed high-impact.');
+    console.log('[pipeline] No stories met the viral quality threshold this cycle. Skipping post to protect feed quality.');
     return;
   }
 
   console.log('[pipeline] Top viral picks:');
   for (const pick of viralQueue.slice(0, 5)) {
-    console.log(`  • [${pick.viralScore}/10] "${pick.title}" (${pick.source}) — ${pick.viralReason}`);
+    console.log(
+      `  • [${pick.viralScore}/10 | ${pick.recommendedFormat} | ${pick.topicKey}] "${pick.title}" (${pick.source}) — ${pick.viralReason}`
+    );
   }
 
   let publishedCount = 0;
+  let lastError = null;
 
   for (const rawArticle of viralQueue) {
     if (publishedCount >= flags.maxPosts) break;
 
-    console.log(
-      `[pipeline] Inspecting viral candidate (${rawArticle.viralScore}/10): "${rawArticle.title}" (${rawArticle.source})`
-    );
-    const article = await hydrateArticleMedia(rawArticle);
-    if (!article) {
-      console.log('[pipeline] Skipping article (no verified high-res image found).');
+    const topicDup = isDuplicateArticle(rawArticle, store);
+    if (topicDup.duplicate) {
+      console.log(`[pipeline] Skipping candidate (${topicDup.reason}): "${rawArticle.title}"`);
       continue;
     }
 
-    // Re-check deduplication after redirect resolution (e.g. Google News -> canonical URL)
-    const resolvedDup = isDuplicateArticle(article, store);
-    if (resolvedDup.duplicate) {
-      console.log(`[pipeline] Skipping resolved duplicate (${resolvedDup.reason}): ${article.link}`);
-      continue;
-    }
+    try {
+      console.log(
+        `[pipeline] Inspecting viral candidate (${rawArticle.viralScore}/10): "${rawArticle.title}" (${rawArticle.source})`
+      );
+      const article = await hydrateArticleMedia(rawArticle);
+      if (!article) {
+        console.log('[pipeline] Skipping article (no clean, verified high-res photo found).');
+        continue;
+      }
 
-    console.log(`[pipeline] Formatting grounded editorial via ${config.geminiModel}...`);
-    const editorial = await formatEditorialWithGemini(article);
-    console.log(
-      `[pipeline] Editorial ready -> [${editorial.category_tag}] "${editorial.headline}" (${editorial.headline.length} chars)`
-    );
+      const resolvedDup = isDuplicateArticle(article, store);
+      if (resolvedDup.duplicate) {
+        console.log(`[pipeline] Skipping resolved duplicate (${resolvedDup.reason}): ${article.link}`);
+        continue;
+      }
 
-    const outputPath = path.join(config.outputDir, `post_${Date.now()}.png`);
-    console.log('[pipeline] Rendering 1080x1350 Instagram graphic via Playwright...');
-    await renderPost({
-      category: editorial.category_tag,
-      headline: editorial.headline,
-      subheadline: editorial.subheadline,
-      imageUrl: article.imageUrl,
-      outputPath,
-    });
-    console.log(`[pipeline] Graphic saved: ${outputPath}`);
+      console.log(`[pipeline] Formatting viral editorial package via ${config.geminiModel}...`);
+      const editorial = await formatEditorialWithGemini(article);
+      console.log(
+        `[pipeline] Editorial ready -> [${editorial.category_tag}] "${editorial.headline}" (${editorial.headline.length} chars, highlights=${JSON.stringify(editorial.highlight_words)}, slides=${editorial.carousel_slides.length})`
+      );
 
-    if (flags.renderOnly) {
-      console.log('\n[render-only] Instagram Caption:\n' + editorial.instagram_caption);
-      publishedCount++;
-      continue;
-    }
+      const lastFormat = getLastPublishedFormat(store);
+      const targetFormat = resolvePostFormat(flags.format, lastFormat, article);
+      const stamp = Date.now();
+      const imageSource = article.imageDataUri || article.imageUrl;
 
-    let telegramNotifier = null;
+      let renderResult = null;
+      let previewImagePath = null;
 
-    if (!flags.auto) {
-      const decision = await requestTelegramApproval({
-        imagePath: outputPath,
-        editorial,
-        article,
-      });
+      if (targetFormat === 'reel') {
+        console.log(`[pipeline] Generating ${config.reelDurationSec}s 9:16 Motion Reel via Playwright + FFmpeg...`);
+        const reel = await generateReel({
+          editorial,
+          imageUrl: imageSource,
+          imageBuffer: article.imageBuffer || null,
+          outputDir: config.outputDir,
+          prefix: `reel_${stamp}`,
+        });
+        renderResult = {
+          format: 'reel',
+          videoPath: reel.videoPath,
+          coverImagePath: reel.coverPath,
+        };
+        previewImagePath = reel.coverPath;
+        console.log(`[pipeline] Reel saved: ${reel.videoPath} (cover: ${reel.coverPath})`);
+      } else if (targetFormat === 'carousel') {
+        console.log('[pipeline] Rendering multi-slide Instagram Carousel via Playwright...');
+        const carousel = await renderCarousel({
+          editorial,
+          imageUrl: imageSource,
+          source: String(article.source || '').split(' - ')[0].trim(),
+          outputDir: config.outputDir,
+          prefix: `carousel_${stamp}`,
+        });
+        renderResult = {
+          format: 'carousel',
+          imagePaths: carousel.slidePaths,
+          coverImagePath: carousel.coverPath,
+        };
+        previewImagePath = carousel.coverPath;
+        console.log(`[pipeline] Carousel saved (${carousel.slideCount} slides): ${carousel.coverPath}`);
+      } else {
+        const outputPath = path.join(config.outputDir, `post_${stamp}.png`);
+        console.log('[pipeline] Rendering 1080x1350 Instagram graphic via Playwright...');
+        await renderPost({
+          category: editorial.category_tag,
+          headline: editorial.headline,
+          highlightWords: editorial.highlight_words,
+          subheadline: editorial.subheadline,
+          imageUrl: imageSource,
+          outputPath,
+        });
+        renderResult = {
+          format: 'image',
+          imagePath: outputPath,
+        };
+        previewImagePath = outputPath;
+        console.log(`[pipeline] Graphic saved: ${outputPath}`);
+      }
 
-      telegramNotifier = decision.notifyResult;
+      if (flags.renderOnly) {
+        console.log(`\n[render-only] Format: ${renderResult.format.toUpperCase()}`);
+        console.log('[render-only] CTA Question:', editorial.cta_question);
+        console.log('\n[render-only] Instagram Caption:\n' + editorial.instagram_caption);
+        publishedCount++;
+        continue;
+      }
 
-      if (!decision.approved) {
-        console.log('[pipeline] Story skipped by editor on Telegram. Logging and moving to next candidate...');
+      let telegramNotifier = null;
+
+      if (!flags.auto) {
+        const decision = await requestTelegramApproval({
+          imagePath: previewImagePath,
+          editorial: {
+            ...editorial,
+            category_tag: `${editorial.category_tag} · ${renderResult.format.toUpperCase()}`,
+          },
+          article,
+        });
+
+        telegramNotifier = decision.notifyResult;
+
+        if (!decision.approved) {
+          console.log('[pipeline] Story skipped by editor on Telegram. Logging and moving to next candidate...');
+          await recordArticle(store, {
+            url: article.link,
+            title: article.title,
+            headline: editorial.headline,
+            source: article.source,
+            format: renderResult.format,
+            topicKey: article.topicKey,
+            status: 'skipped',
+          });
+          await telegramNotifier('⏭️ Story skipped. Checking next news item...');
+          continue;
+        }
+      }
+
+      console.log(`[pipeline] Publishing ${renderResult.format.toUpperCase()} to Instagram via Cloudinary + Meta Graph API...`);
+      try {
+        const result = await publishToInstagram({
+          ...renderResult,
+          caption: editorial.instagram_caption,
+        });
+
         await recordArticle(store, {
           url: article.link,
           title: article.title,
           headline: editorial.headline,
           source: article.source,
-          status: 'skipped',
+          format: renderResult.format,
+          topicKey: article.topicKey,
+          status: 'published',
+          instagramMediaId: result.mediaId,
         });
-        await telegramNotifier('⏭️ Story skipped. Checking next news item...');
-        continue;
-      }
-    }
 
-    console.log('[pipeline] Publishing to Instagram via Cloudinary + Meta Graph API...');
-    try {
-      const result = await publishToInstagram({
-        imagePath: outputPath,
-        caption: editorial.instagram_caption,
-      });
+        publishedCount++;
+        console.log(
+          `[pipeline] Successfully published ${renderResult.format.toUpperCase()} and logged to posted.json (IG ID: ${result.mediaId}).`
+        );
 
-      await recordArticle(store, {
-        url: article.link,
-        title: article.title,
-        headline: editorial.headline,
-        source: article.source,
-        status: 'published',
-        instagramMediaId: result.mediaId,
-      });
-
-      publishedCount++;
-      console.log(`[pipeline] Successfully published and logged to posted.json (IG ID: ${result.mediaId}).`);
-
-      if (telegramNotifier) {
-        await telegramNotifier(`✅ Published to Instagram!\nMedia ID: ${result.mediaId}`);
+        if (telegramNotifier) {
+          await telegramNotifier(`✅ Published ${renderResult.format.toUpperCase()} to Instagram!\nMedia ID: ${result.mediaId}`);
+        }
+      } catch (pubErr) {
+        if (telegramNotifier) {
+          await telegramNotifier(`❌ Failed to publish to Instagram:\n${pubErr.message}`);
+        }
+        throw pubErr;
       }
     } catch (err) {
-      if (telegramNotifier) {
-        await telegramNotifier(`❌ Failed to publish to Instagram:\n${err.message}`);
+      lastError = err;
+      if (err.isFatalAccountError) {
+        console.error(`[pipeline] Fatal Instagram account/auth error — stopping run: ${err.message}`);
+        throw err;
       }
-      throw err;
+      console.error(`[pipeline] Candidate failed ("${rawArticle.title}"): ${err.message}`);
+      console.log('[pipeline] Moving to next viral candidate...');
     }
   }
 
   if (publishedCount === 0) {
+    if (lastError) {
+      throw lastError;
+    }
     console.log('[pipeline] Finished run with 0 posts published.');
   } else {
     console.log(`[pipeline] Completed run. Published ${publishedCount} post(s).`);
@@ -265,7 +446,7 @@ async function runPipeline(flags) {
 async function main() {
   const flags = parseArgs(process.argv.slice(2));
   if (flags.dryRun) {
-    await runDryRun();
+    await runDryRun(flags);
   } else {
     await runPipeline(flags);
   }
