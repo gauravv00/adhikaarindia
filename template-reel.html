@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=1080, initial-scale=1.0" />
-  <title>The Adhikar India — 9:16 Breaking News Reel Overlay</title>
+  <title>The Adhikar India — 9:16 Editorial Breaking News Reel</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,700&display=swap"
     rel="stylesheet"
   />
   <style>
@@ -49,32 +49,21 @@
       display: block;
     }
 
+    /* Clean, natural broadcast scrim (no heavy neon tint or artificial top bar) */
     .gradient-overlay {
       position: absolute;
       inset: 0;
       z-index: 2;
-      background:
-        linear-gradient(
-          to bottom,
-          rgba(0, 0, 0, 0.72) 0%,
-          rgba(0, 0, 0, 0.2) 22%,
-          rgba(0, 0, 0, 0.05) 45%,
-          rgba(0, 0, 0, 0.78) 72%,
-          rgba(0, 0, 0, 0.96) 100%
-        );
+      background: linear-gradient(
+        to top,
+        rgba(12, 12, 12, 0.90) 0%,
+        rgba(12, 12, 12, 0.65) 28%,
+        rgba(12, 12, 12, 0.14) 50%,
+        rgba(12, 12, 12, 0.35) 100%
+      );
     }
 
-    .top-bar-accent {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 10px;
-      background: linear-gradient(90deg, #DE192A 0%, #FF3B4B 60%, #FFD400 100%);
-      z-index: 5;
-    }
-
-    /* Top safe-zone brand & live badge (y = 210px avoids IG Reels top status bar) */
+    /* Top safe-zone brand & category tag (y = 210px avoids IG Reels UI) */
     .top-header {
       position: absolute;
       top: 210px;
@@ -89,34 +78,25 @@
     .live-pill {
       display: inline-flex;
       align-items: center;
-      gap: 12px;
-      background: #DE192A;
+      gap: 10px;
+      background: #CE1827;
       color: #FFFFFF;
-      font-size: 28px;
-      font-weight: 800;
-      letter-spacing: 0.07em;
+      font-size: 25px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
-      padding: 12px 24px;
-      border-radius: 6px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
-    }
-
-    .live-dot {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: #FFD400;
+      padding: 11px 22px;
+      border-radius: 0;
     }
 
     .brand-logo {
-      width: 190px;
+      width: 184px;
       height: auto;
       display: block;
       object-fit: contain;
-      filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.16)) drop-shadow(0 3px 12px rgba(0, 0, 0, 0.95));
     }
 
-    /* Main safe-zone kinetic card (bottom >= 370px avoids IG Reels caption & right >= 130px avoids action icons) */
+    /* Main safe-zone editorial stage */
     .stage {
       position: absolute;
       left: 68px;
@@ -128,79 +108,86 @@
       align-items: flex-start;
     }
 
-    /* Phase 1: Cover Hook */
+    /* Phase 1: Broadcast Photo Hook */
+    .accent-rule {
+      width: 58px;
+      height: 5px;
+      background-color: #CE1827;
+      margin-bottom: 22px;
+    }
+
     .hook-headline {
       color: #FFFFFF;
-      font-size: 68px;
-      font-weight: 900;
-      line-height: 1.08;
-      letter-spacing: 0.012em;
+      font-size: 62px;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: 0.01em;
       text-transform: uppercase;
-      text-shadow: 0 6px 26px rgba(0, 0, 0, 0.85);
-      margin-bottom: 24px;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+      margin-bottom: 22px;
     }
 
     .hook-headline .hl {
-      color: #FFD400;
+      color: #F4E3B2;
     }
 
     .hook-sub {
-      color: rgba(255, 255, 255, 0.92);
-      font-size: 32px;
-      font-weight: 500;
-      line-height: 1.38;
-      text-shadow: 0 3px 14px rgba(0, 0, 0, 0.85);
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 30px;
+      font-weight: 400;
+      line-height: 1.4;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
     }
 
-    /* Phase 2 & 3: Kinetic Fact / CTA Card */
+    /* Phase 2 & 3: Matte Newsprint Broadcast Lower-Third Card (BBC / Brut / Economist editorial feel) */
     .beat-card {
       width: 100%;
-      background: rgba(10, 11, 16, 0.82);
-      border: 2px solid rgba(255, 255, 255, 0.18);
-      border-left: 10px solid #FFD400;
-      border-radius: 18px;
-      padding: 40px 42px;
-      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
+      background-color: #F6F4EF;
+      border-left: 10px solid #CE1827;
+      border-radius: 0;
+      padding: 38px 40px;
+      color: #161616;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
     }
 
     .beat-tag {
-      color: #FF4D5A;
-      font-size: 26px;
+      color: #CE1827;
+      font-size: 22px;
       font-weight: 800;
       letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .beat-stat {
+      color: #141414;
+      font-size: 68px;
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
       text-transform: uppercase;
       margin-bottom: 14px;
     }
 
-    .beat-stat {
-      color: #FFD400;
-      font-size: 74px;
-      font-weight: 900;
-      line-height: 1.05;
-      text-transform: uppercase;
-      margin-bottom: 16px;
-    }
-
     .beat-text {
-      color: #FFFFFF;
+      font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
+      color: #1C1B19;
       font-size: 40px;
       font-weight: 700;
-      line-height: 1.3;
+      line-height: 1.24;
     }
 
     .cta-banner {
-      margin-top: 26px;
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      background: #DE192A;
-      color: #FFFFFF;
-      font-size: 26px;
-      font-weight: 800;
-      letter-spacing: 0.05em;
+      margin-top: 24px;
+      display: inline-block;
+      background-color: #161616;
+      color: #F6F4EF;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
-      padding: 14px 26px;
-      border-radius: 10px;
+      padding: 12px 22px;
+      border-radius: 0;
     }
 
     .handle-bar {
@@ -208,11 +195,10 @@
       left: 68px;
       bottom: 318px;
       z-index: 4;
-      color: rgba(255, 255, 255, 0.78);
-      font-size: 24px;
-      font-weight: 700;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 22px;
+      font-weight: 600;
       letter-spacing: 0.04em;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
     }
 
     .hidden {
@@ -222,19 +208,18 @@
 </head>
 <body>
   <div class="canvas" id="canvas">
-    <div class="top-bar-accent"></div>
     <img id="bg-image" class="bg-image" alt="" />
     <div class="gradient-overlay"></div>
 
     <div class="top-header">
       <div class="live-pill">
-        <span class="live-dot"></span>
         <span id="cat-label">BREAKING</span>
       </div>
       <img id="brand-logo" class="brand-logo" src="./assets/logo-clean.png" alt="The Adhikar India" />
     </div>
 
     <div id="phase-hook" class="stage">
+      <div class="accent-rule"></div>
       <h1 id="hook-headline" class="hook-headline">IS YOUR PROTEIN SAFE?</h1>
       <p id="hook-sub" class="hook-sub">Massive crackdown exposes misleading fitness supplements.</p>
     </div>
@@ -244,11 +229,11 @@
         <div id="beat-tag" class="beat-tag">KEY NUMBER</div>
         <div id="beat-stat" class="beat-stat">₹108 CRORE</div>
         <div id="beat-text" class="beat-text">Worth of supplements confiscated in a two-day statewide raid.</div>
-        <div id="cta-banner" class="cta-banner hidden">COMMENT YOUR TAKE BELOW ↓</div>
+        <div id="cta-banner" class="cta-banner hidden">COMMENT YOUR TAKE BELOW</div>
       </div>
     </div>
 
-    <div class="handle-bar">@THEADHIKARINDIA • FULL DETAILS IN CAPTION ↓</div>
+    <div class="handle-bar">@THEADHIKARINDIA • FULL DETAILS IN CAPTION</div>
   </div>
 
   <script>
@@ -308,9 +293,9 @@
         beatEl.classList.add('hidden');
         const h1 = document.getElementById('hook-headline');
         const sub = document.getElementById('hook-sub');
-        h1.style.fontSize = '68px';
+        h1.style.fontSize = '62px';
         h1.innerHTML = renderHighlightedHeadline(data.headline, data.highlightWords);
-        fitElementHeight(h1, 310, 44);
+        fitElementHeight(h1, 300, 42);
         sub.textContent = String(data.subheadline || '');
       } else {
         hookEl.classList.add('hidden');
@@ -323,9 +308,9 @@
         const stat = String(data.stat || '').trim().toUpperCase();
         if (stat) {
           statEl.classList.remove('hidden');
-          statEl.style.fontSize = '74px';
+          statEl.style.fontSize = '68px';
           statEl.textContent = stat;
-          fitElementHeight(statEl, 105, 46);
+          fitElementHeight(statEl, 98, 44);
         } else {
           statEl.classList.add('hidden');
         }

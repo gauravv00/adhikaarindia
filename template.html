@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
   <style>
@@ -22,7 +22,7 @@
       width: 1080px;
       height: 1350px;
       overflow: hidden;
-      background-color: #000000;
+      background-color: #111111;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
@@ -33,10 +33,10 @@
       width: 1080px;
       height: 1350px;
       overflow: hidden;
-      background-color: #111111;
+      background-color: #141414;
     }
 
-    /* Layer 1: Full-bleed dynamic news photo */
+    /* Layer 1: Full-bleed natural news photograph */
     .bg-image {
       position: absolute;
       inset: 0;
@@ -48,40 +48,22 @@
       z-index: 1;
     }
 
-    /* Layer 2: Multi-stop editorial dark gradient (top subtle scrim + rich bottom readability) */
+    /* Layer 2: Restrained, natural bottom scrim for text legibility only */
     .gradient-overlay {
       position: absolute;
       inset: 0;
       z-index: 2;
       pointer-events: none;
-      background:
-        linear-gradient(
-          to bottom,
-          rgba(0, 0, 0, 0.42) 0%,
-          rgba(0, 0, 0, 0.08) 18%,
-          rgba(0, 0, 0, 0) 34%
-        ),
-        linear-gradient(
-          to top,
-          rgba(0, 0, 0, 0.97) 0%,
-          rgba(0, 0, 0, 0.86) 28%,
-          rgba(0, 0, 0, 0.45) 48%,
-          rgba(0, 0, 0, 0) 68%
-        );
+      background: linear-gradient(
+        to top,
+        rgba(12, 12, 12, 0.90) 0%,
+        rgba(12, 12, 12, 0.68) 26%,
+        rgba(12, 12, 12, 0.22) 44%,
+        rgba(12, 12, 12, 0) 60%
+      );
     }
 
-    /* Subtle top red editorial accent strip */
-    .top-bar-accent {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 8px;
-      background: linear-gradient(90deg, #DE192A 0%, #FF3B4B 60%, #FFD400 100%);
-      z-index: 5;
-    }
-
-    /* Layer 3: Top-left red category badge */
+    /* Layer 3: Sharp flat print-style category badge (matches original brand template) */
     .category-badge {
       position: absolute;
       top: 76px;
@@ -90,67 +72,59 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      min-height: 56px;
-      padding: 10px 24px;
-      background-color: #DE192A;
+      min-height: 52px;
+      padding: 10px 22px;
+      background-color: #CE1827;
       color: #FFFFFF;
-      font-size: 29px;
-      font-weight: 800;
+      font-size: 26px;
+      font-weight: 700;
       line-height: 1;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-      border-radius: 4px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      border-radius: 0;
       white-space: nowrap;
-      max-width: 560px;
+      max-width: 540px;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    /* Layer 4: Top-right high-contrast frosted pill ("SWIPE →" for carousels, "↓ Read more" for single posts) */
+    /* Layer 4: Minimal sharp-cornered top-right cue (flat matte, no glass/glow) */
     .read-more {
       position: absolute;
       top: 76px;
       right: 84px;
-      min-height: 56px;
-      padding: 10px 24px;
+      min-height: 52px;
+      padding: 10px 20px;
       z-index: 4;
       display: inline-flex;
       align-items: center;
-      gap: 12px;
-      background: rgba(12, 12, 16, 0.72);
-      border: 1.5px solid rgba(255, 255, 255, 0.28);
-      border-radius: 999px;
+      gap: 10px;
+      background: rgba(18, 18, 18, 0.68);
       color: #FFFFFF;
-      font-size: 27px;
-      font-weight: 700;
+      font-size: 24px;
+      font-weight: 600;
       line-height: 1;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border-radius: 0;
       white-space: nowrap;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-      backdrop-filter: blur(10px);
-    }
-
-    .read-more.carousel-cue {
-      border-color: rgba(255, 212, 0, 0.65);
     }
 
     .read-more-arrow {
-      width: 28px;
-      height: 28px;
+      width: 22px;
+      height: 22px;
       display: block;
       flex-shrink: 0;
-      color: #FFD400;
+      color: #FFFFFF;
     }
 
-    /* Layer 5: Bottom centered headline + subheadline block */
+    /* Layer 5: Clean centered editorial headline block */
     .text-block {
       position: absolute;
       left: 0;
       right: 0;
-      bottom: 174px;
-      padding: 0 72px;
+      bottom: 168px;
+      padding: 0 76px;
       z-index: 4;
       text-align: center;
       display: flex;
@@ -158,42 +132,50 @@
       align-items: center;
     }
 
+    .accent-rule {
+      width: 56px;
+      height: 4px;
+      background-color: #CE1827;
+      margin-bottom: 22px;
+    }
+
     .headline {
       color: #FFFFFF;
-      font-size: 56px;
-      font-weight: 800;
-      line-height: 1.12;
-      letter-spacing: 0.018em;
+      font-size: 52px;
+      font-weight: 700;
+      line-height: 1.14;
+      letter-spacing: 0.015em;
       text-transform: uppercase;
-      max-width: 936px;
+      max-width: 928px;
       text-wrap: balance;
       display: -webkit-box;
       -webkit-box-orient: vertical;
       -webkit-line-clamp: 3;
       overflow: hidden;
-      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.65);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
     }
 
+    /* Understated editorial underline/warm-cream emphasis (zero neon glow) */
     .headline .hl {
-      color: #FFD400;
+      color: #F4E3B2;
     }
 
     .subheadline {
-      margin-top: 22px;
-      color: rgba(255, 255, 255, 0.9);
-      font-size: 29px;
+      margin-top: 20px;
+      color: rgba(255, 255, 255, 0.86);
+      font-size: 27px;
       font-weight: 400;
-      line-height: 1.42;
+      line-height: 1.44;
       letter-spacing: 0.005em;
-      max-width: 820px;
+      max-width: 800px;
       display: -webkit-box;
       -webkit-box-orient: vertical;
       -webkit-line-clamp: 2;
       overflow: hidden;
-      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
     }
 
-    /* Layer 6: Bottom brand footer bar */
+    /* Layer 6: Clean flat footer bar */
     .footer-bar {
       position: absolute;
       left: 84px;
@@ -206,19 +188,18 @@
     }
 
     .brand-logo {
-      width: 192px;
+      width: 184px;
       height: auto;
       display: block;
       object-fit: contain;
       user-select: none;
       pointer-events: none;
-      filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.16)) drop-shadow(0 3px 10px rgba(0, 0, 0, 0.9));
     }
 
     .slide-dots {
       display: none;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .slide-dots.visible {
@@ -226,34 +207,32 @@
     }
 
     .slide-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.32);
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.35);
     }
 
     .slide-dot.active {
-      width: 30px;
-      background: #FFD400;
+      width: 24px;
+      border-radius: 2px;
+      background: #FFFFFF;
     }
 
     .handle {
       color: rgba(255, 255, 255, 0.78);
-      font-size: 23px;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+      font-size: 22px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
     }
   </style>
 </head>
 <body>
   <div class="canvas" id="canvas">
-    <div class="top-bar-accent"></div>
-
     <img
       id="bg-image"
       class="bg-image"
-      src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1080' height='1350'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23e7e3de'/%3E%3Cstop offset='60%25' stop-color='%239c938a'/%3E%3Cstop offset='100%25' stop-color='%231d1917'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1080' height='1350' fill='url(%23g)'/%3E%3C/svg%3E"
+      src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1080' height='1350'%3E%3Crect width='1080' height='1350' fill='%23222222'/%3E%3C/svg%3E"
       alt="News visual"
     />
 
@@ -275,14 +254,15 @@
           id="read-more-path"
           d="M12 4V19M6 13L12 19L18 13"
           stroke="currentColor"
-          stroke-width="2.8"
-          stroke-linecap="round"
-          stroke-linejoin="round"
+          stroke-width="2.4"
+          stroke-linecap="square"
+          stroke-linejoin="miter"
         />
       </svg>
     </div>
 
     <div class="text-block">
+      <div class="accent-rule"></div>
       <h1 id="headline" class="headline">PM MODI INTERACTS WITH ALSTOM CEO MARTIN SION</h1>
       <p id="subheadline" class="subheadline">Urging global tech giants to collaborate directly with India's youth</p>
     </div>
@@ -324,8 +304,8 @@
       }
 
       const re = new RegExp(`(${terms.map(escapeRegExp).join('|')})`, 'g');
-      const parts = upper.split(re);
-      return parts
+      return upper
+        .split(re)
         .map((part) => (terms.includes(part) ? `<span class="hl">${escapeHtml(part)}</span>` : escapeHtml(part)))
         .join('');
     }
@@ -355,7 +335,6 @@
       const subheadlineEl = document.getElementById('subheadline');
       const bgImgEl = document.getElementById('bg-image');
       const logoEl = document.getElementById('brand-logo');
-      const readMoreEl = document.getElementById('read-more');
       const readMoreLabel = document.getElementById('read-more-label');
       const readMorePath = document.getElementById('read-more-path');
       const dotsEl = document.getElementById('slide-dots');
@@ -364,18 +343,17 @@
         badgeEl.textContent = String(data.category).trim().toUpperCase();
       }
       if (data.headline) {
-        headlineEl.style.fontSize = '56px';
+        headlineEl.style.fontSize = '52px';
         headlineEl.innerHTML = renderHighlightedHeadline(data.headline, data.highlightWords);
       }
       if (typeof data.subheadline === 'string') {
-        subheadlineEl.style.fontSize = '29px';
+        subheadlineEl.style.fontSize = '27px';
         subheadlineEl.textContent = data.subheadline.trim();
         subheadlineEl.style.display = data.subheadline.trim() ? '-webkit-box' : 'none';
       }
 
       if (data.isCarousel) {
-        readMoreEl.classList.add('carousel-cue');
-        readMoreLabel.textContent = 'SWIPE';
+        readMoreLabel.textContent = 'Swipe';
         readMorePath.setAttribute('d', 'M5 12H19M13 6L19 12L13 18');
 
         const total = Number(data.slideCount) || 5;
@@ -387,7 +365,6 @@
         }
         dotsEl.classList.add('visible');
       } else {
-        readMoreEl.classList.remove('carousel-cue');
         readMoreLabel.textContent = 'Read more';
         readMorePath.setAttribute('d', 'M12 4V19M6 13L12 19L18 13');
         dotsEl.classList.remove('visible');
@@ -401,12 +378,8 @@
           el.src = src;
         });
 
-      if (data.imageUrl) {
-        await loadImage(bgImgEl, data.imageUrl);
-      }
-      if (data.logoUrl) {
-        await loadImage(logoEl, data.logoUrl);
-      }
+      if (data.imageUrl) await loadImage(bgImgEl, data.imageUrl);
+      if (data.logoUrl) await loadImage(logoEl, data.logoUrl);
 
       if (document.fonts && document.fonts.ready) {
         await document.fonts.ready;
