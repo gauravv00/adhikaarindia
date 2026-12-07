@@ -131,7 +131,7 @@ const EDITORIAL_SCHEMA = {
     reel_beats: {
       type: Type.ARRAY,
       description:
-        'Exactly 2 short kinetic on-screen beats for a 10-second breaking-news Reel (displayed after the cover headline).',
+        'Exactly 2 short kinetic on-screen beats for a breaking-news Reel (displayed after the cover headline).',
       items: {
         type: Type.OBJECT,
         properties: {
@@ -151,6 +151,29 @@ const EDITORIAL_SCHEMA = {
         required: ['tag', 'stat', 'text'],
       },
     },
+    reel_voiceover: {
+      type: Type.OBJECT,
+      description:
+        '3 crisp spoken English voiceover lines for a female Indian breaking-news anchor, synced 1-to-1 with the 3 Reel visual phases (Hook -> Beat 1 -> Beat 2 / Debate CTA). Pure natural English only (no Hindi/Hinglish), written for effortless speech pronunciation (e.g. "108 crore rupees" instead of "₹108 CR"). Keep ultra-tight: 26 to 38 words TOTAL across all 3 lines (~12-16 seconds).',
+      properties: {
+        hook: {
+          type: Type.STRING,
+          description:
+            'Phase 1 spoken hook (8 to 12 words, max 85 chars). Stop the scroll in the first 1.5 seconds with immediate stakes or tension.',
+        },
+        beat1: {
+          type: Type.STRING,
+          description:
+            'Phase 2 spoken shock fact/number (9 to 13 words, max 95 chars). Deliver the sharpest verified figure or action clearly.',
+        },
+        beat2_cta: {
+          type: Type.STRING,
+          description:
+            'Phase 3 spoken impact + short debate CTA (9 to 13 words, max 95 chars). Close with why it matters and ask viewers to comment.',
+        },
+      },
+      required: ['hook', 'beat1', 'beat2_cta'],
+    },
     instagram_caption: {
       type: Type.STRING,
       description:
@@ -165,6 +188,7 @@ const EDITORIAL_SCHEMA = {
     'carousel_slides',
     'cta_question',
     'reel_beats',
+    'reel_voiceover',
     'instagram_caption',
   ],
 };
@@ -194,6 +218,13 @@ VIRAL EDITORIAL CRAFT (INSTAGRAM 2026):
 - reel_beats (EXACTLY 2 beats):
   • Beat 1: The sharpest verified shock number or action from the story (<= 66 chars).
   • Beat 2: Why it directly hits everyday Indians (<= 66 chars).
+- reel_voiceover (3 crisp spoken English anchor lines, PURE ENGLISH ONLY — no Hindi/Hinglish):
+  • Written specifically to sound like a real, warm, confident Indian female digital news anchor talking directly to the viewer (~12–16 seconds total, 8–13 words per line).
+  • Sound human, NOT like a stiff headline reader: use natural conversational flow, contractions ("it's", "that's", "here's"), and natural comma pauses where a real anchor breathes.
+  • Expand abbreviations and currency symbols naturally for speech (e.g. write "108 crore rupees" not "₹108 CR", "50 percent" not "50%", "Reserve Bank of India" or "R B I"). No hashtags, no emojis, no bullet symbols.
+  • hook: Stop the scroll immediately in the first 1.5 seconds (aligns with on-screen headline).
+  • beat1: Deliver the key verified number or dramatic action cleanly (aligns with Beat 1 card).
+  • beat2_cta: State why it hits everyday Indians and end with the quick debate question (aligns with Beat 2 / CTA card).
 - instagram_caption (TARGET 800 to 1,450 CHARACTERS; STRICTLY UNDER 2,050 CHARACTERS):
   • MINIMAL EMOJIS: At most 1-2 subtle emojis in the entire caption. ZERO emojis on bullet points or headings.
   • ONE SENTENCE PER LINE: Every new sentence MUST start on a brand-new line.
@@ -291,6 +322,36 @@ function normalizeEditorial(parsed, article) {
     96
   );
 
+  const rawVo = parsed.reel_voiceover && typeof parsed.reel_voiceover === 'object' ? parsed.reel_voiceover : {};
+  const cleanSpeech = (txt, maxLen) =>
+    smartTruncate(
+      String(txt || '')
+        .replace(/₹\s*([\d,.]+)\s*(cr|crore|crores)\b/gi, '$1 crore rupees')
+        .replace(/₹\s*([\d,.]+)\s*(lakh|lakhs)\b/gi, '$1 lakh rupees')
+        .replace(/₹\s*([\d,.]+)/g, '$1 rupees')
+        .replace(/\bRs\.?\s*([\d,.]+)\s*(cr|crore|crores)\b/gi, '$1 crore rupees')
+        .replace(/\bRs\.?\s*([\d,.]+)/gi, '$1 rupees')
+        .replace(/[•|*_~`#]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim(),
+      maxLen
+    );
+
+  const reel_voiceover = {
+    hook: cleanSpeech(rawVo.hook || `${headline}. ${subheadline}`, 140),
+    beat1: cleanSpeech(
+      rawVo.beat1 ||
+        [reel_beats[0]?.stat, reel_beats[0]?.text].filter(Boolean).join('. ') ||
+        subheadline,
+      145
+    ),
+    beat2_cta: cleanSpeech(
+      rawVo.beat2_cta ||
+        `${reel_beats[1]?.text ? `${reel_beats[1].text}. ` : ''}${cta_question}`,
+      150
+    ),
+  };
+
   return {
     category_tag,
     headline,
@@ -299,6 +360,7 @@ function normalizeEditorial(parsed, article) {
     carousel_slides,
     cta_question,
     reel_beats,
+    reel_voiceover,
     instagram_caption,
   };
 }
@@ -525,7 +587,7 @@ export async function formatEditorialWithGemini(article) {
     `Raw Title: ${article.title}`,
     `Source Summary / Excerpt: ${article.summary || '(No additional summary provided; rely strictly on the raw title.)'}`,
     '',
-    'Generate the strict JSON viral editorial package (cover headline with highlight_words, 3-4 carousel_slides, 2 reel_beats, binary cta_question, and viral SEO instagram_caption) following every factual grounding rule.',
+    'Generate the strict JSON viral editorial package (cover headline with highlight_words, 3-4 carousel_slides, 2 reel_beats, 3-line English reel_voiceover, binary cta_question, and viral SEO instagram_caption) following every factual grounding rule.',
   ].join('\n');
 
   let lastResult = null;
@@ -570,6 +632,7 @@ export async function formatEditorialWithGemini(article) {
     carousel_slides: lastResult.carousel_slides,
     cta_question: lastResult.cta_question,
     reel_beats: lastResult.reel_beats,
+    reel_voiceover: lastResult.reel_voiceover,
     instagram_caption: lastResult.instagram_caption.slice(0, 2080).trim(),
   };
 }

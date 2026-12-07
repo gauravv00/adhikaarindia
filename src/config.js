@@ -99,6 +99,12 @@ export const config = {
   enableVisionQa: process.env.ENABLE_VISION_QA !== 'false',
   postFormat: (process.env.POST_FORMAT || 'auto').toLowerCase(), // auto | carousel | reel | image
   reelDurationSec: Number(process.env.REEL_DURATION_SEC || 10),
+  enableReelVoiceover: process.env.ENABLE_REEL_VOICEOVER !== 'false',
+  reelVoiceProvider: (process.env.REEL_VOICE_PROVIDER || 'auto').toLowerCase(), // auto | gemini | edge
+  geminiTtsModel: cleanSecret(process.env.GEMINI_TTS_MODEL) || 'gemini-3.8-flash-tts',
+  geminiTtsVoice: cleanSecret(process.env.GEMINI_TTS_VOICE) || 'Aoede',
+  edgeTtsVoice: cleanSecret(process.env.EDGE_TTS_VOICE) || 'en-IN-NeerjaExpressiveNeural',
+  edgeTtsRate: cleanSecret(process.env.EDGE_TTS_RATE) || '+2%',
 };
 
 export function requireEnv(keys) {

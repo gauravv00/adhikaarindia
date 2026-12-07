@@ -102,6 +102,11 @@ async function runDryRun(flags) {
         text: 'Aimed at high-skilled engineering jobs and stronger domestic electronics supply chains.',
       },
     ],
+    reel_voiceover: {
+      hook: 'India just cleared its biggest push to make semiconductor chips at home.',
+      beat1: 'Under Phase 2, the Cabinet approved fresh incentives for domestic chip fabs.',
+      beat2_cta: 'That means new tech jobs. Can India become a global chip hub? Comment yes or no.',
+    },
     instagram_caption: [
       'India just cleared the next big push to manufacture its own semiconductor chips at home.',
       '',
@@ -207,9 +212,10 @@ async function runDryRun(flags) {
       imageBuffer: selectedBuffer,
       outputDir: config.outputDir,
       prefix: 'dryrun_reel',
-      durationSec: 8,
+      durationSec: 10,
     });
-    console.log(`[dry-run] Rendered ${reel.durationSec}s Motion Reel:`, reel.videoPath);
+    const voTag = reel.voiceoverProvider ? ` with ${reel.voiceoverProvider} voiceover (${reel.voiceoverVoice})` : ' (ambient bed only)';
+    console.log(`[dry-run] Rendered ${reel.durationSec}s Motion Reel${voTag}:`, reel.videoPath);
     console.log('[dry-run] Rendered Reel cover:', reel.coverPath);
   }
 
@@ -302,7 +308,9 @@ async function runPipeline(flags) {
       let previewImagePath = null;
 
       if (targetFormat === 'reel') {
-        console.log(`[pipeline] Generating ${config.reelDurationSec}s 9:16 Motion Reel via Playwright + FFmpeg...`);
+        console.log(
+          `[pipeline] Generating 9:16 Motion Reel via Playwright + FFmpeg (voiceover=${config.enableReelVoiceover ? config.reelVoiceProvider : 'off'})...`
+        );
         const reel = await generateReel({
           editorial,
           imageUrl: imageSource,
@@ -316,7 +324,10 @@ async function runPipeline(flags) {
           coverImagePath: reel.coverPath,
         };
         previewImagePath = reel.coverPath;
-        console.log(`[pipeline] Reel saved: ${reel.videoPath} (cover: ${reel.coverPath})`);
+        const voSummary = reel.voiceoverProvider
+          ? `, voiceover=${reel.voiceoverProvider}:${reel.voiceoverVoice}`
+          : ', voiceover=none';
+        console.log(`[pipeline] Reel saved (${reel.durationSec}s${voSummary}): ${reel.videoPath} (cover: ${reel.coverPath})`);
       } else if (targetFormat === 'carousel') {
         console.log('[pipeline] Rendering multi-slide Instagram Carousel via Playwright...');
         const carousel = await renderCarousel({

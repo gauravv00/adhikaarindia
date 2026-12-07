@@ -80,6 +80,8 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           MAX_POSTS_PER_RUN: ${{ github.event.inputs.max_posts || '1' }}
           POST_FORMAT: ${{ github.event.inputs.post_format || vars.POST_FORMAT || 'auto' }}
+          ENABLE_REEL_VOICEOVER: ${{ vars.ENABLE_REEL_VOICEOVER || 'true' }}
+          REEL_VOICE_PROVIDER: ${{ vars.REEL_VOICE_PROVIDER || 'auto' }}
         run: node index.js --auto
 
       - name: Commit updated posted.json back to repo
