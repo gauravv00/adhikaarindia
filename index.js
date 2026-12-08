@@ -7,7 +7,7 @@ import {
   isDuplicateArticle,
   recordArticle,
   getRecentTopics,
-  getLastPublishedFormat,
+  getRecentPublishedFormats,
 } from './src/deduplicator.js';
 import { formatEditorialWithGemini, selectMostViralCandidates } from './src/aiFormatter.js';
 import { renderPost, renderCarousel } from './src/renderer.js';
@@ -41,13 +41,24 @@ function parseArgs(argv) {
   return flags;
 }
 
-function resolvePostFormat(requestedFormat, lastFormat, article) {
+/**
+ * Smart format selection driven by Gemini's recommended_format (carousel for Saves vs reel for Reach/Shares),
+ * with a streak guardrail preventing the same format from running more than 3 times consecutively.
+ */
+function resolvePostFormat(requestedFormat, recentFormats, article) {
   if (requestedFormat && requestedFormat !== 'auto') {
-    return requestedFormat;
+    return { format: requestedFormat, overriddenByGuardrail: false };
   }
-  if (lastFormat === 'reel') return 'carousel';
-  if (lastFormat === 'carousel') return 'reel';
-  return article?.recommendedFormat === 'reel' ? 'reel' : 'carousel';
+
+  const preferred = article?.recommendedFormat === 'reel' ? 'reel' : 'carousel';
+  const lastThree = Array.isArray(recentFormats) ? recentFormats.slice(-3) : [];
+
+  if (lastThree.length === 3 && lastThree.every((fmt) => fmt === preferred)) {
+    const flipped = preferred === 'reel' ? 'carousel' : 'reel';
+    return { format: flipped, overriddenByGuardrail: true, preferred };
+  }
+
+  return { format: preferred, overriddenByGuardrail: false };
 }
 
 /**
@@ -249,19 +260,19 @@ async function runPipeline(flags) {
 
   const recentTopics = getRecentTopics(store);
   console.log(
-    `[pipeline] Ranking ${Math.min(freshUnique.length, 32)} unique stories for viral potential (${recentTopics.length} recent topics on cooldown)...`
+    `[pipeline] Ranking up to 48 genre-balanced unique stories across 8 curated genres (${recentTopics.length} recent topics on cooldown)...`
   );
   const viralQueue = await selectMostViralCandidates(freshUnique, { recentTopics });
 
   if (viralQueue.length === 0) {
-    console.log('[pipeline] No stories met the viral quality threshold this cycle. Skipping post to protect feed quality.');
+    console.log('[pipeline] No stories passed the 8-genre & Achievement/Controversy quality gate this cycle. Skipping post to protect feed quality.');
     return;
   }
 
   console.log('[pipeline] Top viral picks:');
   for (const pick of viralQueue.slice(0, 5)) {
     console.log(
-      `  • [${pick.viralScore}/10 | ${pick.recommendedFormat} | ${pick.topicKey}] "${pick.title}" (${pick.source}) — ${pick.viralReason}`
+      `  • [${pick.viralScore}/10 | ${pick.genre} | ${pick.triggerType} | ${pick.recommendedFormat} | ${pick.topicKey}] "${pick.title}" (${pick.source}) — ${pick.viralReason}`
     );
   }
 
@@ -299,8 +310,16 @@ async function runPipeline(flags) {
         `[pipeline] Editorial ready -> [${editorial.category_tag}] "${editorial.headline}" (${editorial.headline.length} chars, highlights=${JSON.stringify(editorial.highlight_words)}, slides=${editorial.carousel_slides.length})`
       );
 
-      const lastFormat = getLastPublishedFormat(store);
-      const targetFormat = resolvePostFormat(flags.format, lastFormat, article);
+      const recentFormats = getRecentPublishedFormats(store, 3);
+      const formatDecision = resolvePostFormat(flags.format, recentFormats, article);
+      const targetFormat = formatDecision.format;
+      if (formatDecision.overriddenByGuardrail) {
+        console.log(
+          `[pipeline] Format guardrail triggered (last 3 posts were "${formatDecision.preferred}") -> switching to "${targetFormat}".`
+        );
+      } else if (flags.format === 'auto' && article.formatReason) {
+        console.log(`[pipeline] Smart format selected: "${targetFormat}" (${article.formatReason})`);
+      }
       const stamp = Date.now();
       const imageSource = article.imageDataUri || article.imageUrl;
 
@@ -393,6 +412,10 @@ async function runPipeline(flags) {
             headline: editorial.headline,
             source: article.source,
             format: renderResult.format,
+            genre: article.genre,
+            triggerType: article.triggerType,
+            viralScore: article.viralScore,
+            formatReason: article.formatReason,
             topicKey: article.topicKey,
             status: 'skipped',
           });
@@ -414,6 +437,10 @@ async function runPipeline(flags) {
           headline: editorial.headline,
           source: article.source,
           format: renderResult.format,
+          genre: article.genre,
+          triggerType: article.triggerType,
+          viralScore: article.viralScore,
+          formatReason: article.formatReason,
           topicKey: article.topicKey,
           status: 'published',
           instagramMediaId: result.mediaId,

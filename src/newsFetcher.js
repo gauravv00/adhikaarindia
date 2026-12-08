@@ -282,6 +282,7 @@ export async function fetchLatestNews({ maxAgeHours = config.maxArticleAgeHours 
           link: (item.link || '').trim(),
           source: feed.name,
           categoryHint: feed.categoryHint,
+          genreHint: feed.genreHint || null,
           photoQualityPriority: feed.photoQualityPriority || 2,
           pubTimestamp: Number.isNaN(parsedTime) ? fallbackNoDateMs : parsedTime,
           rssImage: rssImages[0] || null,

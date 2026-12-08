@@ -1,6 +1,33 @@
+import fs from 'node:fs/promises';
 import { GoogleGenAI, Type } from '@google/genai';
 import sharp from 'sharp';
 import { config, requireEnv } from './config.js';
+
+export const ALLOWED_GENRES = [
+  'sports_strategy',
+  'cinema_film',
+  'pop_culture_media',
+  'motorsport',
+  'government_governance',
+  'live_performance_humor',
+  'law_judiciary',
+  'science_innovation',
+];
+
+export const ACHIEVEMENT_OR_CONTROVERSY_GENRES = new Set([
+  'sports_strategy',
+  'cinema_film',
+  'pop_culture_media',
+  'motorsport',
+  'live_performance_humor',
+]);
+
+export const TRIGGER_TYPES = [
+  'achievement',
+  'controversy',
+  'policy_impact',
+  'routine_noise',
+];
 
 const VIRAL_SELECTOR_SCHEMA = {
   type: Type.OBJECT,
@@ -19,40 +46,83 @@ const VIRAL_SELECTOR_SCHEMA = {
             type: Type.INTEGER,
             description: 'Virality score from 1 to 10 for Indian Instagram audiences.',
           },
+          genre: {
+            type: Type.STRING,
+            enum: [...ALLOWED_GENRES, 'irrelevant'],
+            description: 'Exact curated genre this story belongs to, or "irrelevant" if outside all 8 curated genres.',
+          },
+          trigger_type: {
+            type: Type.STRING,
+            enum: TRIGGER_TYPES,
+            description: 'Core viral trigger: "achievement", "controversy", "policy_impact", or "routine_noise".',
+          },
           topic_key: {
             type: Type.STRING,
-            description: 'Short 2-3 word lowercase slug identifying the core topic, e.g. "fda-protein-raid", "hdfc-locker-theft".',
+            description: 'Short 2-3 word lowercase slug identifying the core topic, e.g. "gukesh-fide-win", "f1-penalty-row".',
           },
           recommended_format: {
             type: Type.STRING,
-            description: 'Best Instagram format for this story: "reel" (urgent breaking shock / visual drama) or "carousel" (numbers, rules, explainers, multi-point consumer impact).',
+            enum: ['carousel', 'reel'],
+            description:
+              'Best Instagram format: "carousel" (multi-point breakdowns, court verdict takeaways, F1/chess tactical explanations, rule comparisons — maximizes Saves) or "reel" (breaking controversies, historic sports/ISRO achievements, comedian/pop-culture viral moments, single-punchline news — maximizes Reach & Shares).',
+          },
+          format_reason: {
+            type: Type.STRING,
+            description: 'Short 1-line explanation of why carousel (Saves) or reel (Reach & Shares) fits this story best.',
           },
           reason: {
             type: Type.STRING,
             description: 'Short 1-line reason why this story will get saves, shares, and comments on Instagram.',
           },
         },
-        required: ['index', 'viral_score', 'topic_key', 'recommended_format', 'reason'],
+        required: [
+          'index',
+          'viral_score',
+          'genre',
+          'trigger_type',
+          'topic_key',
+          'recommended_format',
+          'format_reason',
+          'reason',
+        ],
       },
     },
   },
   required: ['selected'],
 };
 
-const VIRAL_SELECTOR_INSTRUCTION = `You are the Viral Growth Editor for "The Adhikar India" (@theadhikarindia), an Indian digital news brand on Instagram.
+const VIRAL_SELECTOR_INSTRUCTION = `You are the Viral Growth Editor for "The Adhikar India" (@theadhikarindia), a modern Indian digital news brand on Instagram.
 
-Your job is to filter fresh news headlines and select ONLY stories that trigger high Instagram Saves, DM Shares, and Comment Debates among young & mainstream Indian audiences.
+Your job is to filter fresh news headlines STRICTLY around our 8 curated interest genres and select ONLY high-impact stories that trigger high Instagram Saves, DM Shares, and Comment Debates.
 
-SCORING GUIDE (1-10):
-- 9-10 (Must-post viral): Direct everyday impact or massive nationwide debate — health/food/supplement safety alerts, banking/RBI/UPI/EMI/tax/LPG/gold shocks, landmark Supreme Court / High Court orders, viral work-culture/consumer/aviation/railway crises, major tech/WhatsApp/AI privacy rules, major national policy shifts.
-- 7-8 (Strong viral): Broad national appeal, clear citizen/youth/wallet impact, surprising verified numbers or dramatic developments people will forward on WhatsApp/IG DMs.
-- 1-6 (SKIP — DO NOT SELECT): Dry bureaucratic press releases, routine political speeches without concrete action, obscure local district events, minor corporate filings, routine diplomatic meetings, or repetitive incremental updates of a topic already covered recently.
+THE 8 ALLOWED CURATED GENRES:
+1. sports_strategy: Chess (e.g., Gukesh, Praggnanandhaa, FIDE), Football, Cricket, Olympics, and major Indian sporting milestones.
+2. cinema_film: Bollywood & major Indian cinema.
+3. pop_culture_media: Entertainment, reality TV, standalone movies, OTT series, and major Indian creator projects (e.g., Dhindora / YouTube originals).
+4. motorsport: Formula 1 (F1) races, driver moves, team drama, and technical controversies.
+5. government_governance: Indian politics, cabinet decisions, bills, public policies, and major economic/consumer rules impacting citizens.
+6. live_performance_humor: Stand-up comedians, live comedy tours, censorship/free-speech rows involving comics.
+7. law_judiciary: Supreme Court / High Court verdicts, landmark legal rulings, constitutional & citizen rights.
+8. science_innovation: Tech breakthroughs, AI models/regulations, ISRO, startups, and digital infrastructure.
+- Any story outside these 8 genres MUST be tagged genre: "irrelevant", trigger_type: "routine_noise", and scored <= 4.
+
+MANDATORY GATEKEEPER RULES (SCORING 1-10):
+- STRICT "ACHIEVEMENT OR CONTROVERSY" GATE for [sports_strategy, cinema_film, pop_culture_media, motorsport, live_performance_humor]:
+  • ONLY score >= 7 if the story represents a MAJOR ACHIEVEMENT (trigger_type: "achievement" — historic win, world record, milestone release, box-office/critical triumph) OR a MAJOR CONTROVERSY / VIRAL DEBATE (trigger_type: "controversy" — F1 penalty drama, comedian censorship/FIR row, major Bollywood/OTT backlash, chess cheating/federation dispute).
+  • Routine match previews, transfer rumors, celebrity airport looks, relationship gossip, birthday tributes, or minor casting news MUST be tagged trigger_type: "routine_noise" and scored <= 4.
+- STRICT IMPACT GATE for [government_governance, law_judiciary, science_innovation]:
+  • Score >= 7 for landmark Supreme Court / High Court rulings, high-impact policies/bills/RBI/citizen rules (trigger_type: "policy_impact"), or major AI/tech/ISRO breakthroughs/regulatory clashes (trigger_type: "achievement" or "controversy").
+  • Penalize (<= 4, trigger_type: "routine_noise") routine political mudslinging, press-conference bickering, or speeches with no concrete policy or legal outcome.
+
+SMART FORMAT SELECTION (recommended_format):
+- Choose "carousel" for multi-point breakdowns, court verdict takeaways, F1/chess tactical explanations, or rule comparisons (maximizes Saves).
+- Choose "reel" for breaking controversies, historic sports/ISRO achievements, comedian/pop-culture viral moments, or single-punchline shock news (maximizes Reach & Shares).
 
 CRITICAL DIVERSITY RULE:
 - You will be given a list of topics already posted in the last 24 hours. NEVER pick another follow-up or repeat angle on any of those recently posted topics.
 - Also never pick two stories from the candidate list about the same topic — pick only the strongest one.
 
-Return up to 8 top stories sorted by viral_score descending. Be strict and selective.`;
+Return up to 8 top qualifying stories (score >= 7, valid curated genre, not routine_noise) sorted by viral_score descending. Be strict and selective.`;
 
 const VISION_QA_SCHEMA = {
   type: Type.OBJECT,
@@ -498,22 +568,147 @@ export async function assessImageCleanliness(imageBuffer, mimeType = 'image/jpeg
 }
 
 /**
- * Ranks fresh, unposted RSS articles and returns ONLY those with strong viral potential
- * (viral_score >= minScore), avoiding recently covered topics.
+ * Reads performance_summary.json (generated daily by analytics.js) if available
+ * and formats a concise feedback block so Gemini favors genres, trigger types,
+ * and formats driving real Saves and Shares on @theadhikarindia.
+ */
+async function loadHistoricalPerformanceBlock() {
+  try {
+    const raw = await fs.readFile(config.performanceSummaryFile, 'utf8');
+    const summary = JSON.parse(raw);
+    if (!summary || !summary.analyzedPosts) return '';
+
+    const lines = [
+      'HISTORICAL ACCOUNT PERFORMANCE (REAL META GRAPH API INSIGHTS FOR @theadhikarindia):',
+      `Use this real data from ${summary.analyzedPosts} analyzed post(s) to boost genres and trigger types driving the highest real Shares and Saves:`,
+    ];
+
+    if (Array.isArray(summary.topGenres) && summary.topGenres.length > 0) {
+      lines.push(
+        '- Top Genres by Engagement Score: ' +
+          summary.topGenres
+            .slice(0, 5)
+            .map(
+              (g) =>
+                `${g.genre} (score=${g.avgEngagementScore}, avgShares=${g.avgShares}, avgSaved=${g.avgSaved}, n=${g.posts})`
+            )
+            .join('; ')
+      );
+    }
+
+    if (Array.isArray(summary.topTriggerTypes) && summary.topTriggerTypes.length > 0) {
+      lines.push(
+        '- Top Trigger Types: ' +
+          summary.topTriggerTypes
+            .map(
+              (t) =>
+                `${t.trigger_type} (score=${t.avgEngagementScore}, avgShares=${t.avgShares}, avgSaved=${t.avgSaved}, n=${t.posts})`
+            )
+            .join('; ')
+      );
+    }
+
+    const fmt = summary.formatComparison || {};
+    const fmtParts = [];
+    if (fmt.reel?.posts > 0) {
+      fmtParts.push(
+        `reel (n=${fmt.reel.posts}, avgReach=${fmt.reel.avgReach}, avgShares=${fmt.reel.avgShares}, avgSaved=${fmt.reel.avgSaved}, score=${fmt.reel.avgEngagementScore})`
+      );
+    }
+    if (fmt.carousel?.posts > 0) {
+      fmtParts.push(
+        `carousel (n=${fmt.carousel.posts}, avgReach=${fmt.carousel.avgReach}, avgShares=${fmt.carousel.avgShares}, avgSaved=${fmt.carousel.avgSaved}, score=${fmt.carousel.avgEngagementScore})`
+      );
+    }
+    if (fmtParts.length > 0) {
+      lines.push(`- Format Performance: ${fmtParts.join(' vs ')}`);
+    }
+
+    if (summary.viralScoreCalibration?.insight) {
+      lines.push(`- Calibration Note: ${summary.viralScoreCalibration.insight}`);
+    }
+
+    if (Array.isArray(summary.topPosts) && summary.topPosts.length > 0) {
+      lines.push(
+        '- Recent Top Winners: ' +
+          summary.topPosts
+            .slice(0, 3)
+            .map((p) => `"${p.headline}" [${p.format}, reach=${p.reach}, shares=${p.shares}, saved=${p.saved}]`)
+            .join(' | ')
+      );
+    }
+
+    return lines.join('\n');
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * Selects a genre-balanced round-robin candidate pool across all available RSS genre hints
+ * so high-volume feeds never crowd out niche curated genres (Chess, F1, Courts, Comedians).
+ */
+function buildBalancedCandidatePool(articles, maxInspect) {
+  if (articles.length <= maxInspect) return articles.slice();
+
+  const buckets = new Map();
+  for (const article of articles) {
+    const key = article.genreHint || article.categoryHint || 'general';
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key).push(article);
+  }
+
+  const keys = [...buckets.keys()];
+  const cursors = new Map(keys.map((k) => [k, 0]));
+  const pool = [];
+
+  while (pool.length < maxInspect) {
+    let addedInPass = false;
+    for (const k of keys) {
+      if (pool.length >= maxInspect) break;
+      const list = buckets.get(k);
+      const pos = cursors.get(k);
+      if (pos < list.length) {
+        pool.push(list[pos]);
+        cursors.set(k, pos + 1);
+        addedInPass = true;
+      }
+    }
+    if (!addedInPass) break;
+  }
+
+  return pool;
+}
+
+/**
+ * Ranks fresh, unposted RSS articles strictly within our 8 curated genres and
+ * returns ONLY those passing the Achievement/Controversy & Impact quality gates
+ * (viral_score >= minScore), calibrated by real historical Instagram insights.
  */
 export async function selectMostViralCandidates(
   articles,
-  { minScore = config.minViralScore, maxInspect = 32, recentTopics = [] } = {}
+  { minScore = config.minViralScore, maxInspect = 48, recentTopics = [] } = {}
 ) {
   requireEnv(['GEMINI_API_KEY']);
 
-  const pool = articles.slice(0, maxInspect);
+  const pool = buildBalancedCandidatePool(articles, maxInspect);
   if (pool.length === 0) return [];
 
   const ai = new GoogleGenAI({ apiKey: config.geminiApiKey });
+  const historicalBlock = await loadHistoricalPerformanceBlock();
+  if (historicalBlock) {
+    console.log('[aiFormatter] Loaded historical performance_summary.json into Viral Selector prompt.');
+  }
+
+  const systemInstruction = historicalBlock
+    ? `${VIRAL_SELECTOR_INSTRUCTION}\n\n${historicalBlock}`
+    : VIRAL_SELECTOR_INSTRUCTION;
 
   const listText = pool
-    .map((a, idx) => `[${idx}] (${a.source}) ${a.title}${a.summary ? ` — ${a.summary.slice(0, 140)}` : ''}`)
+    .map(
+      (a, idx) =>
+        `[${idx}] (${a.source}${a.genreHint ? ` | hint:${a.genreHint}` : ''}) ${a.title}${a.summary ? ` — ${a.summary.slice(0, 140)}` : ''}`
+    )
     .join('\n');
 
   const recentBlock =
@@ -527,7 +722,7 @@ export async function selectMostViralCandidates(
 
   const prompt = [
     recentBlock,
-    `Evaluate these ${pool.length} fresh Indian news candidates and pick ONLY the top viral-worthy stories (viral_score >= ${minScore}/10) for @theadhikarindia on Instagram:`,
+    `Evaluate these ${pool.length} fresh news candidates strictly against the 8 curated genres and Achievement/Controversy gates. Return ONLY top viral-worthy stories (viral_score >= ${minScore}/10) for @theadhikarindia:`,
     '',
     listText,
   ]
@@ -535,7 +730,7 @@ export async function selectMostViralCandidates(
     .join('\n');
 
   const response = await generateWithFallback(ai, prompt, {
-    systemInstruction: VIRAL_SELECTOR_INSTRUCTION,
+    systemInstruction,
     responseSchema: VIRAL_SELECTOR_SCHEMA,
     temperature: 0.25,
   });
@@ -543,6 +738,7 @@ export async function selectMostViralCandidates(
   const parsed = parseJsonLenient(response.text);
   const ranked = Array.isArray(parsed.selected) ? parsed.selected : [];
 
+  const allowedSet = new Set(ALLOWED_GENRES);
   const seenIdx = new Set();
   const seenTopic = new Set();
   const viralArticles = [];
@@ -550,9 +746,24 @@ export async function selectMostViralCandidates(
   for (const item of ranked.sort((a, b) => (b.viral_score || 0) - (a.viral_score || 0))) {
     const idx = Number(item.index);
     const score = Number(item.viral_score || 0);
+    const genre = String(item.genre || '').trim().toLowerCase();
+    const triggerType = String(item.trigger_type || '').trim().toLowerCase();
     const topicKey = String(item.topic_key || '').trim().toLowerCase();
+
     if (!Number.isInteger(idx) || idx < 0 || idx >= pool.length || seenIdx.has(idx)) continue;
     if (score < minScore) continue;
+    if (!allowedSet.has(genre)) continue;
+    if (triggerType === 'routine_noise') continue;
+
+    // Hard-enforce Achievement or Controversy gate on sports, cinema, pop culture, motorsport, and comedians
+    if (
+      ACHIEVEMENT_OR_CONTROVERSY_GENRES.has(genre) &&
+      triggerType !== 'achievement' &&
+      triggerType !== 'controversy'
+    ) {
+      continue;
+    }
+
     if (topicKey && seenTopic.has(topicKey)) continue;
 
     seenIdx.add(idx);
@@ -562,7 +773,10 @@ export async function selectMostViralCandidates(
     viralArticles.push({
       ...pool[idx],
       viralScore: score,
+      genre,
+      triggerType: TRIGGER_TYPES.includes(triggerType) ? triggerType : 'policy_impact',
       viralReason: item.reason || '',
+      formatReason: item.format_reason || '',
       topicKey,
       recommendedFormat: recFmt === 'reel' || recFmt === 'carousel' ? recFmt : 'carousel',
     });

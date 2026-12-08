@@ -1,0 +1,53 @@
+name: Daily Instagram Analytics Sync (The Adhikar India)
+
+on:
+  # Runs once daily at 7:00 AM IST (01:30 UTC) + manual trigger
+  schedule:
+    - cron: '30 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: adhikar-analytics
+  cancel-in-progress: false
+
+jobs:
+  sync-analytics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Fetch Meta Graph API insights & generate performance summary
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_GRAPH_VERSION: ${{ vars.IG_GRAPH_VERSION || 'v21.0' }}
+        run: node analytics.js
+
+      - name: Commit updated posted.json and performance_summary.json back to repo
+        run: |
+          if git diff --quiet posted.json performance_summary.json && [ -z "$(git ls-files --others --exclude-standard performance_summary.json)" ]; then
+            echo "No analytics changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add posted.json performance_summary.json
+          git commit -m "chore(analytics): sync Instagram insights and performance summary [skip ci]"
+          git pull --rebase origin "${{ github.ref_name }}"
+          git push origin "HEAD:${{ github.ref_name }}"

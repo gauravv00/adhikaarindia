@@ -136,13 +136,23 @@ export function getRecentTopics(store, cooldownHours = config.topicCooldownHours
  * Returns the format ('carousel' | 'reel' | 'image' | null) of the most recently published post.
  */
 export function getLastPublishedFormat(store) {
+  const recent = getRecentPublishedFormats(store, 1);
+  return recent.length > 0 ? recent[0] : null;
+}
+
+/**
+ * Returns the formats of the last N published posts (most recent last)
+ * so smart format selection can enforce the max-3-consecutive guardrail.
+ */
+export function getRecentPublishedFormats(store, limit = 3) {
   const entries = store?.posted || [];
-  for (let i = entries.length - 1; i >= 0; i--) {
-    if (entries[i].status === 'published') {
-      return entries[i].format || 'image';
+  const formats = [];
+  for (let i = entries.length - 1; i >= 0 && formats.length < limit; i--) {
+    if (entries[i].status === 'published' || !entries[i].status) {
+      formats.push(entries[i].format || 'image');
     }
   }
-  return null;
+  return formats.reverse();
 }
 
 export function isDuplicateArticle(
@@ -213,6 +223,10 @@ export async function recordArticle(store, record, filePath = config.postedFile)
     headline: record.headline || '',
     source: record.source || '',
     format: record.format || 'image',
+    ...(record.genre ? { genre: record.genre } : {}),
+    ...(record.triggerType ? { triggerType: record.triggerType } : {}),
+    ...(Number.isFinite(Number(record.viralScore)) ? { viralScore: Number(record.viralScore) } : {}),
+    ...(record.formatReason ? { formatReason: record.formatReason } : {}),
     topicKey: normalizeTopicKey(record.topicKey),
     status: record.status || 'published',
     instagramMediaId: record.instagramMediaId || null,

@@ -11,6 +11,7 @@
     "auto:reel": "node index.js --auto --format=reel",
     "render:carousel": "node index.js --render-only --format=carousel",
     "render:reel": "node index.js --render-only --format=reel",
+    "analytics": "node analytics.js",
     "dry-run": "node index.js --dry-run",
     "process-logo": "node scripts/process-logo.js",
     "verify-template": "node scripts/render-template-check.js"
