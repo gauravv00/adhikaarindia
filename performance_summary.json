@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-08T15:26:18.447Z",
-  "totalPublished": 28,
+  "generatedAt": "2026-12-08T17:55:40.535Z",
+  "totalPublished": 30,
   "analyzedPosts": 22,
   "scoringFormula": "((shares * 4) + (saved * 3) + (comments * 2) + likes) / Math.max(reach, 1) * 100",
   "topGenres": [],
@@ -8,16 +8,18 @@
   "formatComparison": {
     "reel": {
       "posts": 4,
-      "avgReach": 0,
+      "avgReach": 206.5,
       "avgSaved": 0,
       "avgShares": 0,
       "avgLikes": 1.75,
       "avgComments": 0,
-      "avgEngagementScore": 175
+      "avgEngagementScore": 0.73,
+      "avgPlays": 270.25,
+      "avgWatchTimeMs": 4101.5
     },
     "carousel": {
       "posts": 4,
-      "avgReach": 0,
+      "avgReach": 2.25,
       "avgSaved": 0,
       "avgShares": 0,
       "avgLikes": 0,
@@ -26,12 +28,12 @@
     },
     "image": {
       "posts": 14,
-      "avgReach": 0,
+      "avgReach": 1.71,
       "avgSaved": 0,
       "avgShares": 0,
       "avgLikes": 0.07,
       "avgComments": 0,
-      "avgEngagementScore": 7.14
+      "avgEngagementScore": 3.57
     }
   },
   "viralScoreCalibration": {
@@ -44,31 +46,17 @@
   },
   "topPosts": [
     {
-      "headline": "BILKIS BANO WINS SC RIGHT TO FIGHT 2002 CONVICTS",
-      "format": "reel",
-      "genre": "unclassified",
-      "triggerType": "unclassified",
-      "viralScore": null,
-      "reach": 0,
-      "saved": 0,
-      "shares": 0,
-      "likes": 6,
-      "comments": 0,
-      "engagement_score": 600,
-      "postedAt": "2026-12-07T08:03:06.682Z"
-    },
-    {
       "headline": "DELIMITATION BILL FACES RAJYA SABHA TEST",
       "format": "image",
       "genre": "unclassified",
       "triggerType": "unclassified",
       "viralScore": null,
-      "reach": 0,
+      "reach": 2,
       "saved": 0,
       "shares": 0,
       "likes": 1,
       "comments": 0,
-      "engagement_score": 100,
+      "engagement_score": 50,
       "postedAt": "2026-12-03T09:02:35.521Z"
     },
     {
@@ -77,13 +65,27 @@
       "genre": "unclassified",
       "triggerType": "unclassified",
       "viralScore": null,
-      "reach": 0,
+      "reach": 54,
       "saved": 0,
       "shares": 0,
       "likes": 1,
       "comments": 0,
-      "engagement_score": 100,
+      "engagement_score": 1.85,
       "postedAt": "2026-12-06T15:03:29.717Z"
+    },
+    {
+      "headline": "BILKIS BANO WINS SC RIGHT TO FIGHT 2002 CONVICTS",
+      "format": "reel",
+      "genre": "unclassified",
+      "triggerType": "unclassified",
+      "viralScore": null,
+      "reach": 555,
+      "saved": 0,
+      "shares": 0,
+      "likes": 6,
+      "comments": 0,
+      "engagement_score": 1.08,
+      "postedAt": "2026-12-07T08:03:06.682Z"
     },
     {
       "headline": "COMMERCIAL LPG HIKED, ATF RATES CUT FROM DEC 1",
@@ -91,7 +93,7 @@
       "genre": "unclassified",
       "triggerType": "unclassified",
       "viralScore": null,
-      "reach": 0,
+      "reach": 4,
       "saved": 0,
       "shares": 0,
       "likes": 0,
@@ -105,7 +107,7 @@
       "genre": "unclassified",
       "triggerType": "unclassified",
       "viralScore": null,
-      "reach": 0,
+      "reach": 2,
       "saved": 0,
       "shares": 0,
       "likes": 0,
