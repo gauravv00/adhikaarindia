@@ -1,25 +1,25 @@
 {
-  "generatedAt": "2026-12-08T17:55:40.535Z",
-  "totalPublished": 30,
-  "analyzedPosts": 22,
+  "generatedAt": "2026-12-09T13:15:04.659Z",
+  "totalPublished": 33,
+  "analyzedPosts": 24,
   "scoringFormula": "((shares * 4) + (saved * 3) + (comments * 2) + likes) / Math.max(reach, 1) * 100",
   "topGenres": [],
   "topTriggerTypes": [],
   "formatComparison": {
     "reel": {
-      "posts": 4,
-      "avgReach": 206.5,
+      "posts": 5,
+      "avgReach": 187.4,
       "avgSaved": 0,
       "avgShares": 0,
-      "avgLikes": 1.75,
+      "avgLikes": 1.8,
       "avgComments": 0,
-      "avgEngagementScore": 0.73,
-      "avgPlays": 270.25,
-      "avgWatchTimeMs": 4101.5
+      "avgEngagementScore": 0.95,
+      "avgPlays": 244.6,
+      "avgWatchTimeMs": 4370.2
     },
     "carousel": {
-      "posts": 4,
-      "avgReach": 2.25,
+      "posts": 5,
+      "avgReach": 2.4,
       "avgSaved": 0,
       "avgShares": 0,
       "avgLikes": 0,
@@ -74,6 +74,20 @@
       "postedAt": "2026-12-06T15:03:29.717Z"
     },
     {
+      "headline": "FIVE-STAR MEALS COMING TO VANDE BHARAT TRAINS",
+      "format": "reel",
+      "genre": "unclassified",
+      "triggerType": "unclassified",
+      "viralScore": null,
+      "reach": 111,
+      "saved": 0,
+      "shares": 0,
+      "likes": 2,
+      "comments": 0,
+      "engagement_score": 1.8,
+      "postedAt": "2026-12-07T18:52:12.543Z"
+    },
+    {
       "headline": "BILKIS BANO WINS SC RIGHT TO FIGHT 2002 CONVICTS",
       "format": "reel",
       "genre": "unclassified",
@@ -100,20 +114,6 @@
       "comments": 0,
       "engagement_score": 0,
       "postedAt": "2026-12-01T04:15:17.099Z"
-    },
-    {
-      "headline": "PARLIAMENT TO VOTE ON DELIMITATION BILL",
-      "format": "image",
-      "genre": "unclassified",
-      "triggerType": "unclassified",
-      "viralScore": null,
-      "reach": 2,
-      "saved": 0,
-      "shares": 0,
-      "likes": 0,
-      "comments": 0,
-      "engagement_score": 0,
-      "postedAt": "2026-12-01T04:48:30.000Z"
     }
   ]
 }
