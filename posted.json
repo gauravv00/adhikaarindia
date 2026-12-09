@@ -625,6 +625,22 @@
       "status": "published",
       "instagramMediaId": "18132628921896244",
       "postedAt": "2026-12-08T17:57:35.924Z"
+    },
+    {
+      "url": "https://www.motorsport.com/f1/news/mclaren-launches-bid-to-overturn-abu-dhabi-gp-result-and-reclaim-third-in-f1-standings/10881648/?utm_source=RSS&utm_medium=referral&utm_campaign=RSS-F1&utm_term=News&utm_content=www",
+      "normalizedUrl": "motorsport.com/f1/news/mclaren-launches-bid-to-overturn-abu-dhabi-gp-result-and-reclaim-third-in-f1-standings/10881648",
+      "title": "McLaren launches bid to overturn Abu Dhabi GP result and reclaim third in F1 standings",
+      "headline": "MCLAREN FIGHTS TO OVERTURN ABU DHABI GP RESULT",
+      "source": "Motorsport.com - Formula 1",
+      "format": "carousel",
+      "genre": "motorsport",
+      "triggerType": "controversy",
+      "viralScore": 9,
+      "formatReason": "Detailed point-by-point breakdown of the £7.7m standings dispute and stewards' penalty maximizes Saves.",
+      "topicKey": "mclaren-f1-penalty-appeal",
+      "status": "published",
+      "instagramMediaId": "18158128345532768",
+      "postedAt": "2026-12-09T03:02:09.958Z"
     }
   ]
 }
