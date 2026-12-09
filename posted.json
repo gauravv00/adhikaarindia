@@ -641,6 +641,22 @@
       "status": "published",
       "instagramMediaId": "18158128345532768",
       "postedAt": "2026-12-09T03:02:09.958Z"
+    },
+    {
+      "url": "https://www.thehindu.com/sport/world-chess-championship-spanish-commentator-apologisesfor-imitating-indian-accent/article71794167.ece",
+      "normalizedUrl": "thehindu.com/sport/world-chess-championship-spanish-commentator-apologisesfor-imitating-indian-accent/article71794167.ece",
+      "title": "World chess championship: Spanish commentator apologises for imitating Indian accent",
+      "headline": "CHESS COMMENTATOR APOLOGISES FOR INDIAN ACCENT",
+      "source": "The Hindu - Sport",
+      "format": "reel",
+      "genre": "sports_strategy",
+      "triggerType": "controversy",
+      "viralScore": 9,
+      "formatReason": "High-engagement controversy involving international chess commentary racism sparks massive comment debates on Instagram.",
+      "topicKey": "chess-commentary-racism",
+      "status": "published",
+      "instagramMediaId": "18124687769071911",
+      "postedAt": "2026-12-09T08:03:29.943Z"
     }
   ]
 }
