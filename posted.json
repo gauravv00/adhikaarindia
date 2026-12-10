@@ -715,6 +715,22 @@
       "status": "published",
       "instagramMediaId": "17923278963462921",
       "postedAt": "2026-12-10T03:03:44.983Z"
+    },
+    {
+      "url": "https://www.thehindu.com/sport/can-gukesh-stop-sindarovs-coronation/article71796528.ece",
+      "normalizedUrl": "thehindu.com/sport/can-gukesh-stop-sindarovs-coronation/article71796528.ece",
+      "title": "Can Gukesh stop Sindarov’s coronation?",
+      "headline": "CAN GUKESH STOP SINDAROV?",
+      "source": "The Hindu - Sport",
+      "format": "reel",
+      "genre": "sports_strategy",
+      "triggerType": "achievement",
+      "viralScore": 9,
+      "formatReason": "High-stakes world chess championship climax drives massive national pride and instant shares.",
+      "topicKey": "gukesh-world-championship",
+      "status": "published",
+      "instagramMediaId": "18188558509425817",
+      "postedAt": "2026-12-10T08:03:25.222Z"
     }
   ]
 }
