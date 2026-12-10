@@ -731,6 +731,22 @@
       "status": "published",
       "instagramMediaId": "18188558509425817",
       "postedAt": "2026-12-10T08:03:25.222Z"
+    },
+    {
+      "url": "https://www.motorsport.com/f1/news/f1s-return-to-v8-engines-in-2030-confirmed/10881988/?utm_source=RSS&utm_medium=referral&utm_campaign=RSS-F1&utm_term=News&utm_content=www",
+      "normalizedUrl": "motorsport.com/f1/news/f1s-return-to-v8-engines-in-2030-confirmed/10881988",
+      "title": "F1’s return to V8 engines in 2030 confirmed",
+      "headline": "V8 ENGINES CONFIRMED TO RETURN IN 2030",
+      "source": "Motorsport.com - Formula 1",
+      "format": "carousel",
+      "genre": "motorsport",
+      "triggerType": "achievement",
+      "viralScore": 9,
+      "formatReason": "Multi-slide breakdown explaining the transition from V6 hybrids back to iconic V8 engines driving high Instagram saves.",
+      "topicKey": "f1-v8-engines-return",
+      "status": "published",
+      "instagramMediaId": "18113000672314766",
+      "postedAt": "2026-12-10T15:03:05.959Z"
     }
   ]
 }
