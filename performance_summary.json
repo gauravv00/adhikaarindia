@@ -1,25 +1,87 @@
 {
-  "generatedAt": "2026-12-09T13:15:04.659Z",
-  "totalPublished": 33,
-  "analyzedPosts": 24,
+  "generatedAt": "2026-12-10T15:43:20.863Z",
+  "totalPublished": 37,
+  "analyzedPosts": 29,
   "scoringFormula": "((shares * 4) + (saved * 3) + (comments * 2) + likes) / Math.max(reach, 1) * 100",
-  "topGenres": [],
-  "topTriggerTypes": [],
+  "topGenres": [
+    {
+      "genre": "science_innovation",
+      "posts": 1,
+      "avgEngagementScore": 1.75,
+      "avgReach": 57,
+      "avgShares": 0,
+      "avgSaved": 0,
+      "avgLikes": 1,
+      "avgComments": 0
+    },
+    {
+      "genre": "sports_strategy",
+      "posts": 1,
+      "avgEngagementScore": 1.74,
+      "avgReach": 115,
+      "avgShares": 0,
+      "avgSaved": 0,
+      "avgLikes": 2,
+      "avgComments": 0
+    },
+    {
+      "genre": "motorsport",
+      "posts": 1,
+      "avgEngagementScore": 0,
+      "avgReach": 1,
+      "avgShares": 0,
+      "avgSaved": 0,
+      "avgLikes": 0,
+      "avgComments": 0
+    },
+    {
+      "genre": "law_judiciary",
+      "posts": 1,
+      "avgEngagementScore": 0,
+      "avgReach": 1,
+      "avgShares": 0,
+      "avgSaved": 0,
+      "avgLikes": 0,
+      "avgComments": 0
+    }
+  ],
+  "topTriggerTypes": [
+    {
+      "trigger_type": "controversy",
+      "posts": 3,
+      "avgEngagementScore": 1.16,
+      "avgReach": 57.67,
+      "avgShares": 0,
+      "avgSaved": 0,
+      "avgLikes": 1,
+      "avgComments": 0
+    },
+    {
+      "trigger_type": "policy_impact",
+      "posts": 1,
+      "avgEngagementScore": 0,
+      "avgReach": 1,
+      "avgShares": 0,
+      "avgSaved": 0,
+      "avgLikes": 0,
+      "avgComments": 0
+    }
+  ],
   "formatComparison": {
     "reel": {
-      "posts": 5,
-      "avgReach": 187.4,
+      "posts": 8,
+      "avgReach": 149.88,
       "avgSaved": 0,
       "avgShares": 0,
-      "avgLikes": 1.8,
+      "avgLikes": 1.5,
       "avgComments": 0,
-      "avgEngagementScore": 0.95,
-      "avgPlays": 244.6,
-      "avgWatchTimeMs": 4370.2
+      "avgEngagementScore": 1.03,
+      "avgPlays": 193.5,
+      "avgWatchTimeMs": 4803.25
     },
     "carousel": {
-      "posts": 5,
-      "avgReach": 2.4,
+      "posts": 7,
+      "avgReach": 2,
       "avgSaved": 0,
       "avgShares": 0,
       "avgLikes": 0,
@@ -37,12 +99,29 @@
     }
   },
   "viralScoreCalibration": {
-    "calibratedPosts": 0,
-    "pearsonCorrelation": null,
-    "highScoreAvgEngagement": 0,
-    "midScoreAvgEngagement": 0,
-    "byPredictedScore": [],
-    "insight": "Not enough posts with saved viralScore yet; calibration will populate automatically as new posts mature past 24h."
+    "calibratedPosts": 4,
+    "pearsonCorrelation": -0.58,
+    "highScoreAvgEngagement": 0.58,
+    "midScoreAvgEngagement": 1.75,
+    "byPredictedScore": [
+      {
+        "viralScore": 9,
+        "posts": 3,
+        "avgEngagementScore": 0.58,
+        "avgReach": 39,
+        "avgShares": 0,
+        "avgSaved": 0
+      },
+      {
+        "viralScore": 8,
+        "posts": 1,
+        "avgEngagementScore": 1.75,
+        "avgReach": 57,
+        "avgShares": 0,
+        "avgSaved": 0
+      }
+    ],
+    "insight": "Recalibrate needed: 7-8 picks (1.75) are outperforming 9-10 picks (0.58); favor real audience triggers (r=-0.58)."
   },
   "topPosts": [
     {
@@ -88,32 +167,32 @@
       "postedAt": "2026-12-07T18:52:12.543Z"
     },
     {
-      "headline": "BILKIS BANO WINS SC RIGHT TO FIGHT 2002 CONVICTS",
+      "headline": "THE NEW YORK TIMES SUES GROK MAKER",
       "format": "reel",
-      "genre": "unclassified",
-      "triggerType": "unclassified",
-      "viralScore": null,
-      "reach": 555,
+      "genre": "science_innovation",
+      "triggerType": "controversy",
+      "viralScore": 8,
+      "reach": 57,
       "saved": 0,
       "shares": 0,
-      "likes": 6,
+      "likes": 1,
       "comments": 0,
-      "engagement_score": 1.08,
-      "postedAt": "2026-12-07T08:03:06.682Z"
+      "engagement_score": 1.75,
+      "postedAt": "2026-12-08T17:57:35.924Z"
     },
     {
-      "headline": "COMMERCIAL LPG HIKED, ATF RATES CUT FROM DEC 1",
-      "format": "image",
-      "genre": "unclassified",
-      "triggerType": "unclassified",
-      "viralScore": null,
-      "reach": 4,
+      "headline": "CHESS COMMENTATOR APOLOGISES FOR INDIAN ACCENT",
+      "format": "reel",
+      "genre": "sports_strategy",
+      "triggerType": "controversy",
+      "viralScore": 9,
+      "reach": 115,
       "saved": 0,
       "shares": 0,
-      "likes": 0,
+      "likes": 2,
       "comments": 0,
-      "engagement_score": 0,
-      "postedAt": "2026-12-01T04:15:17.099Z"
+      "engagement_score": 1.74,
+      "postedAt": "2026-12-09T08:03:29.943Z"
     }
   ]
 }
