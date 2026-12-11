@@ -845,6 +845,22 @@
       "status": "published",
       "instagramMediaId": "18230349070340704",
       "postedAt": "2026-12-11T08:02:56.273Z"
+    },
+    {
+      "url": "https://www.thehindu.com/news/national/telangana/hyderabad-cybercrime-police-arrest-61-persons-across-nine-states-in-80-crore-fraud-network/article71803623.ece",
+      "normalizedUrl": "thehindu.com/news/national/telangana/hyderabad-cybercrime-police-arrest-61-persons-across-nine-states-in-80-crore-fraud-network/article71803623.ece",
+      "title": "Hyderabad cybercrime police arrest 61 persons across nine States in ₹80-crore fraud network",
+      "headline": "61 ARRESTED IN MASSIVE 80 CRORE CYBER FRAUD",
+      "source": "The Hindu - National",
+      "format": "reel",
+      "genre": "government_governance",
+      "triggerType": "policy_impact",
+      "viralScore": 9,
+      "formatReason": "High-impact crime news with massive public interest and shareability.",
+      "topicKey": "cyber-fraud-network",
+      "status": "published",
+      "instagramMediaId": "18026464121946878",
+      "postedAt": "2026-12-11T15:04:42.631Z"
     }
   ]
 }
