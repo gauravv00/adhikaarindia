@@ -1,9 +1,19 @@
 {
-  "generatedAt": "2026-12-10T15:43:20.863Z",
-  "totalPublished": 37,
-  "analyzedPosts": 29,
+  "generatedAt": "2026-12-11T16:52:28.992Z",
+  "totalPublished": 40,
+  "analyzedPosts": 32,
   "scoringFormula": "((shares * 4) + (saved * 3) + (comments * 2) + likes) / Math.max(reach, 1) * 100",
   "topGenres": [
+    {
+      "genre": "sports_strategy",
+      "posts": 2,
+      "avgEngagementScore": 2.29,
+      "avgReach": 110.5,
+      "avgShares": 0,
+      "avgSaved": 0,
+      "avgLikes": 2.5,
+      "avgComments": 0
+    },
     {
       "genre": "science_innovation",
       "posts": 1,
@@ -15,20 +25,10 @@
       "avgComments": 0
     },
     {
-      "genre": "sports_strategy",
-      "posts": 1,
-      "avgEngagementScore": 1.74,
-      "avgReach": 115,
-      "avgShares": 0,
-      "avgSaved": 0,
-      "avgLikes": 2,
-      "avgComments": 0
-    },
-    {
       "genre": "motorsport",
-      "posts": 1,
+      "posts": 3,
       "avgEngagementScore": 0,
-      "avgReach": 1,
+      "avgReach": 39.33,
       "avgShares": 0,
       "avgSaved": 0,
       "avgLikes": 0,
@@ -47,13 +47,23 @@
   ],
   "topTriggerTypes": [
     {
-      "trigger_type": "controversy",
-      "posts": 3,
-      "avgEngagementScore": 1.16,
-      "avgReach": 57.67,
+      "trigger_type": "achievement",
+      "posts": 2,
+      "avgEngagementScore": 1.42,
+      "avgReach": 53.5,
       "avgShares": 0,
       "avgSaved": 0,
-      "avgLikes": 1,
+      "avgLikes": 1.5,
+      "avgComments": 0
+    },
+    {
+      "trigger_type": "controversy",
+      "posts": 4,
+      "avgEngagementScore": 0.87,
+      "avgReach": 72.25,
+      "avgShares": 0,
+      "avgSaved": 0,
+      "avgLikes": 0.75,
       "avgComments": 0
     },
     {
@@ -69,19 +79,19 @@
   ],
   "formatComparison": {
     "reel": {
-      "posts": 8,
-      "avgReach": 149.88,
+      "posts": 10,
+      "avgReach": 142.2,
       "avgSaved": 0,
       "avgShares": 0,
       "avgLikes": 1.5,
       "avgComments": 0,
-      "avgEngagementScore": 1.03,
-      "avgPlays": 193.5,
-      "avgWatchTimeMs": 4803.25
+      "avgEngagementScore": 1.1,
+      "avgPlays": 181.8,
+      "avgWatchTimeMs": 4880.8
     },
     "carousel": {
-      "posts": 7,
-      "avgReach": 2,
+      "posts": 8,
+      "avgReach": 1.88,
       "avgSaved": 0,
       "avgShares": 0,
       "avgLikes": 0,
@@ -90,7 +100,7 @@
     },
     "image": {
       "posts": 14,
-      "avgReach": 1.71,
+      "avgReach": 1.86,
       "avgSaved": 0,
       "avgShares": 0,
       "avgLikes": 0.07,
@@ -99,29 +109,29 @@
     }
   },
   "viralScoreCalibration": {
-    "calibratedPosts": 4,
-    "pearsonCorrelation": -0.58,
-    "highScoreAvgEngagement": 0.58,
-    "midScoreAvgEngagement": 1.75,
+    "calibratedPosts": 7,
+    "pearsonCorrelation": 0.02,
+    "highScoreAvgEngagement": 0.91,
+    "midScoreAvgEngagement": 0.88,
     "byPredictedScore": [
       {
         "viralScore": 9,
-        "posts": 3,
-        "avgEngagementScore": 0.58,
-        "avgReach": 39,
+        "posts": 5,
+        "avgEngagementScore": 0.91,
+        "avgReach": 44.8,
         "avgShares": 0,
         "avgSaved": 0
       },
       {
         "viralScore": 8,
-        "posts": 1,
-        "avgEngagementScore": 1.75,
-        "avgReach": 57,
+        "posts": 2,
+        "avgEngagementScore": 0.88,
+        "avgReach": 86.5,
         "avgShares": 0,
         "avgSaved": 0
       }
     ],
-    "insight": "Recalibrate needed: 7-8 picks (1.75) are outperforming 9-10 picks (0.58); favor real audience triggers (r=-0.58)."
+    "insight": "Well-calibrated: 9-10 picks average 0.91 engagement vs 0.88 for 7-8 picks (r=0.02)."
   },
   "topPosts": [
     {
@@ -137,6 +147,20 @@
       "comments": 0,
       "engagement_score": 50,
       "postedAt": "2026-12-03T09:02:35.521Z"
+    },
+    {
+      "headline": "CAN GUKESH STOP SINDAROV?",
+      "format": "reel",
+      "genre": "sports_strategy",
+      "triggerType": "achievement",
+      "viralScore": 9,
+      "reach": 106,
+      "saved": 0,
+      "shares": 0,
+      "likes": 3,
+      "comments": 0,
+      "engagement_score": 2.83,
+      "postedAt": "2026-12-10T08:03:25.222Z"
     },
     {
       "headline": "LOANS TO GET COSTLIER AS RBI HIKES REPO TO 6%",
@@ -158,12 +182,12 @@
       "genre": "unclassified",
       "triggerType": "unclassified",
       "viralScore": null,
-      "reach": 111,
+      "reach": 112,
       "saved": 0,
       "shares": 0,
       "likes": 2,
       "comments": 0,
-      "engagement_score": 1.8,
+      "engagement_score": 1.79,
       "postedAt": "2026-12-07T18:52:12.543Z"
     },
     {
@@ -179,20 +203,6 @@
       "comments": 0,
       "engagement_score": 1.75,
       "postedAt": "2026-12-08T17:57:35.924Z"
-    },
-    {
-      "headline": "CHESS COMMENTATOR APOLOGISES FOR INDIAN ACCENT",
-      "format": "reel",
-      "genre": "sports_strategy",
-      "triggerType": "controversy",
-      "viralScore": 9,
-      "reach": 115,
-      "saved": 0,
-      "shares": 0,
-      "likes": 2,
-      "comments": 0,
-      "engagement_score": 1.74,
-      "postedAt": "2026-12-09T08:03:29.943Z"
     }
   ]
 }
