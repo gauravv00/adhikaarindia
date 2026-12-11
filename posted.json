@@ -829,6 +829,22 @@
       "status": "published",
       "instagramMediaId": "18030461699937718",
       "postedAt": "2026-12-11T03:03:05.457Z"
+    },
+    {
+      "url": "https://www.bbc.co.uk/sport/formula1/articles/c68082p21rzdo?at_medium=RSS&at_campaign=rss",
+      "normalizedUrl": "bbc.co.uk/sport/formula1/articles/c68082p21rzdo?at_medium=RSS&at_campaign=rss",
+      "title": "McLaren to use new footage in £7.7m appeal",
+      "headline": "MCLAREN RISKS £7.7M IN ABU DHABI APPEAL",
+      "source": "BBC Sport - Formula 1",
+      "format": "reel",
+      "genre": "motorsport",
+      "triggerType": "controversy",
+      "viralScore": 7,
+      "formatReason": "F1 penalty dramas and appeal footage drive strong viral shares among motorsport fans.",
+      "topicKey": "mclaren-f1-penalty-appeal",
+      "status": "published",
+      "instagramMediaId": "18230349070340704",
+      "postedAt": "2026-12-11T08:02:56.273Z"
     }
   ]
 }
