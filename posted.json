@@ -917,6 +917,22 @@
       "status": "published",
       "instagramMediaId": "18100670546496005",
       "postedAt": "2026-12-12T03:02:13.703Z"
+    },
+    {
+      "url": "https://www.livemint.com/news/india/adani-airports-guwahati-terminal-wins-2026-prix-versailles-award-in-paris-what-sets-it-apart-11797055231502.html",
+      "normalizedUrl": "livemint.com/news/india/adani-airports-guwahati-terminal-wins-2026-prix-versailles-award-in-paris-what-sets-it-apart-11797055231502.html",
+      "title": "Adani Airports' Guwahati terminal wins 2026 Prix Versailles award in Paris: What sets it apart",
+      "headline": "GUWAHATI AIRPORT WINS GLOBAL DESIGN PRIZE IN PARIS",
+      "source": "LiveMint - News",
+      "format": "carousel",
+      "genre": "government_governance",
+      "triggerType": "achievement",
+      "viralScore": 7,
+      "formatReason": "Architectural showcase of an Indian airport winning international acclaim drives strong carousel saves.",
+      "topicKey": "guwahati-airport-prix-versailles",
+      "status": "published",
+      "instagramMediaId": "17983461578917636",
+      "postedAt": "2026-12-12T08:02:25.190Z"
     }
   ]
 }
