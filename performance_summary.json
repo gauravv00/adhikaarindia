@@ -1,9 +1,19 @@
 {
-  "generatedAt": "2026-12-11T16:52:28.992Z",
-  "totalPublished": 40,
-  "analyzedPosts": 32,
+  "generatedAt": "2026-12-12T15:53:17.832Z",
+  "totalPublished": 43,
+  "analyzedPosts": 35,
   "scoringFormula": "((shares * 4) + (saved * 3) + (comments * 2) + likes) / Math.max(reach, 1) * 100",
   "topGenres": [
+    {
+      "genre": "motorsport",
+      "posts": 4,
+      "avgEngagementScore": 25,
+      "avgReach": 57.25,
+      "avgShares": 0,
+      "avgSaved": 0,
+      "avgLikes": 0.25,
+      "avgComments": 0
+    },
     {
       "genre": "sports_strategy",
       "posts": 2,
@@ -17,21 +27,11 @@
     {
       "genre": "science_innovation",
       "posts": 1,
-      "avgEngagementScore": 1.75,
-      "avgReach": 57,
+      "avgEngagementScore": 1.72,
+      "avgReach": 58,
       "avgShares": 0,
       "avgSaved": 0,
       "avgLikes": 1,
-      "avgComments": 0
-    },
-    {
-      "genre": "motorsport",
-      "posts": 3,
-      "avgEngagementScore": 0,
-      "avgReach": 39.33,
-      "avgShares": 0,
-      "avgSaved": 0,
-      "avgLikes": 0,
       "avgComments": 0
     },
     {
@@ -43,34 +43,54 @@
       "avgSaved": 0,
       "avgLikes": 0,
       "avgComments": 0
+    },
+    {
+      "genre": "cinema_film",
+      "posts": 1,
+      "avgEngagementScore": 0,
+      "avgReach": 355,
+      "avgShares": 0,
+      "avgSaved": 0,
+      "avgLikes": 0,
+      "avgComments": 0
+    },
+    {
+      "genre": "government_governance",
+      "posts": 1,
+      "avgEngagementScore": 0,
+      "avgReach": 105,
+      "avgShares": 0,
+      "avgSaved": 0,
+      "avgLikes": 0,
+      "avgComments": 0
     }
   ],
   "topTriggerTypes": [
     {
       "trigger_type": "achievement",
       "posts": 2,
-      "avgEngagementScore": 1.42,
+      "avgEngagementScore": 51.41,
       "avgReach": 53.5,
       "avgShares": 0,
       "avgSaved": 0,
-      "avgLikes": 1.5,
+      "avgLikes": 2,
       "avgComments": 0
     },
     {
       "trigger_type": "controversy",
-      "posts": 4,
-      "avgEngagementScore": 0.87,
-      "avgReach": 72.25,
+      "posts": 6,
+      "avgEngagementScore": 0.58,
+      "avgReach": 126,
       "avgShares": 0,
       "avgSaved": 0,
-      "avgLikes": 0.75,
+      "avgLikes": 0.5,
       "avgComments": 0
     },
     {
       "trigger_type": "policy_impact",
-      "posts": 1,
+      "posts": 2,
       "avgEngagementScore": 0,
-      "avgReach": 1,
+      "avgReach": 53,
       "avgShares": 0,
       "avgSaved": 0,
       "avgLikes": 0,
@@ -79,24 +99,24 @@
   ],
   "formatComparison": {
     "reel": {
-      "posts": 10,
-      "avgReach": 142.2,
+      "posts": 13,
+      "avgReach": 153.38,
       "avgSaved": 0,
       "avgShares": 0,
-      "avgLikes": 1.5,
+      "avgLikes": 1.15,
       "avgComments": 0,
-      "avgEngagementScore": 1.1,
-      "avgPlays": 181.8,
-      "avgWatchTimeMs": 4880.8
+      "avgEngagementScore": 0.85,
+      "avgPlays": 190.23,
+      "avgWatchTimeMs": 5008.46
     },
     "carousel": {
       "posts": 8,
       "avgReach": 1.88,
       "avgSaved": 0,
       "avgShares": 0,
-      "avgLikes": 0,
+      "avgLikes": 0.13,
       "avgComments": 0,
-      "avgEngagementScore": 0
+      "avgEngagementScore": 12.5
     },
     "image": {
       "posts": 14,
@@ -109,31 +129,53 @@
     }
   },
   "viralScoreCalibration": {
-    "calibratedPosts": 7,
-    "pearsonCorrelation": 0.02,
-    "highScoreAvgEngagement": 0.91,
-    "midScoreAvgEngagement": 0.88,
+    "calibratedPosts": 10,
+    "pearsonCorrelation": 0.26,
+    "highScoreAvgEngagement": 17.43,
+    "midScoreAvgEngagement": 0.43,
     "byPredictedScore": [
       {
         "viralScore": 9,
-        "posts": 5,
-        "avgEngagementScore": 0.91,
-        "avgReach": 44.8,
+        "posts": 6,
+        "avgEngagementScore": 17.43,
+        "avgReach": 54.83,
         "avgShares": 0,
         "avgSaved": 0
       },
       {
         "viralScore": 8,
         "posts": 2,
-        "avgEngagementScore": 0.88,
-        "avgReach": 86.5,
+        "avgEngagementScore": 0.86,
+        "avgReach": 87,
+        "avgShares": 0,
+        "avgSaved": 0
+      },
+      {
+        "viralScore": 7,
+        "posts": 2,
+        "avgEngagementScore": 0,
+        "avgReach": 233,
         "avgShares": 0,
         "avgSaved": 0
       }
     ],
-    "insight": "Well-calibrated: 9-10 picks average 0.91 engagement vs 0.88 for 7-8 picks (r=0.02)."
+    "insight": "Well-calibrated: 9-10 picks average 17.43 engagement vs 0.43 for 7-8 picks (r=0.26)."
   },
   "topPosts": [
+    {
+      "headline": "V8 ENGINES CONFIRMED TO RETURN IN 2030",
+      "format": "carousel",
+      "genre": "motorsport",
+      "triggerType": "achievement",
+      "viralScore": 9,
+      "reach": 1,
+      "saved": 0,
+      "shares": 0,
+      "likes": 1,
+      "comments": 0,
+      "engagement_score": 100,
+      "postedAt": "2026-12-10T15:03:05.959Z"
+    },
     {
       "headline": "DELIMITATION BILL FACES RAJYA SABHA TEST",
       "format": "image",
@@ -189,20 +231,6 @@
       "comments": 0,
       "engagement_score": 1.79,
       "postedAt": "2026-12-07T18:52:12.543Z"
-    },
-    {
-      "headline": "THE NEW YORK TIMES SUES GROK MAKER",
-      "format": "reel",
-      "genre": "science_innovation",
-      "triggerType": "controversy",
-      "viralScore": 8,
-      "reach": 57,
-      "saved": 0,
-      "shares": 0,
-      "likes": 1,
-      "comments": 0,
-      "engagement_score": 1.75,
-      "postedAt": "2026-12-08T17:57:35.924Z"
     }
   ]
 }
