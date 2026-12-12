@@ -933,6 +933,22 @@
       "status": "published",
       "instagramMediaId": "17983461578917636",
       "postedAt": "2026-12-12T08:02:25.190Z"
+    },
+    {
+      "url": "https://www.livemint.com/technology/messaging-apps-to-enforce-sim-binding-for-new-and-existing-accounts-from-january-1-11797081263156.html",
+      "normalizedUrl": "livemint.com/technology/messaging-apps-to-enforce-sim-binding-for-new-and-existing-accounts-from-january-1-11797081263156.html",
+      "title": "Messaging apps to enforce SIM binding for new and existing accounts from January 1",
+      "headline": "MESSAGING APPS MUST BIND SIMS BY JAN 1",
+      "source": "LiveMint - Technology",
+      "format": "carousel",
+      "genre": "science_innovation",
+      "triggerType": "policy_impact",
+      "viralScore": 9,
+      "formatReason": "Clear multi-point breakdown of the new messaging app mandates helps users understand compliance requirements.",
+      "topicKey": "sim-binding-messaging-apps",
+      "status": "published",
+      "instagramMediaId": "18122939698979534",
+      "postedAt": "2026-12-12T15:02:27.931Z"
     }
   ]
 }
