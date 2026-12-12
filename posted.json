@@ -901,6 +901,22 @@
       "status": "published",
       "instagramMediaId": "18026464121946878",
       "postedAt": "2026-12-11T15:04:42.631Z"
+    },
+    {
+      "url": "https://www.bollywoodhungama.com/news/bollywood/gauri-khans-mumbai-restaurant-torii-shut-after-fda-action-over-food-safety-violations-report/",
+      "normalizedUrl": "bollywoodhungama.com/news/bollywood/gauri-khans-mumbai-restaurant-torii-shut-after-fda-action-over-food-safety-violations-report",
+      "title": "Gauri Khan’s Mumbai restaurant TORII shut after FDA action over food safety violations: Report",
+      "headline": "GAURI KHAN'S RESTAURANT SHUT AFTER FDA ACTION",
+      "source": "Bollywood Hungama",
+      "format": "carousel",
+      "genre": "cinema_film",
+      "triggerType": "controversy",
+      "viralScore": 8,
+      "formatReason": "High-profile celebrity business controversies and regulatory clampdowns trigger viral shock, shares, and comment debates.",
+      "topicKey": "torii-restaurant-fda-shutdown",
+      "status": "published",
+      "instagramMediaId": "18100670546496005",
+      "postedAt": "2026-12-12T03:02:13.703Z"
     }
   ]
 }
