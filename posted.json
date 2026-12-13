@@ -991,6 +991,22 @@
       "status": "published",
       "instagramMediaId": "18122939698979534",
       "postedAt": "2026-12-12T15:02:27.931Z"
+    },
+    {
+      "url": "https://www.thehindu.com/news/national/pm-modi-carney-hold-high-stakes-talks-in-canada-all-eyes-on-trade-deal/article71809003.ece",
+      "normalizedUrl": "thehindu.com/news/national/pm-modi-carney-hold-high-stakes-talks-in-canada-all-eyes-on-trade-deal/article71809003.ece",
+      "title": "Modi, Carney announce India-Canada trade deal and a new era in ties",
+      "headline": "INDIA AND CANADA UNLOCK NEW TRADE DEAL",
+      "source": "The Hindu - National",
+      "format": "reel",
+      "genre": "government_governance",
+      "triggerType": "policy_impact",
+      "viralScore": 9,
+      "formatReason": "Carousels excel at breaking down multi-point trade agreements and bilateral outcomes for high saves.",
+      "topicKey": "india-canada-trade-deal",
+      "status": "published",
+      "instagramMediaId": "18119978059832788",
+      "postedAt": "2026-12-13T03:02:49.322Z"
     }
   ]
 }
