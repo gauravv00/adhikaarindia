@@ -64,11 +64,11 @@ const VIRAL_SELECTOR_SCHEMA = {
             type: Type.STRING,
             enum: ['carousel', 'reel'],
             description:
-              'Best Instagram format: "carousel" (multi-point breakdowns, court verdict takeaways, F1/chess tactical explanations, rule comparisons — maximizes Saves) or "reel" (breaking controversies, historic sports/ISRO achievements, comedian/pop-culture viral moments, single-punchline news — maximizes Reach & Shares).',
+              'Best Instagram format: default to "reel" (maximizes non-follower Reach, Plays & Shares across breaking news, controversies, achievements, policy shocks, and viral debates); use "carousel" ONLY for rare, dense multi-point explainers, checklists, or step-by-step court/rule comparisons that strongly reward Saves.',
           },
           format_reason: {
             type: Type.STRING,
-            description: 'Short 1-line explanation of why carousel (Saves) or reel (Reach & Shares) fits this story best.',
+            description: 'Short 1-line explanation of why reel (Reach & Shares) or carousel (high-save breakdown) fits this story best.',
           },
           reason: {
             type: Type.STRING,
@@ -115,8 +115,8 @@ MANDATORY GATEKEEPER RULES (SCORING 1-10):
   • Penalize (<= 4, trigger_type: "routine_noise") routine political mudslinging, press-conference bickering, or speeches with no concrete policy or legal outcome.
 
 SMART FORMAT SELECTION (recommended_format):
-- Choose "carousel" for multi-point breakdowns, court verdict takeaways, F1/chess tactical explanations, or rule comparisons (maximizes Saves).
-- Choose "reel" for breaking controversies, historic sports/ISRO achievements, comedian/pop-culture viral moments, or single-punchline shock news (maximizes Reach & Shares).
+- DEFAULT TO "reel" for ~80% of stories: breaking controversies, historic sports/ISRO/cinema achievements, court/policy shocks, comedian/pop-culture rows, F1 drama, and single-hook news (Reels drive non-follower discovery, Reach & Shares).
+- Reserve "carousel" ONLY for truly dense, multi-point explainers (e.g., 4+ distinct budget/tax rule changes, detailed SC guidelines, or save-worthy checklists) where swiping adds clear reference value. Follow the Historical Format Performance data below whenever Reels strongly outperform Carousels.
 
 CRITICAL DIVERSITY RULE:
 - You will be given a list of topics already posted in the last 24 hours. NEVER pick another follow-up or repeat angle on any of those recently posted topics.
@@ -585,12 +585,12 @@ async function loadHistoricalPerformanceBlock() {
 
     if (Array.isArray(summary.topGenres) && summary.topGenres.length > 0) {
       lines.push(
-        '- Top Genres by Engagement Score: ' +
+        '- Top Genres by Performance Score: ' +
           summary.topGenres
             .slice(0, 5)
             .map(
               (g) =>
-                `${g.genre} (score=${g.avgEngagementScore}, avgShares=${g.avgShares}, avgSaved=${g.avgSaved}, n=${g.posts})`
+                `${g.genre} (score=${g.avgEngagementScore}, avgReach=${g.avgReach}, avgShares=${g.avgShares}, avgSaved=${g.avgSaved}, n=${g.posts})`
             )
             .join('; ')
       );
@@ -602,7 +602,7 @@ async function loadHistoricalPerformanceBlock() {
           summary.topTriggerTypes
             .map(
               (t) =>
-                `${t.trigger_type} (score=${t.avgEngagementScore}, avgShares=${t.avgShares}, avgSaved=${t.avgSaved}, n=${t.posts})`
+                `${t.trigger_type} (score=${t.avgEngagementScore}, avgReach=${t.avgReach}, avgShares=${t.avgShares}, avgSaved=${t.avgSaved}, n=${t.posts})`
             )
             .join('; ')
       );
@@ -611,8 +611,9 @@ async function loadHistoricalPerformanceBlock() {
     const fmt = summary.formatComparison || {};
     const fmtParts = [];
     if (fmt.reel?.posts > 0) {
+      const watchSec = fmt.reel.avgWatchTimeMs ? `, avgWatch=${(fmt.reel.avgWatchTimeMs / 1000).toFixed(1)}s` : '';
       fmtParts.push(
-        `reel (n=${fmt.reel.posts}, avgReach=${fmt.reel.avgReach}, avgShares=${fmt.reel.avgShares}, avgSaved=${fmt.reel.avgSaved}, score=${fmt.reel.avgEngagementScore})`
+        `reel (n=${fmt.reel.posts}, avgReach=${fmt.reel.avgReach}${watchSec}, avgShares=${fmt.reel.avgShares}, avgSaved=${fmt.reel.avgSaved}, score=${fmt.reel.avgEngagementScore})`
       );
     }
     if (fmt.carousel?.posts > 0) {
@@ -622,6 +623,10 @@ async function loadHistoricalPerformanceBlock() {
     }
     if (fmtParts.length > 0) {
       lines.push(`- Format Performance: ${fmtParts.join(' vs ')}`);
+    }
+
+    if (summary.formatInsight) {
+      lines.push(`- Format Guidance: ${summary.formatInsight}`);
     }
 
     if (summary.viralScoreCalibration?.insight) {
@@ -778,7 +783,7 @@ export async function selectMostViralCandidates(
       viralReason: item.reason || '',
       formatReason: item.format_reason || '',
       topicKey,
-      recommendedFormat: recFmt === 'reel' || recFmt === 'carousel' ? recFmt : 'carousel',
+      recommendedFormat: recFmt === 'reel' || recFmt === 'carousel' ? recFmt : 'reel',
     });
   }
 

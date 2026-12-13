@@ -219,6 +219,8 @@ export const config = {
   topicCooldownHours: Number(process.env.TOPIC_COOLDOWN_HOURS || 24),
   enableVisionQa: process.env.ENABLE_VISION_QA !== 'false',
   postFormat: (process.env.POST_FORMAT || 'auto').toLowerCase(), // auto | carousel | reel | image
+  maxConsecutiveCarousels: Math.max(1, Number(process.env.MAX_CONSECUTIVE_CAROUSELS) || 1),
+  maxConsecutiveReels: Math.max(1, Number(process.env.MAX_CONSECUTIVE_REELS) || 4),
   reelDurationSec: Number(process.env.REEL_DURATION_SEC || 10),
   enableReelVoiceover: process.env.ENABLE_REEL_VOICEOVER !== 'false',
   reelVoiceProvider: (process.env.REEL_VOICE_PROVIDER || 'auto').toLowerCase(), // auto | gemini | edge

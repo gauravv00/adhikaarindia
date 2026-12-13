@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { config } from './src/config.js';
 import { fetchLatestNews, hydrateArticleMedia } from './src/newsFetcher.js';
 import {
@@ -42,23 +43,58 @@ function parseArgs(argv) {
 }
 
 /**
- * Smart format selection driven by Gemini's recommended_format (carousel for Saves vs reel for Reach/Shares),
- * with a streak guardrail preventing the same format from running more than 3 times consecutively.
+ * Reel-first smart format selection driven by Gemini's recommended_format,
+ * with asymmetric streak guardrails (default: max 1 consecutive carousel, max 4 consecutive reels)
+ * so Reels carry organic discovery without ever starving format testing.
  */
-function resolvePostFormat(requestedFormat, recentFormats, article) {
+export function resolvePostFormat(
+  requestedFormat,
+  recentFormats,
+  article,
+  {
+    maxConsecutiveCarousels = config.maxConsecutiveCarousels,
+    maxConsecutiveReels = config.maxConsecutiveReels,
+  } = {}
+) {
   if (requestedFormat && requestedFormat !== 'auto') {
-    return { format: requestedFormat, overriddenByGuardrail: false };
+    return {
+      format: requestedFormat,
+      overriddenByGuardrail: false,
+      formatReason: `Explicit format override (${requestedFormat}).`,
+    };
   }
 
-  const preferred = article?.recommendedFormat === 'reel' ? 'reel' : 'carousel';
-  const lastThree = Array.isArray(recentFormats) ? recentFormats.slice(-3) : [];
+  const preferred = article?.recommendedFormat === 'carousel' ? 'carousel' : 'reel';
+  const streakLimit = preferred === 'carousel' ? maxConsecutiveCarousels : maxConsecutiveReels;
+  const recentWindow = Array.isArray(recentFormats) ? recentFormats.slice(-streakLimit) : [];
 
-  if (lastThree.length === 3 && lastThree.every((fmt) => fmt === preferred)) {
+  if (
+    streakLimit > 0 &&
+    recentWindow.length === streakLimit &&
+    recentWindow.every((fmt) => fmt === preferred)
+  ) {
     const flipped = preferred === 'reel' ? 'carousel' : 'reel';
-    return { format: flipped, overriddenByGuardrail: true, preferred };
+    const guardrailReason =
+      preferred === 'carousel'
+        ? `max ${streakLimit} consecutive carousel(s)`
+        : `max ${streakLimit} consecutive reel(s)`;
+    const baseReason = `Guardrail override (${guardrailReason}): switched from ${preferred} to ${flipped}.`;
+    return {
+      format: flipped,
+      overriddenByGuardrail: true,
+      preferred,
+      guardrailReason,
+      formatReason: article?.formatReason
+        ? `${baseReason} (AI originally suggested ${preferred}: ${article.formatReason})`
+        : baseReason,
+    };
   }
 
-  return { format: preferred, overriddenByGuardrail: false };
+  return {
+    format: preferred,
+    overriddenByGuardrail: false,
+    formatReason: article?.formatReason || `Smart auto-selected ${preferred}.`,
+  };
 }
 
 /**
@@ -310,15 +346,16 @@ async function runPipeline(flags) {
         `[pipeline] Editorial ready -> [${editorial.category_tag}] "${editorial.headline}" (${editorial.headline.length} chars, highlights=${JSON.stringify(editorial.highlight_words)}, slides=${editorial.carousel_slides.length})`
       );
 
-      const recentFormats = getRecentPublishedFormats(store, 3);
+      const guardrailWindow = Math.max(config.maxConsecutiveCarousels, config.maxConsecutiveReels);
+      const recentFormats = getRecentPublishedFormats(store, guardrailWindow);
       const formatDecision = resolvePostFormat(flags.format, recentFormats, article);
       const targetFormat = formatDecision.format;
       if (formatDecision.overriddenByGuardrail) {
         console.log(
-          `[pipeline] Format guardrail triggered (last 3 posts were "${formatDecision.preferred}") -> switching to "${targetFormat}".`
+          `[pipeline] Format guardrail triggered (${formatDecision.guardrailReason}) -> switching from "${formatDecision.preferred}" to "${targetFormat}".`
         );
-      } else if (flags.format === 'auto' && article.formatReason) {
-        console.log(`[pipeline] Smart format selected: "${targetFormat}" (${article.formatReason})`);
+      } else if (flags.format === 'auto' && formatDecision.formatReason) {
+        console.log(`[pipeline] Smart format selected: "${targetFormat}" (${formatDecision.formatReason})`);
       }
       const stamp = Date.now();
       const imageSource = article.imageDataUri || article.imageUrl;
@@ -415,7 +452,7 @@ async function runPipeline(flags) {
             genre: article.genre,
             triggerType: article.triggerType,
             viralScore: article.viralScore,
-            formatReason: article.formatReason,
+            formatReason: formatDecision.formatReason,
             topicKey: article.topicKey,
             status: 'skipped',
           });
@@ -440,7 +477,7 @@ async function runPipeline(flags) {
           genre: article.genre,
           triggerType: article.triggerType,
           viralScore: article.viralScore,
-          formatReason: article.formatReason,
+          formatReason: formatDecision.formatReason,
           topicKey: article.topicKey,
           status: 'published',
           instagramMediaId: result.mediaId,
@@ -490,11 +527,16 @@ async function main() {
   }
 }
 
-main()
-  .then(() => {
-    process.exit(0);
-  })
-  .catch((err) => {
-    console.error('[pipeline] Fatal error:', err);
-    process.exit(1);
-  });
+const isMainModule =
+  process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+
+if (isMainModule) {
+  main()
+    .then(() => {
+      process.exit(0);
+    })
+    .catch((err) => {
+      console.error('[pipeline] Fatal error:', err);
+      process.exit(1);
+    });
+}

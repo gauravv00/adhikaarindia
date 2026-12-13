@@ -1,9 +1,13 @@
 import fs from 'node:fs/promises';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { config, requireEnv } from './src/config.js';
 import { loadPostedStore, savePostedStore } from './src/deduplicator.js';
 
 const GRAPH_TIMEOUT_MS = 25_000;
 const MIN_AGE_MS = 24 * 60 * 60 * 1000; // Only query posts at least 24 hours old
+export const MIN_RELIABLE_REACH = 50; // Confidence ramp reaches 1.0 at >= 50 reach
+export const MIN_QUALIFIED_REACH = 25; // Minimum organic distribution for top winners & viralScore calibration
 
 function round2(n) {
   return Number((Number(n) || 0).toFixed(2));
@@ -15,12 +19,31 @@ function avg(values) {
 }
 
 /**
- * Weighted engagement score emphasizing high-intent Instagram viral signals:
- * Shares (4x) > Saves (3x) > Comments (2x) > Likes (1x), normalized by Reach.
+ * Confidence-damped weighted engagement rate (%):
+ * Shares (4x) > Saves (3x) > Comments (2x) > Likes (1x), normalized by reach with a
+ * confidence floor (MIN_RELIABLE_REACH=50) so a 1-reach/1-like outlier cannot score 100%.
+ */
+export function computeEngagementRate({ shares = 0, saved = 0, comments = 0, likes = 0, reach = 0 }) {
+  const r = Math.max(0, Number(reach) || 0);
+  if (r <= 0) return 0;
+  const weighted =
+    (Number(shares) || 0) * 4 +
+    (Number(saved) || 0) * 3 +
+    (Number(comments) || 0) * 2 +
+    (Number(likes) || 0);
+  const confidence = Math.min(1, r / MIN_RELIABLE_REACH);
+  return round2((weighted / Math.max(r, MIN_RELIABLE_REACH)) * 100 * confidence);
+}
+
+/**
+ * Composite viral performance score combining confidence-damped engagement rate
+ * with a logarithmic organic reach bonus for posts reaching >= MIN_QUALIFIED_REACH accounts.
  */
 export function computeEngagementScore({ shares = 0, saved = 0, comments = 0, likes = 0, reach = 0 }) {
-  const weighted = shares * 4 + saved * 3 + comments * 2 + likes;
-  return round2((weighted / Math.max(reach, 1)) * 100);
+  const r = Math.max(0, Number(reach) || 0);
+  const rate = computeEngagementRate({ shares, saved, comments, likes, reach: r });
+  const reachBonus = r >= MIN_QUALIFIED_REACH ? Math.log10(r / 10) : 0;
+  return round2(rate + reachBonus);
 }
 
 async function graphGet(endpoint, params = {}) {
@@ -183,6 +206,7 @@ async function fetchMediaInsights(entry, state = {}) {
     return null;
   }
 
+  const engagement_rate = computeEngagementRate({ shares, saved, comments, likes, reach });
   const engagement_score = computeEngagementScore({ shares, saved, comments, likes, reach });
 
   const insights = {
@@ -191,6 +215,7 @@ async function fetchMediaInsights(entry, state = {}) {
     shares,
     likes,
     comments,
+    engagement_rate,
     engagement_score,
     ...(isReel && reelMetrics.plays !== undefined ? { plays: Number(reelMetrics.plays) } : {}),
     ...(isReel && reelMetrics.ig_reels_avg_watch_time !== undefined
@@ -236,6 +261,24 @@ function pearsonCorrelation(xs, ys) {
   return denom === 0 ? null : round2(num / denom);
 }
 
+function normalizeInsightsScores(ins = {}) {
+  const reach = Number(ins.reach ?? 0);
+  const saved = Number(ins.saved ?? 0);
+  const shares = Number(ins.shares ?? 0);
+  const likes = Number(ins.likes ?? 0);
+  const comments = Number(ins.comments ?? 0);
+  return {
+    ...ins,
+    reach,
+    saved,
+    shares,
+    likes,
+    comments,
+    engagement_rate: computeEngagementRate({ shares, saved, comments, likes, reach }),
+    engagement_score: computeEngagementScore({ shares, saved, comments, likes, reach }),
+  };
+}
+
 function summarizeGroup(entries, keyFn, keyName) {
   const buckets = new Map();
   for (const e of entries) {
@@ -248,10 +291,13 @@ function summarizeGroup(entries, keyFn, keyName) {
   return [...buckets.entries()]
     .map(([key, items]) => {
       const ins = items.map((i) => i.insights);
+      const qualified = ins.filter((x) => (x.reach || 0) >= MIN_QUALIFIED_REACH);
       return {
         [keyName]: key,
         posts: items.length,
+        qualifiedPosts: qualified.length,
         avgEngagementScore: avg(ins.map((x) => x.engagement_score || 0)),
+        avgEngagementRate: avg(ins.map((x) => x.engagement_rate || 0)),
         avgReach: avg(ins.map((x) => x.reach || 0)),
         avgShares: avg(ins.map((x) => x.shares || 0)),
         avgSaved: avg(ins.map((x) => x.saved || 0)),
@@ -263,14 +309,17 @@ function summarizeGroup(entries, keyFn, keyName) {
       if (b.avgEngagementScore !== a.avgEngagementScore) {
         return b.avgEngagementScore - a.avgEngagementScore;
       }
+      if (b.avgReach !== a.avgReach) return b.avgReach - a.avgReach;
       if (b.avgShares !== a.avgShares) return b.avgShares - a.avgShares;
       return b.avgSaved - a.avgSaved;
     });
 }
 
-function buildPerformanceSummary(store) {
+export function buildPerformanceSummary(store) {
   const allPosts = (store.posted || []).filter((e) => e.status !== 'skipped');
-  const analyzed = allPosts.filter((e) => e.insights && typeof e.insights.engagement_score === 'number');
+  const analyzed = allPosts
+    .filter((e) => e.insights && typeof e.insights.reach === 'number')
+    .map((e) => ({ ...e, insights: normalizeInsightsScores(e.insights) }));
 
   const topGenres = summarizeGroup(
     analyzed.filter((e) => e.genre && e.genre !== 'unclassified'),
@@ -288,24 +337,44 @@ function buildPerformanceSummary(store) {
   for (const fmt of ['reel', 'carousel', 'image']) {
     const items = analyzed.filter((e) => (e.format || 'image') === fmt);
     const ins = items.map((i) => i.insights);
+    const qualified = ins.filter((x) => (x.reach || 0) >= MIN_QUALIFIED_REACH);
     const plays = ins.map((x) => x.plays).filter((v) => typeof v === 'number');
     const watchTimes = ins.map((x) => x.ig_reels_avg_watch_time).filter((v) => typeof v === 'number');
 
     formatGroups[fmt] = {
       posts: items.length,
+      qualifiedPosts: qualified.length,
       avgReach: avg(ins.map((x) => x.reach || 0)),
       avgSaved: avg(ins.map((x) => x.saved || 0)),
       avgShares: avg(ins.map((x) => x.shares || 0)),
       avgLikes: avg(ins.map((x) => x.likes || 0)),
       avgComments: avg(ins.map((x) => x.comments || 0)),
+      avgEngagementRate: avg(ins.map((x) => x.engagement_rate || 0)),
       avgEngagementScore: avg(ins.map((x) => x.engagement_score || 0)),
       ...(fmt === 'reel' && plays.length > 0 ? { avgPlays: avg(plays) } : {}),
       ...(fmt === 'reel' && watchTimes.length > 0 ? { avgWatchTimeMs: avg(watchTimes) } : {}),
     };
   }
 
+  let formatInsight = '';
+  const reelStats = formatGroups.reel;
+  const carouselStats = formatGroups.carousel;
+  if (reelStats.posts > 0 && carouselStats.posts > 0) {
+    const reachRatio = carouselStats.avgReach > 0 ? round2(reelStats.avgReach / carouselStats.avgReach) : null;
+    if (reelStats.avgReach >= Math.max(25, carouselStats.avgReach * 3) && carouselStats.avgSaved < 1) {
+      formatInsight = `Reels strongly dominate discovery (${reelStats.avgReach} avg reach${reachRatio ? `, ~${reachRatio}x` : ''} vs Carousels at ${carouselStats.avgReach} avg reach; score ${reelStats.avgEngagementScore} vs ${carouselStats.avgEngagementScore}). Default to "reel" and reserve "carousel" only for rare high-save multi-point explainers.`;
+    } else if (carouselStats.avgEngagementScore > reelStats.avgEngagementScore && carouselStats.qualifiedPosts > 0) {
+      formatInsight = `Carousels are competing strongly (score ${carouselStats.avgEngagementScore}, avgReach ${carouselStats.avgReach}, avgSaved ${carouselStats.avgSaved}) vs Reels (score ${reelStats.avgEngagementScore}, avgReach ${reelStats.avgReach}).`;
+    } else {
+      formatInsight = `Reels average ${reelStats.avgReach} reach (score ${reelStats.avgEngagementScore}) vs Carousels at ${carouselStats.avgReach} reach (score ${carouselStats.avgEngagementScore}).`;
+    }
+  }
+
   // Calibration: compare Gemini's initial viralScore (1-10) vs actual engagement_score
-  const calibrated = analyzed.filter((e) => Number.isFinite(Number(e.viralScore)));
+  // Exclude low-reach format failures (< MIN_QUALIFIED_REACH) so 1-reach carousels do not distort headline calibration.
+  const allScored = analyzed.filter((e) => Number.isFinite(Number(e.viralScore)));
+  const calibrated = allScored.filter((e) => (e.insights.reach || 0) >= MIN_QUALIFIED_REACH);
+  const excludedLowReachPosts = allScored.length - calibrated.length;
   const byScoreMap = new Map();
   for (const e of calibrated) {
     const score = Math.round(Number(e.viralScore));
@@ -318,6 +387,7 @@ function buildPerformanceSummary(store) {
       viralScore,
       posts: items.length,
       avgEngagementScore: avg(items.map((x) => x.insights.engagement_score || 0)),
+      avgEngagementRate: avg(items.map((x) => x.insights.engagement_rate || 0)),
       avgReach: avg(items.map((x) => x.insights.reach || 0)),
       avgShares: avg(items.map((x) => x.insights.shares || 0)),
       avgSaved: avg(items.map((x) => x.insights.saved || 0)),
@@ -330,22 +400,31 @@ function buildPerformanceSummary(store) {
     calibrated.map((e) => e.insights.engagement_score)
   );
 
-  let calibrationInsight = 'Not enough posts with saved viralScore yet; calibration will populate automatically as new posts mature past 24h.';
+  let calibrationInsight = `Not enough reach-qualified posts (reach >= ${MIN_QUALIFIED_REACH}) with saved viralScore yet; calibration will populate automatically as posts mature past 24h.`;
   if (calibrated.length >= 3) {
     const highAvg = avg(highPredicted.map((e) => e.insights.engagement_score));
     const midAvg = avg(midPredicted.map((e) => e.insights.engagement_score));
+    const excludedNote =
+      excludedLowReachPosts > 0 ? ` (${excludedLowReachPosts} low-reach post(s) excluded)` : '';
     if (highPredicted.length > 0 && midPredicted.length > 0) {
       calibrationInsight =
         highAvg >= midAvg
-          ? `Well-calibrated: 9-10 picks average ${highAvg} engagement vs ${midAvg} for 7-8 picks (r=${correlation ?? 'n/a'}).`
-          : `Recalibrate needed: 7-8 picks (${midAvg}) are outperforming 9-10 picks (${highAvg}); favor real audience triggers (r=${correlation ?? 'n/a'}).`;
+          ? `Well-calibrated on reach-qualified posts: 9-10 picks average ${highAvg} score vs ${midAvg} for 7-8 picks (r=${correlation ?? 'n/a'})${excludedNote}.`
+          : `Recalibrate needed: 7-8 picks (${midAvg}) are outperforming 9-10 picks (${highAvg}) on reach-qualified posts; favor real audience triggers (r=${correlation ?? 'n/a'})${excludedNote}.`;
     } else {
-      calibrationInsight = `Tracked ${calibrated.length} scored posts (Pearson r=${correlation ?? 'n/a'}).`;
+      calibrationInsight = `Tracked ${calibrated.length} reach-qualified scored posts (Pearson r=${correlation ?? 'n/a'})${excludedNote}.`;
     }
   }
 
-  const topPosts = [...analyzed]
-    .sort((a, b) => (b.insights.engagement_score || 0) - (a.insights.engagement_score || 0))
+  const qualifiedForWinners = analyzed.filter((e) => (e.insights.reach || 0) >= MIN_QUALIFIED_REACH);
+  const winnerPool = qualifiedForWinners.length > 0 ? qualifiedForWinners : analyzed;
+  const topPosts = [...winnerPool]
+    .sort((a, b) => {
+      if ((b.insights.engagement_score || 0) !== (a.insights.engagement_score || 0)) {
+        return (b.insights.engagement_score || 0) - (a.insights.engagement_score || 0);
+      }
+      return (b.insights.reach || 0) - (a.insights.reach || 0);
+    })
     .slice(0, 5)
     .map((e) => ({
       headline: e.headline || e.title,
@@ -358,6 +437,7 @@ function buildPerformanceSummary(store) {
       shares: e.insights.shares,
       likes: e.insights.likes,
       comments: e.insights.comments,
+      engagement_rate: e.insights.engagement_rate,
       engagement_score: e.insights.engagement_score,
       postedAt: e.postedAt,
     }));
@@ -366,12 +446,17 @@ function buildPerformanceSummary(store) {
     generatedAt: new Date().toISOString(),
     totalPublished: allPosts.length,
     analyzedPosts: analyzed.length,
-    scoringFormula: '((shares * 4) + (saved * 3) + (comments * 2) + likes) / Math.max(reach, 1) * 100',
+    minQualifiedReach: MIN_QUALIFIED_REACH,
+    minReliableReach: MIN_RELIABLE_REACH,
+    scoringFormula:
+      'rate = ((shares*4 + saved*3 + comments*2 + likes) / max(reach, 50) * 100) * min(1, reach/50); score = rate + (reach >= 25 ? log10(reach/10) : 0)',
+    formatInsight,
     topGenres,
     topTriggerTypes,
     formatComparison: formatGroups,
     viralScoreCalibration: {
       calibratedPosts: calibrated.length,
+      excludedLowReachPosts,
       pearsonCorrelation: correlation,
       highScoreAvgEngagement: avg(highPredicted.map((e) => e.insights.engagement_score)),
       midScoreAvgEngagement: avg(midPredicted.map((e) => e.insights.engagement_score)),
@@ -382,11 +467,30 @@ function buildPerformanceSummary(store) {
   };
 }
 
-async function runAnalytics() {
+export async function runAnalytics({ recomputeOnly = false } = {}) {
+  const store = await loadPostedStore();
+
+  if (recomputeOnly) {
+    console.log('=== The Adhikar India — Offline Analytics Recompute ===');
+    let recomputedCount = 0;
+    for (const entry of store.posted || []) {
+      if (entry.insights && typeof entry.insights.reach === 'number') {
+        entry.insights = normalizeInsightsScores(entry.insights);
+        recomputedCount++;
+      }
+    }
+    await savePostedStore(store, config.postedFile);
+    const summary = buildPerformanceSummary(store);
+    await fs.writeFile(config.performanceSummaryFile, JSON.stringify(summary, null, 2) + '\n', 'utf8');
+    console.log(
+      `[analytics] Recomputed scores for ${recomputedCount} post(s) in posted.json and regenerated performance_summary.json (reelAvgScore=${summary.formatComparison.reel.avgEngagementScore}, carouselAvgScore=${summary.formatComparison.carousel.avgEngagementScore}).`
+    );
+    return summary;
+  }
+
   requireEnv(['IG_ACCESS_TOKEN']);
   console.log('=== The Adhikar India — Meta Graph API Analytics Sync ===');
 
-  const store = await loadPostedStore();
   const nowMs = Date.now();
 
   const eligible = (store.posted || []).filter((entry) => {
@@ -419,7 +523,7 @@ async function runAnalytics() {
             ? ` | plays=${r.plays ?? '-'} avgWatch=${r.ig_reels_avg_watch_time ? `${(r.ig_reels_avg_watch_time / 1000).toFixed(1)}s` : '-'}`
             : '';
         console.log(
-          `  • [${entry.format || 'image'}] "${(entry.headline || entry.title || '').slice(0, 48)}" -> reach=${r.reach} shares=${r.shares} saved=${r.saved} likes=${r.likes} comments=${r.comments} score=${r.engagement_score}${reelExtra}`
+          `  • [${entry.format || 'image'}] "${(entry.headline || entry.title || '').slice(0, 48)}" -> reach=${r.reach} shares=${r.shares} saved=${r.saved} likes=${r.likes} comments=${r.comments} rate=${r.engagement_rate} score=${r.engagement_score}${reelExtra}`
         );
       }
     } catch (err) {
@@ -435,6 +539,13 @@ async function runAnalytics() {
     await new Promise((r) => setTimeout(r, 250));
   }
 
+  // Ensure any pre-existing analyzed records not refreshed in this pass also use the current formula
+  for (const entry of store.posted || []) {
+    if (entry.insights && typeof entry.insights.reach === 'number') {
+      entry.insights = normalizeInsightsScores(entry.insights);
+    }
+  }
+
   await savePostedStore(store, config.postedFile);
 
   const summary = buildPerformanceSummary(store);
@@ -446,11 +557,18 @@ async function runAnalytics() {
   console.log(
     `[analytics] Wrote performance_summary.json (analyzed=${summary.analyzedPosts}, reelAvgScore=${summary.formatComparison.reel.avgEngagementScore}, carouselAvgScore=${summary.formatComparison.carousel.avgEngagementScore}).`
   );
+  return summary;
 }
 
-runAnalytics()
-  .then(() => process.exit(0))
-  .catch((err) => {
-    console.error('[analytics] Fatal error:', err.message);
-    process.exit(1);
-  });
+const isMainModule =
+  process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+
+if (isMainModule) {
+  const recomputeOnly = process.argv.includes('--recompute');
+  runAnalytics({ recomputeOnly })
+    .then(() => process.exit(0))
+    .catch((err) => {
+      console.error('[analytics] Fatal error:', err.message);
+      process.exit(1);
+    });
+}
