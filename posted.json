@@ -1084,6 +1084,22 @@
       "status": "published",
       "instagramMediaId": "18582028696074031",
       "postedAt": "2026-12-13T08:04:19.759Z"
+    },
+    {
+      "url": "https://www.thehindu.com/sport/cricket/stick-to-cricket-at-pressers-bccisdirective-to-players-and-support-staff/article71810975.ece",
+      "normalizedUrl": "thehindu.com/sport/cricket/stick-to-cricket-at-pressers-bccisdirective-to-players-and-support-staff/article71810975.ece",
+      "title": "Stick to cricket at pressers: BCCI’s directive to players and support staff",
+      "headline": "NO PERSONAL REMARKS: BCCI WARNS PLAYERS",
+      "source": "The Hindu - Sport",
+      "format": "reel",
+      "genre": "sports_strategy",
+      "triggerType": "controversy",
+      "viralScore": 8,
+      "formatReason": "Direct controversy and cricket drama that triggers heavy comment debates and shares.",
+      "topicKey": "bcci-presser-directive",
+      "status": "published",
+      "instagramMediaId": "18242520196320250",
+      "postedAt": "2026-12-13T15:03:06.071Z"
     }
   ]
 }
