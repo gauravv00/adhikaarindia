@@ -1042,6 +1042,22 @@
       "status": "published",
       "instagramMediaId": "18119978059832788",
       "postedAt": "2026-12-13T03:02:49.322Z"
+    },
+    {
+      "url": "https://www.thehindu.com/news/national/sri-lankan-president-dissanayake-to-be-chief-guest-at-republic-day-2027/article71809997.ece",
+      "normalizedUrl": "thehindu.com/news/national/sri-lankan-president-dissanayake-to-be-chief-guest-at-republic-day-2027/article71809997.ece",
+      "title": "Sri Lankan President Dissanayake to be chief guest at Republic Day 2027",
+      "headline": "SRI LANKA CHIEF TO BE INDIA'S 2027 R-DAY GUEST",
+      "source": "The Hindu - National",
+      "format": "reel",
+      "genre": "government_governance",
+      "triggerType": "policy_impact",
+      "viralScore": 7,
+      "formatReason": "Major geopolitical announcement involving the Republic Day chief guest fits a quick, informative news reel format.",
+      "topicKey": "republic-day-chief-guest-lanka",
+      "status": "published",
+      "instagramMediaId": "18582028696074031",
+      "postedAt": "2026-12-13T08:04:19.759Z"
     }
   ]
 }
