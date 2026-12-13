@@ -139,15 +139,43 @@
       text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
     }
 
-    /* Phase 2 & 3: Matte Newsprint Broadcast Lower-Third Card (BBC / Brut / Economist editorial feel) */
+    /* Explainer beat & CTA matte newsprint broadcast lower-third card */
     .beat-card {
       width: 100%;
       background-color: #F6F4EF;
       border-left: 10px solid #CE1827;
       border-radius: 0;
-      padding: 38px 40px;
+      padding: 32px 38px 36px;
       color: #161616;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .step-progress {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .step-seg {
+      flex: 1;
+      height: 5px;
+      background-color: rgba(22, 22, 22, 0.14);
+    }
+
+    .step-seg.done {
+      background-color: rgba(206, 24, 39, 0.42);
+    }
+
+    .step-seg.active {
+      background-color: #CE1827;
+    }
+
+    .beat-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
     }
 
     .beat-tag {
@@ -156,25 +184,42 @@
       font-weight: 800;
       letter-spacing: 0.12em;
       text-transform: uppercase;
-      margin-bottom: 12px;
+    }
+
+    .beat-step {
+      color: rgba(22, 22, 22, 0.52);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
     }
 
     .beat-stat {
       color: #141414;
-      font-size: 68px;
+      font-size: 62px;
       font-weight: 800;
       line-height: 1.05;
       letter-spacing: -0.02em;
       text-transform: uppercase;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .beat-text {
       font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
-      color: #1C1B19;
-      font-size: 40px;
+      color: #161513;
+      font-size: 38px;
       font-weight: 700;
-      line-height: 1.24;
+      line-height: 1.22;
+    }
+
+    .beat-detail {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 2px solid rgba(22, 22, 22, 0.10);
+      color: #2E2D2A;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      font-size: 27px;
+      font-weight: 500;
+      line-height: 1.38;
     }
 
     .cta-banner {
@@ -182,7 +227,7 @@
       display: inline-block;
       background-color: #161616;
       color: #F6F4EF;
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -226,10 +271,15 @@
 
     <div id="phase-beat" class="stage hidden">
       <div class="beat-card">
-        <div id="beat-tag" class="beat-tag">KEY NUMBER</div>
+        <div id="step-progress" class="step-progress"></div>
+        <div class="beat-meta">
+          <div id="beat-tag" class="beat-tag">WHAT HAPPENED</div>
+          <div id="beat-step" class="beat-step">02 / 05</div>
+        </div>
         <div id="beat-stat" class="beat-stat">₹108 CRORE</div>
         <div id="beat-text" class="beat-text">Worth of supplements confiscated in a two-day statewide raid.</div>
-        <div id="cta-banner" class="cta-banner hidden">COMMENT YOUR TAKE BELOW</div>
+        <div id="beat-detail" class="beat-detail hidden"></div>
+        <div id="cta-banner" class="cta-banner hidden">COMMENT YOUR TAKE • SHARE THIS REEL</div>
       </div>
     </div>
 
@@ -300,24 +350,47 @@
       } else {
         hookEl.classList.add('hidden');
         beatEl.classList.remove('hidden');
+        const progressEl = document.getElementById('step-progress');
         const tagEl = document.getElementById('beat-tag');
+        const stepEl = document.getElementById('beat-step');
         const statEl = document.getElementById('beat-stat');
         const textEl = document.getElementById('beat-text');
+        const detailEl = document.getElementById('beat-detail');
+
+        const totalSteps = Number(data.totalSteps) || 5;
+        const stepIndex = Number(data.stepIndex) || 2;
+        progressEl.innerHTML = Array.from({ length: totalSteps }, (_, idx) => {
+          const num = idx + 1;
+          const cls = num < stepIndex ? 'step-seg done' : num === stepIndex ? 'step-seg active' : 'step-seg';
+          return `<div class="${cls}"></div>`;
+        }).join('');
+        stepEl.textContent = `${String(stepIndex).padStart(2, '0')} / ${String(totalSteps).padStart(2, '0')}`;
 
         tagEl.textContent = String(data.tag || 'KEY FACT').toUpperCase();
         const stat = String(data.stat || '').trim().toUpperCase();
         if (stat) {
           statEl.classList.remove('hidden');
-          statEl.style.fontSize = '68px';
+          statEl.style.fontSize = '62px';
           statEl.textContent = stat;
-          fitElementHeight(statEl, 98, 44);
+          fitElementHeight(statEl, 86, 42);
         } else {
           statEl.classList.add('hidden');
         }
 
-        textEl.style.fontSize = '40px';
+        const detail = String(data.detail || '').trim();
+        textEl.style.fontSize = detail ? '36px' : '40px';
         textEl.textContent = String(data.text || '');
-        fitElementHeight(textEl, 250, 28);
+        fitElementHeight(textEl, detail ? 155 : 250, 26);
+
+        if (detail) {
+          detailEl.classList.remove('hidden');
+          detailEl.style.fontSize = '27px';
+          detailEl.textContent = detail;
+          fitElementHeight(detailEl, 170, 21);
+        } else {
+          detailEl.classList.add('hidden');
+          detailEl.textContent = '';
+        }
 
         if (data.showCta) {
           ctaBanner.classList.remove('hidden');

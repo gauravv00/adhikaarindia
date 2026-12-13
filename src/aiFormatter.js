@@ -201,48 +201,62 @@ const EDITORIAL_SCHEMA = {
     reel_beats: {
       type: Type.ARRAY,
       description:
-        'Exactly 2 short kinetic on-screen beats for a breaking-news Reel (displayed after the cover headline).',
+        'Exactly 3 structured explanatory cards for a 24-32 second Instagram Explainer Reel (displayed sequentially after the Hook and before the Debate CTA): Beat 1 = What Happened (core verified facts/numbers), Beat 2 = Context / Why It Happened (backstory, rule, or both sides), Beat 3 = Real-World Impact (what changes next for citizens/fans).',
       items: {
         type: Type.OBJECT,
         properties: {
           tag: {
             type: Type.STRING,
-            description: '1-2 uppercase words, e.g. "KEY NUMBER", "THE IMPACT", "WHAT NEXT".',
+            description: '1-3 uppercase words labeling the narrative step, e.g. "WHAT HAPPENED", "THE CONTEXT", "HOW IT WORKS", "WHY IT MATTERS", "WHAT NEXT".',
           },
           stat: {
             type: Type.STRING,
-            description: 'Optional short verified number/callout (max 16 chars) or empty string.',
+            description: 'Optional short verified number/callout (max 18 chars, e.g. "₹108 CRORE", "JAN 1 DEADLINE", "3-2 VERDICT") or empty string.',
           },
           text: {
             type: Type.STRING,
-            description: 'Punchy 1-line kinetic statement (max 68 chars, grounded strictly in source).',
+            description: 'Punchy 1-line serif takeaway headline for this beat (max 68 chars, grounded strictly in source).',
+          },
+          detail: {
+            type: Type.STRING,
+            description: 'Clear 1-2 sentence explanatory breakdown adding real context, cause, or concrete consequence (max 135 chars, grounded strictly in source).',
           },
         },
-        required: ['tag', 'stat', 'text'],
+        required: ['tag', 'stat', 'text', 'detail'],
       },
     },
     reel_voiceover: {
       type: Type.OBJECT,
       description:
-        '3 crisp spoken English voiceover lines for a female Indian breaking-news anchor, synced 1-to-1 with the 3 Reel visual phases (Hook -> Beat 1 -> Beat 2 / Debate CTA). Pure natural English only (no Hindi/Hinglish), written for effortless speech pronunciation (e.g. "108 crore rupees" instead of "₹108 CR"). Keep ultra-tight: 26 to 38 words TOTAL across all 3 lines (~12-16 seconds).',
+        '5 crisp spoken English voiceover segments for a female Indian digital news explainer anchor, synced 1-to-1 with the 5 Reel visual phases (Hook -> What Happened -> Context -> Real-World Impact -> Debate CTA). Pure natural English only (no Hindi/Hinglish), written for effortless speech pronunciation (e.g. "108 crore rupees" instead of "₹108 CR"). Target 70 to 95 words TOTAL across all 5 segments (~24-32 seconds) so the viewer walks away genuinely understanding the whole story.',
       properties: {
         hook: {
           type: Type.STRING,
           description:
-            'Phase 1 spoken hook (8 to 12 words, max 85 chars). Stop the scroll in the first 1.5 seconds with immediate stakes or tension.',
+            'Phase 1 spoken hook (10 to 15 words, max 105 chars). Stop the scroll in the first 2 seconds with immediate stakes, tension, or surprise.',
         },
-        beat1: {
+        what_happened: {
           type: Type.STRING,
           description:
-            'Phase 2 spoken shock fact/number (9 to 13 words, max 95 chars). Deliver the sharpest verified figure or action clearly.',
+            'Phase 2 spoken core facts (16 to 24 words, max 165 chars). Clearly explain what happened, who acted, and the key verified figure.',
         },
-        beat2_cta: {
+        context: {
           type: Type.STRING,
           description:
-            'Phase 3 spoken impact + short debate CTA (9 to 13 words, max 95 chars). Close with why it matters and ask viewers to comment.',
+            'Phase 3 spoken backstory/mechanism (16 to 24 words, max 165 chars). Explain WHY this happened, the underlying rule/dispute, or both sides clearly.',
+        },
+        impact: {
+          type: Type.STRING,
+          description:
+            'Phase 4 spoken real-world impact (16 to 24 words, max 165 chars). Explain what changes next and how it directly affects everyday Indians or fans.',
+        },
+        cta: {
+          type: Type.STRING,
+          description:
+            'Phase 5 spoken debate CTA (9 to 15 words, max 110 chars). Ask the sharp 2-sided debate question and invite viewers to comment or share.',
         },
       },
-      required: ['hook', 'beat1', 'beat2_cta'],
+      required: ['hook', 'what_happened', 'context', 'impact', 'cta'],
     },
     instagram_caption: {
       type: Type.STRING,
@@ -285,16 +299,20 @@ VIRAL EDITORIAL CRAFT (INSTAGRAM 2026):
   • Keep title <= 46 chars and body <= 140 chars. Never cram paragraphs onto a slide.
 - cta_question (STRICTLY <= 90 CHARS):
   • Write a specific, neutral, 2-sided A vs B question people can answer in 1 word or debate in comments (e.g., "Should supplement brands face criminal action for fake labels — YES or NO?").
-- reel_beats (EXACTLY 2 beats):
-  • Beat 1: The sharpest verified shock number or action from the story (<= 66 chars).
-  • Beat 2: Why it directly hits everyday Indians (<= 66 chars).
-- reel_voiceover (3 crisp spoken English anchor lines, PURE ENGLISH ONLY — no Hindi/Hinglish):
-  • Written specifically to sound like a real, warm, confident Indian female digital news anchor talking directly to the viewer (~12–16 seconds total, 8–13 words per line).
-  • Sound human, NOT like a stiff headline reader: use natural conversational flow, contractions ("it's", "that's", "here's"), and natural comma pauses where a real anchor breathes.
+- reel_beats (EXACTLY 3 explanatory beats for a 24–32s mini-explainer Reel):
+  • Beat 1 (WHAT HAPPENED): Core verified action, ruling, or shock figure (text <= 66 chars + detail <= 130 chars explaining who did what).
+  • Beat 2 (THE CONTEXT / HOW IT WORKS): Backstory, rule, or the two sides driving the story (text <= 66 chars + detail <= 130 chars).
+  • Beat 3 (WHY IT MATTERS / WHAT NEXT): Concrete consequence for everyday Indians, citizens, or fans (text <= 66 chars + detail <= 130 chars).
+  • Never repeat the headline verbatim in detail — each beat must teach the viewer a NEW verified fact so even muted viewers get a complete explanation.
+- reel_voiceover (5 crisp spoken English explainer segments, PURE ENGLISH ONLY — no Hindi/Hinglish):
+  • Written like a sharp, warm, authoritative Indian female digital explainer anchor (think Brut / BBC / Vox news explainers) walking the viewer through the story in ~24–32 seconds (70–95 words total).
+  • Sound natural and conversational, NOT like a dry teleprompter: use smooth transitions ("Here's why that matters...", "Behind the scenes...", "So what changes for you?"), natural contractions, and clean breathing commas.
   • Expand abbreviations and currency symbols naturally for speech (e.g. write "108 crore rupees" not "₹108 CR", "50 percent" not "50%", "Reserve Bank of India" or "R B I"). No hashtags, no emojis, no bullet symbols.
-  • hook: Stop the scroll immediately in the first 1.5 seconds (aligns with on-screen headline).
-  • beat1: Deliver the key verified number or dramatic action cleanly (aligns with Beat 1 card).
-  • beat2_cta: State why it hits everyday Indians and end with the quick debate question (aligns with Beat 2 / CTA card).
+  • hook (10–15 words): Stop the scroll in 2 seconds with immediate stakes (syncs with Hook cover).
+  • what_happened (16–24 words): Clearly break down what actually happened with the key verified fact/number (syncs with Beat 1).
+  • context (16–24 words): Explain the backstory, rule, or controversy behind the move so viewers truly understand it (syncs with Beat 2).
+  • impact (16–24 words): Spell out what happens next and why everyday people should care (syncs with Beat 3).
+  • cta (9–15 words): End with the punchy 2-sided debate question and invite comments (syncs with Debate CTA card).
 - instagram_caption (TARGET 800 to 1,450 CHARACTERS; STRICTLY UNDER 2,050 CHARACTERS):
   • MINIMAL EMOJIS: At most 1-2 subtle emojis in the entire caption. ZERO emojis on bullet points or headings.
   • ONE SENTENCE PER LINE: Every new sentence MUST start on a brand-new line.
@@ -378,14 +396,27 @@ function normalizeEditorial(parsed, article) {
     .slice(0, 4);
 
   const rawBeats = Array.isArray(parsed.reel_beats) ? parsed.reel_beats : [];
+  const defaultBeatTags = ['WHAT HAPPENED', 'THE CONTEXT', 'WHY IT MATTERS'];
   const reel_beats = rawBeats
-    .map((b) => ({
-      tag: smartTruncate(String(b?.tag || 'KEY FACT').toUpperCase(), 18),
-      stat: smartTruncate(String(b?.stat || '').toUpperCase(), 18),
+    .map((b, i) => ({
+      tag: smartTruncate(String(b?.tag || defaultBeatTags[i] || 'KEY FACT').toUpperCase(), 22),
+      stat: smartTruncate(String(b?.stat || '').toUpperCase(), 20),
       text: smartTruncate(String(b?.text || ''), 76),
+      detail: smartTruncate(String(b?.detail || carousel_slides[i]?.body || ''), 148),
     }))
     .filter((b) => b.text)
-    .slice(0, 2);
+    .slice(0, 3);
+
+  // Backfill up to 3 explanatory beats from carousel_slides if model returned fewer than 3
+  while (reel_beats.length < 3 && carousel_slides[reel_beats.length]) {
+    const slide = carousel_slides[reel_beats.length];
+    reel_beats.push({
+      tag: smartTruncate(slide.eyebrow || defaultBeatTags[reel_beats.length] || 'KEY FACT', 22),
+      stat: smartTruncate(slide.stat || '', 20),
+      text: smartTruncate(slide.title, 76),
+      detail: smartTruncate(slide.body, 148),
+    });
+  }
 
   const cta_question = smartTruncate(
     String(parsed.cta_question || 'What is your take on this development — YES or NO?'),
@@ -407,19 +438,25 @@ function normalizeEditorial(parsed, article) {
       maxLen
     );
 
+  const beatFallbackSpeech = (beat, fallback = '') =>
+    [beat?.stat, beat?.text, beat?.detail].filter(Boolean).join('. ') || fallback;
+
   const reel_voiceover = {
-    hook: cleanSpeech(rawVo.hook || `${headline}. ${subheadline}`, 140),
-    beat1: cleanSpeech(
-      rawVo.beat1 ||
-        [reel_beats[0]?.stat, reel_beats[0]?.text].filter(Boolean).join('. ') ||
-        subheadline,
-      145
+    hook: cleanSpeech(rawVo.hook || `${headline}. ${subheadline}`, 150),
+    what_happened: cleanSpeech(
+      rawVo.what_happened || rawVo.beat1 || beatFallbackSpeech(reel_beats[0], subheadline),
+      210
     ),
-    beat2_cta: cleanSpeech(
-      rawVo.beat2_cta ||
-        `${reel_beats[1]?.text ? `${reel_beats[1].text}. ` : ''}${cta_question}`,
-      150
+    context: cleanSpeech(
+      rawVo.context || beatFallbackSpeech(reel_beats[1], carousel_slides[1]?.body || subheadline),
+      210
     ),
+    impact: cleanSpeech(
+      rawVo.impact ||
+        beatFallbackSpeech(reel_beats[2], carousel_slides[2]?.body || rawVo.beat2_cta || subheadline),
+      210
+    ),
+    cta: cleanSpeech(rawVo.cta || rawVo.beat2_cta || `${cta_question} Drop your take in the comments.`, 150),
   };
 
   return {

@@ -63,32 +63,66 @@ function sanitizeForSpeech(text) {
 }
 
 /**
- * Builds the 3 ordered English voiceover lines aligned with the 3 visual Reel phases:
+ * Builds ordered English explainer voiceover lines aligned 1-to-1 with Reel visual phases:
  *   [0] Hook (Cover headline)
- *   [1] Beat 1 (Key fact / stat)
- *   [2] Beat 2 + Debate CTA
+ *   [1..K] Explainer Beats (What Happened -> The Context -> Why It Matters)
+ *   [K+1] Debate CTA
  */
 export function buildVoiceoverScript(editorial = {}) {
-  const vo = editorial.reel_voiceover && typeof editorial.reel_voiceover === 'object'
-    ? editorial.reel_voiceover
-    : {};
-  const beats = Array.isArray(editorial.reel_beats) ? editorial.reel_beats : [];
+  const vo =
+    editorial.reel_voiceover && typeof editorial.reel_voiceover === 'object'
+      ? editorial.reel_voiceover
+      : {};
+  const rawBeats = Array.isArray(editorial.reel_beats) ? editorial.reel_beats : [];
+  const slides = Array.isArray(editorial.carousel_slides) ? editorial.carousel_slides : [];
+
+  const beats =
+    rawBeats.length > 0
+      ? rawBeats.slice(0, 3).map((b, i) => ({
+          stat: b.stat || '',
+          text: b.text || '',
+          detail: b.detail || slides[i]?.body || '',
+        }))
+      : slides.slice(0, 3).map((s) => ({
+          stat: s.stat || '',
+          text: s.title || '',
+          detail: s.body || '',
+        }));
+
+  if (beats.length === 0) {
+    beats.push({
+      stat: '',
+      text: editorial.subheadline || editorial.headline || '',
+      detail: '',
+    });
+  }
+
+  const beatFallback = (beat, fallback = 'Here is what you need to know right now.') =>
+    [beat?.stat, beat?.text, beat?.detail].filter(Boolean).join('. ') || fallback;
 
   const hook = sanitizeForSpeech(
     vo.hook || `${editorial.headline || 'Breaking news from India'}. ${editorial.subheadline || ''}`
   );
-  const beat1 = sanitizeForSpeech(
-    vo.beat1 ||
-      [beats[0]?.stat, beats[0]?.text].filter(Boolean).join('. ') ||
-      editorial.subheadline ||
-      'Here is what you need to know right now.'
-  );
-  const beat2Cta = sanitizeForSpeech(
-    vo.beat2_cta ||
-      `${beats[1]?.text ? `${beats[1].text}. ` : ''}${editorial.cta_question || 'Drop your take in the comments below.'}`
+
+  const beatLines = beats.map((beat, idx) => {
+    if (idx === 0) {
+      return sanitizeForSpeech(
+        vo.what_happened || vo.beat1 || beatFallback(beat, editorial.subheadline)
+      );
+    }
+    if (idx === 1) {
+      return sanitizeForSpeech(vo.context || beatFallback(beat, editorial.subheadline));
+    }
+    return sanitizeForSpeech(vo.impact || beatFallback(beat, editorial.subheadline));
+  });
+
+  const cta = sanitizeForSpeech(
+    vo.cta ||
+      vo.beat2_cta ||
+      `${editorial.cta_question || 'What is your take on this?'} Drop your take in the comments below.`
   );
 
-  return [hook, beat1, beat2Cta].map((line) => line || 'Stay tuned with The Adhikar India.');
+  return [hook, ...beatLines, cta].map((line) => line || 'Stay tuned with The Adhikar India.');
 }
 
 /**
@@ -363,7 +397,7 @@ export async function generateReelVoiceover({
         result.segments.reduce((acc, s) => acc + s.durationSec, 0).toFixed(2)
       );
       console.log(
-        `[voiceover] Generated 3-beat English anchor VO via ${result.provider} (${result.voice}, speech=${totalSpeechSec}s: ${result.segments.map((s) => `${s.durationSec.toFixed(1)}s`).join(' + ')})`
+        `[voiceover] Generated ${result.segments.length}-part English anchor VO via ${result.provider} (${result.voice}, speech=${totalSpeechSec}s: ${result.segments.map((s) => `${s.durationSec.toFixed(1)}s`).join(' + ')})`
       );
       return result;
     } catch (err) {

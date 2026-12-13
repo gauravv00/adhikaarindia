@@ -276,7 +276,7 @@ export async function renderCarousel({
 }
 
 /**
- * Renders 3 transparent 1080x1920 Reel overlay PNGs (Hook, Fact Beat 1, Beat 2 + CTA)
+ * Renders transparent 1080x1920 Reel overlay PNGs (Hook + 3 Explainer Beats + Debate CTA = 5 overlays)
  * plus 1 opaque 1080x1920 Reel Cover PNG for the Instagram profile grid.
  */
 export async function renderReelOverlays({
@@ -292,19 +292,36 @@ export async function renderReelOverlays({
     resolveImageAsDataUri(imageUrl),
   ]);
 
-  const beats = Array.isArray(editorial.reel_beats) && editorial.reel_beats.length > 0
-    ? editorial.reel_beats
-    : [
-        { tag: 'KEY FACT', stat: '', text: editorial.subheadline || editorial.headline },
-        { tag: 'YOUR VERDICT', stat: '', text: editorial.cta_question || 'Drop your thoughts below!' },
-      ];
+  const rawBeats = Array.isArray(editorial.reel_beats) ? editorial.reel_beats : [];
+  const slides = Array.isArray(editorial.carousel_slides) ? editorial.carousel_slides : [];
+  const defaultTags = ['WHAT HAPPENED', 'THE CONTEXT', 'WHY IT MATTERS'];
 
-  const beat1 = beats[0];
-  const beat2 = beats[1] || {
-    tag: 'YOUR VERDICT',
-    stat: '',
-    text: editorial.cta_question || 'Drop your take in the comments!',
-  };
+  const beats =
+    rawBeats.length > 0
+      ? rawBeats.slice(0, 3).map((b, i) => ({
+          tag: b.tag || defaultTags[i] || 'KEY FACT',
+          stat: b.stat || '',
+          text: b.text || editorial.subheadline || editorial.headline,
+          detail: b.detail || slides[i]?.body || '',
+        }))
+      : slides.slice(0, 3).map((s, i) => ({
+          tag: s.eyebrow || defaultTags[i] || 'KEY FACT',
+          stat: s.stat || '',
+          text: s.title || editorial.subheadline || editorial.headline,
+          detail: s.body || '',
+        }));
+
+  if (beats.length === 0) {
+    beats.push({
+      tag: 'WHAT HAPPENED',
+      stat: '',
+      text: editorial.subheadline || editorial.headline,
+      detail: '',
+    });
+  }
+
+  // Total visual phases: 1 (Hook) + beats.length (typically 3 explainer cards) + 1 (Debate CTA)
+  const totalSteps = beats.length + 2;
 
   const browser = await chromium.launch({
     headless: true,
@@ -339,7 +356,9 @@ export async function renderReelOverlays({
     await page.waitForTimeout(150);
     await page.locator('#canvas').screenshot({ path: coverPath, type: 'png' });
 
-    // 2. Transparent Overlay 1 (Hook: 0.0s - 3.6s)
+    const overlayPaths = [];
+
+    // 2. Transparent Overlay 1 (Hook)
     const overlay1Path = path.join(outputDir, `${prefix}_ov1.png`);
     await page.evaluate(
       async (payload) => {
@@ -357,9 +376,38 @@ export async function renderReelOverlays({
     );
     await page.waitForTimeout(100);
     await page.locator('#canvas').screenshot({ path: overlay1Path, type: 'png', omitBackground: true });
+    overlayPaths.push(overlay1Path);
 
-    // 3. Transparent Overlay 2 (Beat 1: 3.6s - 7.0s)
-    const overlay2Path = path.join(outputDir, `${prefix}_ov2.png`);
+    // 3. Transparent Explainer Beat Overlays (2 .. beats.length + 1)
+    for (let i = 0; i < beats.length; i++) {
+      const beat = beats[i];
+      const stepIndex = i + 2;
+      const ovPath = path.join(outputDir, `${prefix}_ov${stepIndex}.png`);
+      await page.evaluate(
+        async (payload) => {
+          await window.setReelFrameData(payload);
+        },
+        {
+          phase: 'beat',
+          showBackground: false,
+          category: editorial.category_tag,
+          tag: beat.tag,
+          stat: beat.stat,
+          text: beat.text,
+          detail: beat.detail,
+          stepIndex,
+          totalSteps,
+          showCta: false,
+          logoUrl: logoDataUri,
+        }
+      );
+      await page.waitForTimeout(100);
+      await page.locator('#canvas').screenshot({ path: ovPath, type: 'png', omitBackground: true });
+      overlayPaths.push(ovPath);
+    }
+
+    // 4. Final Transparent Overlay (Debate CTA)
+    const ctaPath = path.join(outputDir, `${prefix}_ov${totalSteps}.png`);
     await page.evaluate(
       async (payload) => {
         await window.setReelFrameData(payload);
@@ -368,39 +416,23 @@ export async function renderReelOverlays({
         phase: 'beat',
         showBackground: false,
         category: editorial.category_tag,
-        tag: beat1.tag,
-        stat: beat1.stat,
-        text: beat1.text,
-        showCta: false,
-        logoUrl: logoDataUri,
-      }
-    );
-    await page.waitForTimeout(100);
-    await page.locator('#canvas').screenshot({ path: overlay2Path, type: 'png', omitBackground: true });
-
-    // 4. Transparent Overlay 3 (Beat 2 + Debate CTA: 7.0s - 10.0s)
-    const overlay3Path = path.join(outputDir, `${prefix}_ov3.png`);
-    await page.evaluate(
-      async (payload) => {
-        await window.setReelFrameData(payload);
-      },
-      {
-        phase: 'beat',
-        showBackground: false,
-        category: editorial.category_tag,
-        tag: beat2.tag || 'YOUR VERDICT',
-        stat: beat2.stat || '',
-        text: editorial.cta_question || beat2.text,
+        tag: 'YOUR VERDICT',
+        stat: '',
+        text: editorial.cta_question || 'What is your take on this development?',
+        detail: '',
+        stepIndex: totalSteps,
+        totalSteps,
         showCta: true,
         logoUrl: logoDataUri,
       }
     );
     await page.waitForTimeout(100);
-    await page.locator('#canvas').screenshot({ path: overlay3Path, type: 'png', omitBackground: true });
+    await page.locator('#canvas').screenshot({ path: ctaPath, type: 'png', omitBackground: true });
+    overlayPaths.push(ctaPath);
 
     return {
       coverPath,
-      overlayPaths: [overlay1Path, overlay2Path, overlay3Path],
+      overlayPaths,
     };
   } finally {
     await browser.close();

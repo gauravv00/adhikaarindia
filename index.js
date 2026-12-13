@@ -139,20 +139,30 @@ async function runDryRun(flags) {
     cta_question: 'Can India become a global chip manufacturing hub in the next 5 years — YES or NO?',
     reel_beats: [
       {
-        tag: 'THE SHIFT',
+        tag: 'WHAT HAPPENED',
         stat: 'PHASE 2',
-        text: 'Union Cabinet clears expanded incentives for domestic chip fabs and packaging units.',
+        text: 'Cabinet expands incentives for domestic chip fabs.',
+        detail: 'The Union Cabinet cleared fresh capital support to attract fabrication and packaging plants across partner states.',
+      },
+      {
+        tag: 'THE CONTEXT',
+        stat: 'SUPPLY CHAIN',
+        text: 'India still imports almost all advanced chips.',
+        detail: 'Global chip shortages hit smartphones, EVs, and defence electronics, pushing New Delhi to build capacity at home.',
       },
       {
         tag: 'WHY IT MATTERS',
-        stat: 'MAKE IN INDIA',
-        text: 'Aimed at high-skilled engineering jobs and stronger domestic electronics supply chains.',
+        stat: 'TECH JOBS',
+        text: 'Fast-track approvals and new engineering grants.',
+        detail: 'Officials confirmed academic research grants and quicker clearances aimed at high-skilled chip design jobs.',
       },
     ],
     reel_voiceover: {
-      hook: 'India just cleared its biggest push to make semiconductor chips at home.',
-      beat1: 'Under Phase 2, the Cabinet approved fresh incentives for domestic chip fabs.',
-      beat2_cta: 'That means new tech jobs. Can India become a global chip hub? Comment yes or no.',
+      hook: 'India just cleared its biggest push yet to manufacture semiconductor chips right at home.',
+      what_happened: 'Under Phase 2 of the India Semiconductor Mission, the Union Cabinet approved fresh incentives for domestic chip fabs and packaging plants.',
+      context: 'Here is why this matters: India still relies heavily on imported chips for phones, cars, and defence electronics, leaving supply chains vulnerable.',
+      impact: 'With faster approvals and academic research grants now cleared, the move aims to build domestic factories and create high-skilled engineering jobs.',
+      cta: 'Can India become a global chip hub in five years? Comment yes or no below.',
     },
     instagram_caption: [
       'India just cleared the next big push to manufacture its own semiconductor chips at home.',
@@ -259,7 +269,7 @@ async function runDryRun(flags) {
       imageBuffer: selectedBuffer,
       outputDir: config.outputDir,
       prefix: 'dryrun_reel',
-      durationSec: 10,
+      durationSec: 18,
     });
     const voTag = reel.voiceoverProvider ? ` with ${reel.voiceoverProvider} voiceover (${reel.voiceoverVoice})` : ' (ambient bed only)';
     console.log(`[dry-run] Rendered ${reel.durationSec}s Motion Reel${voTag}:`, reel.videoPath);

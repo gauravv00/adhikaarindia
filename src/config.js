@@ -221,7 +221,7 @@ export const config = {
   postFormat: (process.env.POST_FORMAT || 'auto').toLowerCase(), // auto | carousel | reel | image
   maxConsecutiveCarousels: Math.max(1, Number(process.env.MAX_CONSECUTIVE_CAROUSELS) || 1),
   maxConsecutiveReels: Math.max(1, Number(process.env.MAX_CONSECUTIVE_REELS) || 4),
-  reelDurationSec: Number(process.env.REEL_DURATION_SEC || 10),
+  reelDurationSec: Number(process.env.REEL_DURATION_SEC || 18),
   enableReelVoiceover: process.env.ENABLE_REEL_VOICEOVER !== 'false',
   reelVoiceProvider: (process.env.REEL_VOICE_PROVIDER || 'auto').toLowerCase(), // auto | gemini | edge
   geminiTtsModel: cleanSecret(process.env.GEMINI_TTS_MODEL) || 'gemini-3.8-flash-tts',
