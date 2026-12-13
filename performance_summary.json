@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-13T07:15:00.201Z",
-  "totalPublished": 44,
-  "analyzedPosts": 35,
+  "generatedAt": "2026-12-13T14:46:51.347Z",
+  "totalPublished": 45,
+  "analyzedPosts": 37,
   "minQualifiedReach": 25,
   "minReliableReach": 50,
   "scoringFormula": "rate = ((shares*4 + saved*3 + comments*2 + likes) / max(reach, 50) * 100) * min(1, reach/50); score = rate + (reach >= 25 ? log10(reach/10) : 0)",
-  "formatInsight": "Reels strongly dominate discovery (153.38 avg reach, ~81.59x vs Carousels at 1.88 avg reach; score 1.93 vs 0.01). Default to \"reel\" and reserve \"carousel\" only for rare high-save multi-point explainers.",
+  "formatInsight": "Reels strongly dominate discovery (153.69 avg reach, ~76.84x vs Carousels at 2 avg reach; score 1.93 vs 0). Default to \"reel\" and reserve \"carousel\" only for rare high-save multi-point explainers.",
   "topGenres": [
     {
       "genre": "sports_strategy",
@@ -33,23 +33,11 @@
     },
     {
       "genre": "cinema_film",
-      "posts": 1,
+      "posts": 2,
       "qualifiedPosts": 1,
-      "avgEngagementScore": 1.55,
+      "avgEngagementScore": 0.78,
       "avgEngagementRate": 0,
-      "avgReach": 355,
-      "avgShares": 0,
-      "avgSaved": 0,
-      "avgLikes": 0,
-      "avgComments": 0
-    },
-    {
-      "genre": "government_governance",
-      "posts": 1,
-      "qualifiedPosts": 1,
-      "avgEngagementScore": 1.02,
-      "avgEngagementRate": 0,
-      "avgReach": 105,
+      "avgReach": 180.5,
       "avgShares": 0,
       "avgSaved": 0,
       "avgLikes": 0,
@@ -68,6 +56,18 @@
       "avgComments": 0
     },
     {
+      "genre": "government_governance",
+      "posts": 2,
+      "qualifiedPosts": 1,
+      "avgEngagementScore": 0.52,
+      "avgEngagementRate": 0,
+      "avgReach": 53.5,
+      "avgShares": 0,
+      "avgSaved": 0,
+      "avgLikes": 0,
+      "avgComments": 0
+    },
+    {
       "genre": "law_judiciary",
       "posts": 1,
       "qualifiedPosts": 0,
@@ -83,35 +83,35 @@
   "topTriggerTypes": [
     {
       "trigger_type": "achievement",
-      "posts": 2,
+      "posts": 3,
       "qualifiedPosts": 1,
-      "avgEngagementScore": 1.95,
-      "avgEngagementRate": 1.44,
-      "avgReach": 53.5,
+      "avgEngagementScore": 1.3,
+      "avgEngagementRate": 0.96,
+      "avgReach": 36,
       "avgShares": 0,
       "avgSaved": 0,
-      "avgLikes": 2,
+      "avgLikes": 1.33,
       "avgComments": 0
     },
     {
       "trigger_type": "controversy",
-      "posts": 6,
+      "posts": 7,
       "qualifiedPosts": 5,
-      "avgEngagementScore": 1.49,
-      "avgEngagementRate": 0.58,
-      "avgReach": 126,
+      "avgEngagementScore": 1.28,
+      "avgEngagementRate": 0.49,
+      "avgReach": 108.86,
       "avgShares": 0,
       "avgSaved": 0,
-      "avgLikes": 0.5,
+      "avgLikes": 0.43,
       "avgComments": 0
     },
     {
       "trigger_type": "policy_impact",
       "posts": 2,
       "qualifiedPosts": 1,
-      "avgEngagementScore": 0.51,
+      "avgEngagementScore": 0.52,
       "avgEngagementRate": 0,
-      "avgReach": 53,
+      "avgReach": 53.5,
       "avgShares": 0,
       "avgSaved": 0,
       "avgLikes": 0,
@@ -122,31 +122,31 @@
     "reel": {
       "posts": 13,
       "qualifiedPosts": 13,
-      "avgReach": 153.38,
+      "avgReach": 153.69,
       "avgSaved": 0,
       "avgShares": 0,
       "avgLikes": 1.15,
       "avgComments": 0,
       "avgEngagementRate": 0.85,
       "avgEngagementScore": 1.93,
-      "avgPlays": 190.23,
-      "avgWatchTimeMs": 5008.46
+      "avgPlays": 190.85,
+      "avgWatchTimeMs": 5030.54
     },
     "carousel": {
-      "posts": 8,
+      "posts": 10,
       "qualifiedPosts": 0,
-      "avgReach": 1.88,
+      "avgReach": 2,
       "avgSaved": 0,
       "avgShares": 0,
-      "avgLikes": 0.13,
+      "avgLikes": 0.1,
       "avgComments": 0,
-      "avgEngagementRate": 0.01,
-      "avgEngagementScore": 0.01
+      "avgEngagementRate": 0,
+      "avgEngagementScore": 0
     },
     "image": {
       "posts": 14,
       "qualifiedPosts": 0,
-      "avgReach": 1.86,
+      "avgReach": 1.93,
       "avgSaved": 0,
       "avgShares": 0,
       "avgLikes": 0.07,
@@ -157,7 +157,7 @@
   },
   "viralScoreCalibration": {
     "calibratedPosts": 7,
-    "excludedLowReachPosts": 3,
+    "excludedLowReachPosts": 5,
     "pearsonCorrelation": 0.52,
     "highScoreAvgEngagement": 2.56,
     "midScoreAvgEngagement": 1.53,
@@ -167,7 +167,7 @@
         "posts": 3,
         "avgEngagementScore": 2.56,
         "avgEngagementRate": 1.52,
-        "avgReach": 108.67,
+        "avgReach": 109,
         "avgShares": 0,
         "avgSaved": 0
       },
@@ -185,12 +185,12 @@
         "posts": 2,
         "avgEngagementScore": 1.3,
         "avgEngagementRate": 0,
-        "avgReach": 233,
+        "avgReach": 234.5,
         "avgShares": 0,
         "avgSaved": 0
       }
     ],
-    "insight": "Well-calibrated on reach-qualified posts: 9-10 picks average 2.56 score vs 1.53 for 7-8 picks (r=0.52) (3 low-reach post(s) excluded)."
+    "insight": "Well-calibrated on reach-qualified posts: 9-10 picks average 2.56 score vs 1.53 for 7-8 picks (r=0.52) (5 low-reach post(s) excluded)."
   },
   "topPosts": [
     {
