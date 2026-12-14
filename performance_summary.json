@@ -1,34 +1,46 @@
 {
-  "generatedAt": "2026-12-13T14:46:51.347Z",
-  "totalPublished": 45,
-  "analyzedPosts": 37,
+  "generatedAt": "2026-12-14T16:03:16.283Z",
+  "totalPublished": 49,
+  "analyzedPosts": 41,
   "minQualifiedReach": 25,
   "minReliableReach": 50,
   "scoringFormula": "rate = ((shares*4 + saved*3 + comments*2 + likes) / max(reach, 50) * 100) * min(1, reach/50); score = rate + (reach >= 25 ? log10(reach/10) : 0)",
-  "formatInsight": "Reels strongly dominate discovery (153.69 avg reach, ~76.84x vs Carousels at 2 avg reach; score 1.93 vs 0). Default to \"reel\" and reserve \"carousel\" only for rare high-save multi-point explainers.",
+  "formatInsight": "Reels strongly dominate discovery (207.38 avg reach, ~108.58x vs Carousels at 1.91 avg reach; score 2.06 vs 0). Default to \"reel\" and reserve \"carousel\" only for rare high-save multi-point explainers.",
   "topGenres": [
     {
       "genre": "sports_strategy",
-      "posts": 2,
-      "qualifiedPosts": 2,
-      "avgEngagementScore": 3.33,
-      "avgEngagementRate": 2.29,
-      "avgReach": 110.5,
+      "posts": 3,
+      "qualifiedPosts": 3,
+      "avgEngagementScore": 2.87,
+      "avgEngagementRate": 1.82,
+      "avgReach": 111,
       "avgShares": 0,
       "avgSaved": 0,
-      "avgLikes": 2.5,
+      "avgLikes": 2,
+      "avgComments": 0
+    },
+    {
+      "genre": "government_governance",
+      "posts": 4,
+      "qualifiedPosts": 3,
+      "avgEngagementScore": 1.73,
+      "avgEngagementRate": 0.63,
+      "avgReach": 328.75,
+      "avgShares": 0,
+      "avgSaved": 0.25,
+      "avgLikes": 2.25,
       "avgComments": 0
     },
     {
       "genre": "science_innovation",
-      "posts": 1,
+      "posts": 2,
       "qualifiedPosts": 1,
-      "avgEngagementScore": 2.48,
-      "avgEngagementRate": 1.72,
-      "avgReach": 58,
+      "avgEngagementScore": 1.24,
+      "avgEngagementRate": 0.86,
+      "avgReach": 29.5,
       "avgShares": 0,
       "avgSaved": 0,
-      "avgLikes": 1,
+      "avgLikes": 0.5,
       "avgComments": 0
     },
     {
@@ -56,18 +68,6 @@
       "avgComments": 0
     },
     {
-      "genre": "government_governance",
-      "posts": 2,
-      "qualifiedPosts": 1,
-      "avgEngagementScore": 0.52,
-      "avgEngagementRate": 0,
-      "avgReach": 53.5,
-      "avgShares": 0,
-      "avgSaved": 0,
-      "avgLikes": 0,
-      "avgComments": 0
-    },
-    {
       "genre": "law_judiciary",
       "posts": 1,
       "qualifiedPosts": 0,
@@ -82,6 +82,30 @@
   ],
   "topTriggerTypes": [
     {
+      "trigger_type": "policy_impact",
+      "posts": 5,
+      "qualifiedPosts": 3,
+      "avgEngagementScore": 1.38,
+      "avgEngagementRate": 0.5,
+      "avgReach": 263.2,
+      "avgShares": 0,
+      "avgSaved": 0.2,
+      "avgLikes": 1.8,
+      "avgComments": 0
+    },
+    {
+      "trigger_type": "controversy",
+      "posts": 8,
+      "qualifiedPosts": 6,
+      "avgEngagementScore": 1.36,
+      "avgEngagementRate": 0.54,
+      "avgReach": 109.25,
+      "avgShares": 0,
+      "avgSaved": 0,
+      "avgLikes": 0.5,
+      "avgComments": 0
+    },
+    {
       "trigger_type": "achievement",
       "posts": 3,
       "qualifiedPosts": 1,
@@ -92,53 +116,29 @@
       "avgSaved": 0,
       "avgLikes": 1.33,
       "avgComments": 0
-    },
-    {
-      "trigger_type": "controversy",
-      "posts": 7,
-      "qualifiedPosts": 5,
-      "avgEngagementScore": 1.28,
-      "avgEngagementRate": 0.49,
-      "avgReach": 108.86,
-      "avgShares": 0,
-      "avgSaved": 0,
-      "avgLikes": 0.43,
-      "avgComments": 0
-    },
-    {
-      "trigger_type": "policy_impact",
-      "posts": 2,
-      "qualifiedPosts": 1,
-      "avgEngagementScore": 0.52,
-      "avgEngagementRate": 0,
-      "avgReach": 53.5,
-      "avgShares": 0,
-      "avgSaved": 0,
-      "avgLikes": 0,
-      "avgComments": 0
     }
   ],
   "formatComparison": {
     "reel": {
-      "posts": 13,
-      "qualifiedPosts": 13,
-      "avgReach": 153.69,
-      "avgSaved": 0,
+      "posts": 16,
+      "qualifiedPosts": 16,
+      "avgReach": 207.38,
+      "avgSaved": 0.06,
       "avgShares": 0,
-      "avgLikes": 1.15,
+      "avgLikes": 1.56,
       "avgComments": 0,
-      "avgEngagementRate": 0.85,
-      "avgEngagementScore": 1.93,
-      "avgPlays": 190.85,
-      "avgWatchTimeMs": 5030.54
+      "avgEngagementRate": 0.9,
+      "avgEngagementScore": 2.06,
+      "avgPlays": 248.81,
+      "avgWatchTimeMs": 5100.5
     },
     "carousel": {
-      "posts": 10,
+      "posts": 11,
       "qualifiedPosts": 0,
-      "avgReach": 2,
+      "avgReach": 1.91,
       "avgSaved": 0,
       "avgShares": 0,
-      "avgLikes": 0.1,
+      "avgLikes": 0.09,
       "avgComments": 0,
       "avgEngagementRate": 0,
       "avgEngagementScore": 0
@@ -146,7 +146,7 @@
     "image": {
       "posts": 14,
       "qualifiedPosts": 0,
-      "avgReach": 1.93,
+      "avgReach": 2,
       "avgSaved": 0,
       "avgShares": 0,
       "avgLikes": 0.07,
@@ -156,41 +156,41 @@
     }
   },
   "viralScoreCalibration": {
-    "calibratedPosts": 7,
-    "excludedLowReachPosts": 5,
-    "pearsonCorrelation": 0.52,
-    "highScoreAvgEngagement": 2.56,
-    "midScoreAvgEngagement": 1.53,
+    "calibratedPosts": 10,
+    "excludedLowReachPosts": 6,
+    "pearsonCorrelation": 0.41,
+    "highScoreAvgEngagement": 2.69,
+    "midScoreAvgEngagement": 1.81,
     "byPredictedScore": [
       {
         "viralScore": 9,
-        "posts": 3,
-        "avgEngagementScore": 2.56,
-        "avgEngagementRate": 1.52,
-        "avgReach": 109,
+        "posts": 4,
+        "avgEngagementScore": 2.69,
+        "avgEngagementRate": 1.56,
+        "avgReach": 140.75,
         "avgShares": 0,
         "avgSaved": 0
       },
       {
         "viralScore": 8,
-        "posts": 2,
-        "avgEngagementScore": 1.77,
-        "avgEngagementRate": 0.86,
-        "avgReach": 87,
+        "posts": 3,
+        "avgEngagementScore": 1.83,
+        "avgEngagementRate": 0.87,
+        "avgReach": 95.33,
         "avgShares": 0,
         "avgSaved": 0
       },
       {
         "viralScore": 7,
-        "posts": 2,
-        "avgEngagementScore": 1.3,
-        "avgEngagementRate": 0,
-        "avgReach": 234.5,
+        "posts": 3,
+        "avgEngagementScore": 1.8,
+        "avgEngagementRate": 0.27,
+        "avgReach": 480.33,
         "avgShares": 0,
-        "avgSaved": 0
+        "avgSaved": 0.33
       }
     ],
-    "insight": "Well-calibrated on reach-qualified posts: 9-10 picks average 2.56 score vs 1.53 for 7-8 picks (r=0.52) (5 low-reach post(s) excluded)."
+    "insight": "Well-calibrated on reach-qualified posts: 9-10 picks average 2.69 score vs 1.81 for 7-8 picks (r=0.41) (6 low-reach post(s) excluded)."
   },
   "topPosts": [
     {
@@ -207,6 +207,21 @@
       "engagement_rate": 2.83,
       "engagement_score": 3.86,
       "postedAt": "2026-12-10T08:03:25.222Z"
+    },
+    {
+      "headline": "INDIA AND CANADA UNLOCK NEW TRADE DEAL",
+      "format": "reel",
+      "genre": "government_governance",
+      "triggerType": "policy_impact",
+      "viralScore": 9,
+      "reach": 236,
+      "saved": 0,
+      "shares": 0,
+      "likes": 4,
+      "comments": 0,
+      "engagement_rate": 1.69,
+      "engagement_score": 3.06,
+      "postedAt": "2026-12-13T03:02:49.322Z"
     },
     {
       "headline": "FIVE-STAR MEALS COMING TO VANDE BHARAT TRAINS",
@@ -239,34 +254,19 @@
       "postedAt": "2026-12-07T08:03:06.682Z"
     },
     {
-      "headline": "CHESS COMMENTATOR APOLOGISES FOR INDIAN ACCENT",
+      "headline": "SRI LANKA CHIEF TO BE INDIA'S 2027 R-DAY GUEST",
       "format": "reel",
-      "genre": "sports_strategy",
-      "triggerType": "controversy",
-      "viralScore": 9,
-      "reach": 115,
-      "saved": 0,
+      "genre": "government_governance",
+      "triggerType": "policy_impact",
+      "viralScore": 7,
+      "reach": 972,
+      "saved": 1,
       "shares": 0,
-      "likes": 2,
+      "likes": 5,
       "comments": 0,
-      "engagement_rate": 1.74,
-      "engagement_score": 2.8,
-      "postedAt": "2026-12-09T08:03:29.943Z"
-    },
-    {
-      "headline": "LOANS TO GET COSTLIER AS RBI HIKES REPO TO 6%",
-      "format": "reel",
-      "genre": "unclassified",
-      "triggerType": "unclassified",
-      "viralScore": null,
-      "reach": 54,
-      "saved": 0,
-      "shares": 0,
-      "likes": 1,
-      "comments": 0,
-      "engagement_rate": 1.85,
-      "engagement_score": 2.58,
-      "postedAt": "2026-12-06T15:03:29.717Z"
+      "engagement_rate": 0.82,
+      "engagement_score": 2.81,
+      "postedAt": "2026-12-13T08:04:19.759Z"
     }
   ]
 }
