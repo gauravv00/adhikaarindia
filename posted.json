@@ -1116,6 +1116,22 @@
       "status": "published",
       "instagramMediaId": "18405004342167838",
       "postedAt": "2026-12-14T03:04:24.759Z"
+    },
+    {
+      "url": "https://www.thehindu.com/sci-tech/technology/india-tightens-sim-binding-rules-for-messaging-apps-like-whatsapp-in-new-setback/article71812684.ece",
+      "normalizedUrl": "thehindu.com/sci-tech/technology/india-tightens-sim-binding-rules-for-messaging-apps-like-whatsapp-in-new-setback/article71812684.ece",
+      "title": "India tightens SIM-binding rules for messaging apps like WhatsApp in new setback",
+      "headline": "IS YOUR WHATSAPP ACCOUNT TIED TO A PHYSICAL SIM?",
+      "source": "The Hindu - Sci-Tech",
+      "format": "carousel",
+      "genre": "science_innovation",
+      "triggerType": "policy_impact",
+      "viralScore": 9,
+      "formatReason": "Guardrail override (max 4 consecutive reel(s)): switched from reel to carousel. (AI originally suggested reel: Single hook privacy/tech policy impact that drives massive shares and comments.)",
+      "topicKey": "whatsapp-sim-binding-rules",
+      "status": "published",
+      "instagramMediaId": "18490006012118854",
+      "postedAt": "2026-12-14T08:02:30.281Z"
     }
   ]
 }
