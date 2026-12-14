@@ -1132,6 +1132,22 @@
       "status": "published",
       "instagramMediaId": "18490006012118854",
       "postedAt": "2026-12-14T08:02:30.281Z"
+    },
+    {
+      "url": "https://www.bbc.co.uk/sport/formula1/articles/c6lywezvrrn8o?at_medium=RSS&at_campaign=rss",
+      "normalizedUrl": "bbc.co.uk/sport/formula1/articles/c6lywezvrrn8o?at_medium=RSS&at_campaign=rss",
+      "title": "Vasseur resigns as Ferrari team boss after difficult season",
+      "headline": "FREDERIC VASSEUR QUITS AS FERRARI TEAM PRINCIPAL",
+      "source": "BBC Sport - Formula 1",
+      "format": "reel",
+      "genre": "motorsport",
+      "triggerType": "controversy",
+      "viralScore": 9,
+      "formatReason": "High-drama F1 leadership shakeup triggers massive engagement from motorsport fans.",
+      "topicKey": "ferrari-vasseur-exit",
+      "status": "published",
+      "instagramMediaId": "18084901034386921",
+      "postedAt": "2026-12-14T15:04:00.926Z"
     }
   ]
 }
