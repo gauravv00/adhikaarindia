@@ -8,179 +8,211 @@ export const ROOT_DIR = path.resolve(__dirname, '..');
 
 dotenv.config({ path: path.join(ROOT_DIR, '.env') });
 
+export const GOOGLE_TRENDS_INDIA_RSS = 'https://trends.google.com/trending/rss?geo=IN';
+
+/**
+ * Curated, high-velocity India-first RSS feeds (direct publisher XMLs — zero 429-prone Google News proxies,
+ * zero niche Western F1 feeds) organized across 6 high-share Indian Instagram editorial pillars.
+ */
 export const RSS_FEEDS = [
-  // --- Existing Core National, Economy & Governance Feeds (preserved intact) ---
+  // --- Pillar 1: India on the World Stage & Geopolitics (Diplomacy, Defence, Global Power) ---
   {
-    name: 'The Hindu - National',
-    categoryHint: 'NATIONAL',
-    genreHint: 'government_governance',
-    url: 'https://www.thehindu.com/news/national/feeder/default.rss',
+    name: 'Firstpost - World',
+    categoryHint: 'GEOPOLITICS',
+    genreHint: 'india_geopolitics',
+    url: 'https://www.firstpost.com/commonfeeds/v1/mfp/rss/world.xml',
     photoQualityPriority: 1,
   },
   {
+    name: 'NDTV - World',
+    categoryHint: 'WORLD',
+    genreHint: 'india_geopolitics',
+    url: 'https://feeds.feedburner.com/ndtvnews-world-news',
+    photoQualityPriority: 1,
+  },
+  {
+    name: 'The Hindu - International',
+    categoryHint: 'GEOPOLITICS',
+    genreHint: 'india_geopolitics',
+    url: 'https://www.thehindu.com/news/international/feeder/default.rss',
+    photoQualityPriority: 1,
+  },
+  {
+    name: 'Indian Express - World',
+    categoryHint: 'WORLD',
+    genreHint: 'india_geopolitics',
+    url: 'https://indianexpress.com/section/world/feed/',
+    photoQualityPriority: 1,
+  },
+  {
+    name: 'India Today - World',
+    categoryHint: 'GEOPOLITICS',
+    genreHint: 'india_geopolitics',
+    url: 'https://www.indiatoday.in/rss/1206577',
+    photoQualityPriority: 2,
+  },
+
+  // --- Pillar 2: Wallet, Economy & Citizen Policy (Taxes, UPI, RBI, Jobs, Railways, Cabinet) ---
+  {
     name: 'The Hindu - Economy',
     categoryHint: 'ECONOMY',
-    genreHint: 'government_governance',
+    genreHint: 'wallet_policy',
     url: 'https://www.thehindu.com/business/Economy/feeder/default.rss',
     photoQualityPriority: 1,
   },
   {
-    name: 'Indian Express - India',
-    categoryHint: 'NATIONAL',
-    genreHint: 'government_governance',
-    url: 'https://indianexpress.com/section/india/feed/',
-    photoQualityPriority: 1,
-  },
-  {
     name: 'Indian Express - Business',
-    categoryHint: 'ECONOMY',
-    genreHint: 'government_governance',
+    categoryHint: 'MONEY',
+    genreHint: 'wallet_policy',
     url: 'https://indianexpress.com/section/business/feed/',
     photoQualityPriority: 1,
   },
   {
-    name: 'LiveMint - News',
-    categoryHint: 'NEWS UPDATE',
-    genreHint: 'government_governance',
-    url: 'https://www.livemint.com/rss/news',
-    photoQualityPriority: 2,
-  },
-  {
     name: 'LiveMint - Economy',
     categoryHint: 'ECONOMY',
-    genreHint: 'government_governance',
+    genreHint: 'wallet_policy',
     url: 'https://www.livemint.com/rss/economy',
     photoQualityPriority: 2,
   },
   {
-    name: 'PIB India',
+    name: 'LiveMint - News',
     categoryHint: 'POLICY',
-    genreHint: 'government_governance',
-    url: 'https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3',
+    genreHint: 'wallet_policy',
+    url: 'https://www.livemint.com/rss/news',
     photoQualityPriority: 2,
   },
   {
-    name: 'Google News India - National',
-    categoryHint: 'NATIONAL',
-    genreHint: 'government_governance',
-    url: 'https://news.google.com/rss/headlines/section/topic/NATION.en_in/India?hl=en-IN&gl=IN&ceid=IN:en',
-    photoQualityPriority: 3,
-  },
-  {
-    name: 'Google News India - Business',
-    categoryHint: 'ECONOMY',
-    genreHint: 'government_governance',
-    url: 'https://news.google.com/rss/headlines/section/topic/BUSINESS.en_in/Business?hl=en-IN&gl=IN&ceid=IN:en',
-    photoQualityPriority: 3,
-  },
-
-  // --- Sports & Strategy (Chess, Cricket, Football, Olympics) ---
-  {
-    name: 'The Hindu - Sport',
-    categoryHint: 'SPORTS',
-    genreHint: 'sports_strategy',
-    url: 'https://www.thehindu.com/sport/feeder/default.rss',
+    name: 'The Hindu - National',
+    categoryHint: 'INDIA',
+    genreHint: 'wallet_policy',
+    url: 'https://www.thehindu.com/news/national/feeder/default.rss',
     photoQualityPriority: 1,
   },
   {
-    name: 'Google News India - Chess',
-    categoryHint: 'CHESS',
-    genreHint: 'sports_strategy',
-    url: 'https://news.google.com/rss/search?q=(Gukesh+OR+Praggnanandhaa+OR+FIDE+OR+%22Indian+chess%22)+chess&hl=en-IN&gl=IN&ceid=IN:en',
-    photoQualityPriority: 3,
-  },
-
-  // --- Motorsport (Formula 1) ---
-  {
-    name: 'Motorsport.com - Formula 1',
-    categoryHint: 'FORMULA 1',
-    genreHint: 'motorsport',
-    url: 'https://www.motorsport.com/rss/f1/news/',
+    name: 'Indian Express - India',
+    categoryHint: 'INDIA',
+    genreHint: 'wallet_policy',
+    url: 'https://indianexpress.com/section/india/feed/',
     photoQualityPriority: 1,
   },
   {
-    name: 'BBC Sport - Formula 1',
-    categoryHint: 'FORMULA 1',
-    genreHint: 'motorsport',
-    url: 'https://feeds.bbci.co.uk/sport/formula1/rss.xml',
-    photoQualityPriority: 1,
+    name: 'PIB India',
+    categoryHint: 'POLICY',
+    genreHint: 'wallet_policy',
+    url: 'https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3',
+    photoQualityPriority: 2,
   },
 
-  // --- Law & Judiciary (Supreme Court / High Courts / Rights) ---
+  // --- Pillar 3: Law, Judiciary & Viral Civic Pulse (SC/HC Verdicts, Rights, Scams, Breaking India) ---
   {
     name: 'LiveLaw',
     categoryHint: 'JUDICIARY',
-    genreHint: 'law_judiciary',
+    genreHint: 'law_civic_outrage',
     url: 'https://www.livelaw.in/google_feeds.xml',
     photoQualityPriority: 2,
   },
   {
     name: 'Bar and Bench',
     categoryHint: 'JUDICIARY',
-    genreHint: 'law_judiciary',
+    genreHint: 'law_civic_outrage',
     url: 'https://www.barandbench.com/feed',
     photoQualityPriority: 2,
   },
-
-  // --- Cinema, Film & Pop Culture / OTT / Creators ---
   {
-    name: 'Indian Express - Entertainment',
-    categoryHint: 'CINEMA',
-    genreHint: 'cinema_film',
-    url: 'https://indianexpress.com/section/entertainment/feed/',
+    name: 'Hindustan Times - India',
+    categoryHint: 'BREAKING',
+    genreHint: 'law_civic_outrage',
+    url: 'https://www.hindustantimes.com/feeds/rss/india-news/rssfeed.xml',
     photoQualityPriority: 1,
   },
   {
-    name: 'Bollywood Hungama',
-    categoryHint: 'CINEMA',
-    genreHint: 'cinema_film',
-    url: 'https://www.bollywoodhungama.com/rss/news.xml',
+    name: 'Firstpost - India',
+    categoryHint: 'INDIA',
+    genreHint: 'law_civic_outrage',
+    url: 'https://www.firstpost.com/commonfeeds/v1/mfp/rss/india.xml',
+    photoQualityPriority: 1,
+  },
+  {
+    name: 'NDTV - India',
+    categoryHint: 'BREAKING',
+    genreHint: 'law_civic_outrage',
+    url: 'https://feeds.feedburner.com/ndtvnews-india-news',
+    photoQualityPriority: 1,
+  },
+  {
+    name: 'Times of India - India',
+    categoryHint: 'INDIA',
+    genreHint: 'law_civic_outrage',
+    url: 'https://timesofindia.indiatimes.com/rssfeeds/-2128936835.cms',
     photoQualityPriority: 2,
   },
   {
-    name: 'Google News India - OTT & Creators',
-    categoryHint: 'POP CULTURE',
-    genreHint: 'pop_culture_media',
-    url: 'https://news.google.com/rss/search?q=(%22Netflix+India%22+OR+%22Prime+Video+India%22+OR+%22OTT+series%22+OR+%22YouTube+creator%22)+India&hl=en-IN&gl=IN&ceid=IN:en',
-    photoQualityPriority: 3,
+    name: 'India Today - Nation',
+    categoryHint: 'INDIA',
+    genreHint: 'law_civic_outrage',
+    url: 'https://www.indiatoday.in/rss/1206514',
+    photoQualityPriority: 2,
   },
 
-  // --- Live Performance & Stand-up Comedy ---
-  {
-    name: 'Google News India - Stand-up Comedy',
-    categoryHint: 'COMEDY',
-    genreHint: 'live_performance_humor',
-    url: 'https://news.google.com/rss/search?q=(%22stand-up+comedian%22+OR+%22comedy+tour%22+OR+comedian+controversy)+India&hl=en-IN&gl=IN&ceid=IN:en',
-    photoQualityPriority: 3,
-  },
-
-  // --- Science, Innovation, Tech, AI & Startups ---
+  // --- Pillar 4: Tech, AI, ISRO & Indian Startups ---
   {
     name: 'LiveMint - Technology',
     categoryHint: 'TECH',
-    genreHint: 'science_innovation',
+    genreHint: 'tech_isro_future',
     url: 'https://www.livemint.com/rss/technology',
     photoQualityPriority: 2,
   },
   {
     name: 'The Hindu - Sci-Tech',
     categoryHint: 'SCIENCE',
-    genreHint: 'science_innovation',
+    genreHint: 'tech_isro_future',
     url: 'https://www.thehindu.com/sci-tech/feeder/default.rss',
     photoQualityPriority: 1,
   },
   {
     name: 'Inc42',
     categoryHint: 'STARTUPS',
-    genreHint: 'science_innovation',
+    genreHint: 'tech_isro_future',
     url: 'https://inc42.com/feed/',
     photoQualityPriority: 2,
   },
+
+  // --- Pillar 5: Indian Sporting Pride (Cricket, Chess, Olympics, Hockey, Athletics — NO F1) ---
   {
-    name: 'TechCrunch',
-    categoryHint: 'TECH',
-    genreHint: 'science_innovation',
-    url: 'https://techcrunch.com/feed/',
+    name: 'The Hindu - Sport',
+    categoryHint: 'SPORTS',
+    genreHint: 'india_sports_pride',
+    url: 'https://www.thehindu.com/sport/feeder/default.rss',
+    photoQualityPriority: 1,
+  },
+  {
+    name: 'Indian Express - Sports',
+    categoryHint: 'SPORTS',
+    genreHint: 'india_sports_pride',
+    url: 'https://indianexpress.com/section/sports/feed/',
+    photoQualityPriority: 1,
+  },
+  {
+    name: 'NDTV - Sports',
+    categoryHint: 'SPORTS',
+    genreHint: 'india_sports_pride',
+    url: 'https://feeds.feedburner.com/ndtvsports-latest',
+    photoQualityPriority: 1,
+  },
+
+  // --- Pillar 6: Cinema, OTT, Creators & Cultural Debates ---
+  {
+    name: 'Indian Express - Entertainment',
+    categoryHint: 'CINEMA',
+    genreHint: 'culture_cinema_creators',
+    url: 'https://indianexpress.com/section/entertainment/feed/',
+    photoQualityPriority: 1,
+  },
+  {
+    name: 'Bollywood Hungama',
+    categoryHint: 'CINEMA',
+    genreHint: 'culture_cinema_creators',
+    url: 'https://www.bollywoodhungama.com/rss/news.xml',
     photoQualityPriority: 2,
   },
 ];
@@ -213,21 +245,23 @@ export const config = {
   igAccessToken: cleanSecret(process.env.IG_ACCESS_TOKEN),
   igGraphVersion: cleanSecret(process.env.IG_GRAPH_VERSION) || 'v21.0',
 
-  maxArticleAgeHours: Number(process.env.MAX_ARTICLE_AGE_HOURS || 48),
+  maxArticleAgeHours: Number(process.env.MAX_ARTICLE_AGE_HOURS || 24),
+  enableGoogleTrends: process.env.ENABLE_GOOGLE_TRENDS !== 'false',
   maxPostsPerRun: Number(process.env.MAX_POSTS_PER_RUN || 1),
   minViralScore: Number(process.env.MIN_VIRAL_SCORE || 7),
   topicCooldownHours: Number(process.env.TOPIC_COOLDOWN_HOURS || 24),
+  maxConsecutiveSameGenre: Math.max(1, Number(process.env.MAX_CONSECUTIVE_SAME_GENRE) || 1),
   enableVisionQa: process.env.ENABLE_VISION_QA !== 'false',
   postFormat: (process.env.POST_FORMAT || 'auto').toLowerCase(), // auto | carousel | reel | image
   maxConsecutiveCarousels: Math.max(1, Number(process.env.MAX_CONSECUTIVE_CAROUSELS) || 1),
-  maxConsecutiveReels: Math.max(1, Number(process.env.MAX_CONSECUTIVE_REELS) || 4),
-  reelDurationSec: Number(process.env.REEL_DURATION_SEC || 18),
+  maxConsecutiveReels: Math.max(1, Number(process.env.MAX_CONSECUTIVE_REELS) || 3),
+  reelDurationSec: Number(process.env.REEL_DURATION_SEC || 15),
   enableReelVoiceover: process.env.ENABLE_REEL_VOICEOVER !== 'false',
   reelVoiceProvider: (process.env.REEL_VOICE_PROVIDER || 'auto').toLowerCase(), // auto | gemini | edge
   geminiTtsModel: cleanSecret(process.env.GEMINI_TTS_MODEL) || 'gemini-3.8-flash-tts',
   geminiTtsVoice: cleanSecret(process.env.GEMINI_TTS_VOICE) || 'Aoede',
   edgeTtsVoice: cleanSecret(process.env.EDGE_TTS_VOICE) || 'en-IN-NeerjaExpressiveNeural',
-  edgeTtsRate: cleanSecret(process.env.EDGE_TTS_RATE) || '+2%',
+  edgeTtsRate: cleanSecret(process.env.EDGE_TTS_RATE) || '+6%',
 };
 
 export function requireEnv(keys) {

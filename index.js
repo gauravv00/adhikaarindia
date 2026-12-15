@@ -9,6 +9,7 @@ import {
   recordArticle,
   getRecentTopics,
   getRecentPublishedFormats,
+  getRecentPublishedGenres,
 } from './src/deduplicator.js';
 import { formatEditorialWithGemini, selectMostViralCandidates } from './src/aiFormatter.js';
 import { renderPost, renderCarousel } from './src/renderer.js';
@@ -141,28 +142,21 @@ async function runDryRun(flags) {
       {
         tag: 'WHAT HAPPENED',
         stat: 'PHASE 2',
-        text: 'Cabinet expands incentives for domestic chip fabs.',
-        detail: 'The Union Cabinet cleared fresh capital support to attract fabrication and packaging plants across partner states.',
-      },
-      {
-        tag: 'THE CONTEXT',
-        stat: 'SUPPLY CHAIN',
-        text: 'India still imports almost all advanced chips.',
-        detail: 'Global chip shortages hit smartphones, EVs, and defence electronics, pushing New Delhi to build capacity at home.',
+        text: 'Cabinet clears fresh capital incentives for domestic chip fabs.',
+        detail: 'New fabrication and packaging plants will be fast-tracked across partner Indian states.',
       },
       {
         tag: 'WHY IT MATTERS',
         stat: 'TECH JOBS',
-        text: 'Fast-track approvals and new engineering grants.',
-        detail: 'Officials confirmed academic research grants and quicker clearances aimed at high-skilled chip design jobs.',
+        text: 'India still imports almost all advanced chips today.',
+        detail: 'Domestic fabs aim to shield phones, EVs, and defence tech while creating high-skilled jobs.',
       },
     ],
     reel_voiceover: {
-      hook: 'India just cleared its biggest push yet to manufacture semiconductor chips right at home.',
-      what_happened: 'Under Phase 2 of the India Semiconductor Mission, the Union Cabinet approved fresh incentives for domestic chip fabs and packaging plants.',
-      context: 'Here is why this matters: India still relies heavily on imported chips for phones, cars, and defence electronics, leaving supply chains vulnerable.',
-      impact: 'With faster approvals and academic research grants now cleared, the move aims to build domestic factories and create high-skilled engineering jobs.',
-      cta: 'Can India become a global chip hub in five years? Comment yes or no below.',
+      hook: 'India just made its boldest bet yet to build chips at home.',
+      what_happened: 'Under Phase 2 of the Semiconductor Mission, the Cabinet cleared fresh incentives for domestic chip fabrication plants.',
+      impact: 'Right now India imports almost all advanced chips, so domestic fabs protect phones, EVs, and create top tech jobs.',
+      cta: 'Can India become a global chip hub in five years? Comment yes or no.',
     },
     instagram_caption: [
       'India just cleared the next big push to manufacture its own semiconductor chips at home.',
@@ -269,7 +263,7 @@ async function runDryRun(flags) {
       imageBuffer: selectedBuffer,
       outputDir: config.outputDir,
       prefix: 'dryrun_reel',
-      durationSec: 18,
+      durationSec: 15,
     });
     const voTag = reel.voiceoverProvider ? ` with ${reel.voiceoverProvider} voiceover (${reel.voiceoverVoice})` : ' (ambient bed only)';
     console.log(`[dry-run] Rendered ${reel.durationSec}s Motion Reel${voTag}:`, reel.videoPath);
@@ -305,20 +299,23 @@ async function runPipeline(flags) {
   }
 
   const recentTopics = getRecentTopics(store);
+  const recentGenres = getRecentPublishedGenres(store, 6);
   console.log(
-    `[pipeline] Ranking up to 48 genre-balanced unique stories across 8 curated genres (${recentTopics.length} recent topics on cooldown)...`
+    `[pipeline] Ranking up to 50 weighted India-first stories across 6 pillars (${recentTopics.length} recent topics on cooldown${recentGenres.length ? `, last genre=${recentGenres[recentGenres.length - 1]}` : ''})...`
   );
-  const viralQueue = await selectMostViralCandidates(freshUnique, { recentTopics });
+  const viralQueue = await selectMostViralCandidates(freshUnique, { recentTopics, recentGenres });
 
   if (viralQueue.length === 0) {
-    console.log('[pipeline] No stories passed the 8-genre & Achievement/Controversy quality gate this cycle. Skipping post to protect feed quality.');
+    console.log('[pipeline] No stories passed the India-first emotional trigger quality gate this cycle. Skipping post to protect feed quality.');
     return;
   }
 
   console.log('[pipeline] Top viral picks:');
   for (const pick of viralQueue.slice(0, 5)) {
+    const waveTag = pick.sourceClusterCount >= 2 ? ` | WAVE:${pick.sourceClusterCount}x` : '';
+    const trendTag = pick.trendingTopic ? ` | TREND:"${pick.trendingTopic}"` : '';
     console.log(
-      `  • [${pick.viralScore}/10 | ${pick.genre} | ${pick.triggerType} | ${pick.recommendedFormat} | ${pick.topicKey}] "${pick.title}" (${pick.source}) — ${pick.viralReason}`
+      `  • [${pick.viralScore}/10 | ${pick.genre} | ${pick.triggerType} | ${pick.recommendedFormat}${waveTag}${trendTag} | ${pick.topicKey}] "${pick.title}" (${pick.source}) — ${pick.viralReason}`
     );
   }
 
@@ -375,12 +372,13 @@ async function runPipeline(flags) {
 
       if (targetFormat === 'reel') {
         console.log(
-          `[pipeline] Generating 9:16 Motion Reel via Playwright + FFmpeg (voiceover=${config.enableReelVoiceover ? config.reelVoiceProvider : 'off'})...`
+          `[pipeline] Generating 9:16 Fast-Cut Motion Reel via Playwright + FFmpeg (photos=${(article.images || []).length || 1}, voiceover=${config.enableReelVoiceover ? config.reelVoiceProvider : 'off'})...`
         );
         const reel = await generateReel({
           editorial,
           imageUrl: imageSource,
           imageBuffer: article.imageBuffer || null,
+          images: article.images || [],
           outputDir: config.outputDir,
           prefix: `reel_${stamp}`,
         });
@@ -393,7 +391,9 @@ async function runPipeline(flags) {
         const voSummary = reel.voiceoverProvider
           ? `, voiceover=${reel.voiceoverProvider}:${reel.voiceoverVoice}`
           : ', voiceover=none';
-        console.log(`[pipeline] Reel saved (${reel.durationSec}s${voSummary}): ${reel.videoPath} (cover: ${reel.coverPath})`);
+        console.log(
+          `[pipeline] Reel saved (${reel.durationSec}s, ${reel.distinctPhotoCount || 1} photo cut(s)${voSummary}): ${reel.videoPath} (cover: ${reel.coverPath})`
+        );
       } else if (targetFormat === 'carousel') {
         console.log('[pipeline] Rendering multi-slide Instagram Carousel via Playwright...');
         const carousel = await renderCarousel({

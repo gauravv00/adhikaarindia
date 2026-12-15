@@ -111,7 +111,11 @@ export function buildVoiceoverScript(editorial = {}) {
       );
     }
     if (idx === 1) {
-      return sanitizeForSpeech(vo.context || beatFallback(beat, editorial.subheadline));
+      // Support both crisp 2-beat Reels (what_happened -> impact) and legacy 3-beat Reels (what_happened -> context -> impact)
+      return sanitizeForSpeech(
+        (beats.length === 2 ? vo.impact || vo.context : vo.context || vo.impact) ||
+          beatFallback(beat, editorial.subheadline)
+      );
     }
     return sanitizeForSpeech(vo.impact || beatFallback(beat, editorial.subheadline));
   });
@@ -283,7 +287,7 @@ async function synthesizeWithEdge(lines, outputDir, prefix) {
   const voiceCandidates = [config.edgeTtsVoice, ...EDGE_FALLBACK_VOICES].filter(
     (v, i, arr) => v && arr.indexOf(v) === i
   );
-  const rate = config.edgeTtsRate || '+2%';
+  const rate = config.edgeTtsRate || '+6%';
 
   let lastErr = null;
 

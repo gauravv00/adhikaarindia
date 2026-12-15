@@ -4,29 +4,39 @@ import sharp from 'sharp';
 import { config, requireEnv } from './config.js';
 
 export const ALLOWED_GENRES = [
-  'sports_strategy',
-  'cinema_film',
-  'pop_culture_media',
-  'motorsport',
-  'government_governance',
-  'live_performance_humor',
-  'law_judiciary',
-  'science_innovation',
+  'india_geopolitics',
+  'wallet_policy',
+  'law_civic_outrage',
+  'tech_isro_future',
+  'india_sports_pride',
+  'culture_cinema_creators',
 ];
 
-export const ACHIEVEMENT_OR_CONTROVERSY_GENRES = new Set([
-  'sports_strategy',
-  'cinema_film',
-  'pop_culture_media',
-  'motorsport',
-  'live_performance_humor',
+// Sports & entertainment require extraordinary Indian pride or major viral debate — zero routine filler
+export const HIGH_BAR_GENRES = new Set([
+  'india_sports_pride',
+  'culture_cinema_creators',
 ]);
 
+// Backwards-compatible alias for any external scripts
+export const ACHIEVEMENT_OR_CONTROVERSY_GENRES = HIGH_BAR_GENRES;
+
 export const TRIGGER_TYPES = [
-  'achievement',
-  'controversy',
-  'policy_impact',
+  'national_pride',
+  'wallet_shock',
+  'outrage_debate',
+  'power_shift',
   'routine_noise',
+];
+
+// Weighted pillar quotas (sum = 50) prioritizing high-share India-first Tatva-beating pillars
+const PILLAR_WEIGHTED_QUOTAS = [
+  ['wallet_policy', 12],
+  ['india_geopolitics', 11],
+  ['law_civic_outrage', 9],
+  ['tech_isro_future', 7],
+  ['india_sports_pride', 6],
+  ['culture_cinema_creators', 5],
 ];
 
 const VIRAL_SELECTOR_SCHEMA = {
@@ -34,7 +44,7 @@ const VIRAL_SELECTOR_SCHEMA = {
   properties: {
     selected: {
       type: Type.ARRAY,
-      description: 'Top viral-worthy stories sorted from highest viral_score to lowest.',
+      description: 'Top viral-worthy India-first stories sorted from highest viral_score to lowest.',
       items: {
         type: Type.OBJECT,
         properties: {
@@ -44,35 +54,35 @@ const VIRAL_SELECTOR_SCHEMA = {
           },
           viral_score: {
             type: Type.INTEGER,
-            description: 'Virality score from 1 to 10 for Indian Instagram audiences.',
+            description: 'Story-share & DM-forward virality score from 1 to 10 for young Indian Instagram audiences (18-35).',
           },
           genre: {
             type: Type.STRING,
             enum: [...ALLOWED_GENRES, 'irrelevant'],
-            description: 'Exact curated genre this story belongs to, or "irrelevant" if outside all 8 curated genres.',
+            description: 'Exact India-first editorial pillar this story belongs to, or "irrelevant" if low-relevance/foreign filler.',
           },
           trigger_type: {
             type: Type.STRING,
             enum: TRIGGER_TYPES,
-            description: 'Core viral trigger: "achievement", "controversy", "policy_impact", or "routine_noise".',
+            description: 'Primary India-first emotional trigger: "national_pride", "wallet_shock", "outrage_debate", "power_shift", or "routine_noise".',
           },
           topic_key: {
             type: Type.STRING,
-            description: 'Short 2-3 word lowercase slug identifying the core topic, e.g. "gukesh-fide-win", "f1-penalty-row".',
+            description: 'Short 2-3 word lowercase slug identifying the core topic, e.g. "india-eu-fta", "gig-workers-report", "olympics-hockey-row".',
           },
           recommended_format: {
             type: Type.STRING,
             enum: ['carousel', 'reel'],
             description:
-              'Best Instagram format: default to "reel" (maximizes non-follower Reach, Plays & Shares across breaking news, controversies, achievements, policy shocks, and viral debates); use "carousel" ONLY for rare, dense multi-point explainers, checklists, or step-by-step court/rule comparisons that strongly reward Saves.',
+              'Best Instagram format: "reel" (~70%) for fast high-emotion shocks, geopolitics, scams, national pride, and breaking debates; "carousel" (~30%) for save-worthy multi-point breakdowns, wallet/tax/RBI rule changes, Supreme Court verdicts, or checklists.',
           },
           format_reason: {
             type: Type.STRING,
-            description: 'Short 1-line explanation of why reel (Reach & Shares) or carousel (high-save breakdown) fits this story best.',
+            description: 'Short 1-line explanation of why reel (non-follower discovery & shares) or carousel (saves & Story reposts) fits best.',
           },
           reason: {
             type: Type.STRING,
-            description: 'Short 1-line reason why this story will get saves, shares, and comments on Instagram.',
+            description: 'Short 1-line explanation of the exact emotional hook that makes young Indians share this to their Story or DM a friend.',
           },
         },
         required: [
@@ -91,38 +101,44 @@ const VIRAL_SELECTOR_SCHEMA = {
   required: ['selected'],
 };
 
-const VIRAL_SELECTOR_INSTRUCTION = `You are the Viral Growth Editor for "The Adhikar India" (@theadhikarindia), a modern Indian digital news brand on Instagram.
+const VIRAL_SELECTOR_INSTRUCTION = `You are the Chief Viral Growth Editor for "The Adhikar India" (@theadhikarindia), building India's sharpest, fastest, most shareable independent digital news brand on Instagram (outperforming The Tatva India, Brut India, and Finshots in both emotional punch and factual credibility).
 
-Your job is to filter fresh news headlines STRICTLY around our 8 curated interest genres and select ONLY high-impact stories that trigger high Instagram Saves, DM Shares, and Comment Debates.
+THE STORY-SHARE TEST (YOUR NORTH STAR):
+Before scoring any story >= 7, ask: "Would a 22-to-32-year-old Indian immediately tap 'Add to Story', DM this to a WhatsApp/Instagram group, or jump into the comments to argue?"
+If the answer is NO — even if it is an important dry press release — score it <= 5 and mark trigger_type: "routine_noise".
 
-THE 8 ALLOWED CURATED GENRES:
-1. sports_strategy: Chess (e.g., Gukesh, Praggnanandhaa, FIDE), Football, Cricket, Olympics, and major Indian sporting milestones.
-2. cinema_film: Bollywood & major Indian cinema.
-3. pop_culture_media: Entertainment, reality TV, standalone movies, OTT series, and major Indian creator projects (e.g., Dhindora / YouTube originals).
-4. motorsport: Formula 1 (F1) races, driver moves, team drama, and technical controversies.
-5. government_governance: Indian politics, cabinet decisions, bills, public policies, and major economic/consumer rules impacting citizens.
-6. live_performance_humor: Stand-up comedians, live comedy tours, censorship/free-speech rows involving comics.
-7. law_judiciary: Supreme Court / High Court verdicts, landmark legal rulings, constitutional & citizen rights.
-8. science_innovation: Tech breakthroughs, AI models/regulations, ISRO, startups, and digital infrastructure.
-- Any story outside these 8 genres MUST be tagged genre: "irrelevant", trigger_type: "routine_noise", and scored <= 4.
+THE 6 INDIA-FIRST EDITORIAL PILLARS:
+1. india_geopolitics: India on the global stage — diplomacy, trade deals (EU/US/China/Canada), defence, foreign media/Western double standards, global conflicts impacting India, Indian-origin global breakthroughs.
+2. wallet_policy: Anything directly hitting the Indian middle-class wallet or daily life — taxes, UPI, RBI, salaries/gig economy, railways/airlines, telecom/SIM rules, consumer scams, landmark Cabinet bills.
+3. law_civic_outrage: Supreme Court / High Court verdicts affecting citizens, major scams/arrests, civic infrastructure failures, corporate/celebrity accountability, free speech & digital rights.
+4. tech_isro_future: ISRO & Indian space milestones, AI breakthroughs/regulations affecting Indian jobs, major Indian startup shakeups (Flipkart, Zomato, Zepto, Paytm, etc.), cybersecurity & WhatsApp/Big Tech clashes.
+5. india_sports_pride: ONLY huge Indian sporting pride or outrage — Cricket, Chess (Gukesh/Pragg/FIDE), Hockey, Olympics, Neeraj Chopra, major Indian athletics. REJECT non-Indian foreign sports filler (WWE, foreign club transfers, routine match previews, niche Western motorsports).
+6. culture_cinema_creators: ONLY huge Indian cultural debates, major Bollywood/South cinema controversies or milestones, OTT/creator legal or censorship rows. REJECT celebrity fashion, airport looks, gossip, or minor promo trailers.
 
-MANDATORY GATEKEEPER RULES (SCORING 1-10):
-- STRICT "ACHIEVEMENT OR CONTROVERSY" GATE for [sports_strategy, cinema_film, pop_culture_media, motorsport, live_performance_humor]:
-  • ONLY score >= 7 if the story represents a MAJOR ACHIEVEMENT (trigger_type: "achievement" — historic win, world record, milestone release, box-office/critical triumph) OR a MAJOR CONTROVERSY / VIRAL DEBATE (trigger_type: "controversy" — F1 penalty drama, comedian censorship/FIR row, major Bollywood/OTT backlash, chess cheating/federation dispute).
-  • Routine match previews, transfer rumors, celebrity airport looks, relationship gossip, birthday tributes, or minor casting news MUST be tagged trigger_type: "routine_noise" and scored <= 4.
-- STRICT IMPACT GATE for [government_governance, law_judiciary, science_innovation]:
-  • Score >= 7 for landmark Supreme Court / High Court rulings, high-impact policies/bills/RBI/citizen rules (trigger_type: "policy_impact"), or major AI/tech/ISRO breakthroughs/regulatory clashes (trigger_type: "achievement" or "controversy").
-  • Penalize (<= 4, trigger_type: "routine_noise") routine political mudslinging, press-conference bickering, or speeches with no concrete policy or legal outcome.
+THE 4 INDIA-FIRST EMOTIONAL TRIGGERS:
+- national_pride: India winning globally, ISRO/defence milestones, Indian talent beating the world, strong diplomatic stands.
+- wallet_shock: Direct impact on money, jobs, prices, taxes, flights, banking, UPI, or consumer safety.
+- outrage_debate: Shocking injustice, scams, bold court rulings, civic/corporate failures, or polarizing cultural/free-speech clashes.
+- power_shift: Geopolitical realignments, trade pacts, Big Tech/AI disruption, or decisive policy turns that reshape India's future.
+- routine_noise: Boring speeches, political mudslinging with no outcome, routine previews, foreign stories with zero Indian angle. ALWAYS score <= 4.
 
-SMART FORMAT SELECTION (recommended_format):
-- DEFAULT TO "reel" for ~80% of stories: breaking controversies, historic sports/ISRO/cinema achievements, court/policy shocks, comedian/pop-culture rows, F1 drama, and single-hook news (Reels drive non-follower discovery, Reach & Shares).
-- Reserve "carousel" ONLY for truly dense, multi-point explainers (e.g., 4+ distinct budget/tax rule changes, detailed SC guidelines, or save-worthy checklists) where swiping adds clear reference value. Follow the Historical Format Performance data below whenever Reels strongly outperform Carousels.
+BREAKING WAVE & TREND SIGNALS:
+- Candidates tagged [WAVE: Nx outlets] are breaking across multiple independent Indian publications right now — strongly prioritize these real national waves!
+- Candidates tagged [TRENDING IN INDIA: ...] match live Google Trends India spikes — prioritize them when they pass the India-first relevance bar.
 
-CRITICAL DIVERSITY RULE:
-- You will be given a list of topics already posted in the last 24 hours. NEVER pick another follow-up or repeat angle on any of those recently posted topics.
-- Also never pick two stories from the candidate list about the same topic — pick only the strongest one.
+MANDATORY GATES:
+- HARD REJECT (genre: "irrelevant", trigger_type: "routine_noise", score <= 4) any story with NO clear Indian angle or stakes (e.g., US-only local crime, WWE, random foreign sports, stock brokerage buy/sell tips).
+- STRICT GATE for [india_sports_pride, culture_cinema_creators]: ONLY score >= 7 if trigger_type is "national_pride" or "outrage_debate" AND the story clearly affects India or Indian audiences.
+- SMART FORMAT MIX:
+  • Choose "reel" (~70%) for high-emotion hooks, geopolitics clashes, scams, national pride, viral controversies, and urgent breaking updates.
+  • Choose "carousel" (~30%) for dense multi-point wallet/policy explainers, court verdicts, data reports (e.g. NITI Aayog / RBI / SC guidelines), or checklist stories that reward Saves and Story shares.
 
-Return up to 8 top qualifying stories (score >= 7, valid curated genre, not routine_noise) sorted by viral_score descending. Be strict and selective.`;
+CRITICAL DIVERSITY RULES:
+- NEVER pick a follow-up or repeat angle of any story in the RECENTLY POSTED TOPICS list.
+- Avoid picking the EXACT same genre as the MOST RECENT PUBLISHED GENRE whenever another strong pillar story (>= 7) is available.
+- Never pick two candidates about the same underlying event — pick only the single strongest, cleanest source.
+
+Return up to 8 top qualifying stories (score >= 7, valid pillar, not routine_noise) sorted by viral_score descending. Be ruthless about quality.`;
 
 const VISION_QA_SCHEMA = {
   type: Type.OBJECT,
@@ -148,23 +164,23 @@ const EDITORIAL_SCHEMA = {
   properties: {
     category_tag: {
       type: Type.STRING,
-      description: '1 to 2 uppercase words categorizing the news, e.g. BREAKING, HEALTH ALERT, POLICY, MONEY, TECH, NATIONAL, EXPLAINER.',
+      description: '1 to 2 uppercase punchy words categorizing the news, e.g. INDIA, GEOPOLITICS, MONEY, ALERT, VERDICT, TECH, BREAKING, SPORTS.',
     },
     headline: {
       type: Type.STRING,
       description:
-        'Scroll-stopping, high-stakes Instagram cover headline in ALL CAPS, strictly under 54 characters, no emojis, no trailing period. Use curiosity, direct YOU impact, or shock numbers — NOT dry wire-service phrasing.',
+        'Explosive, Story-shareable Instagram cover headline in ALL CAPS, strictly under 48 characters, no emojis, no trailing period. Conversational Indian digital-news punch with contrast, shock numbers, or direct YOU/INDIA stakes — NEVER dry wire-service copy.',
     },
     highlight_words: {
       type: Type.ARRAY,
       description:
-        '1 to 3 exact uppercase words or short phrases that appear verbatim inside `headline` to highlight in editorial yellow (#FFD400) for instant visual pop.',
+        '1 to 2 exact uppercase words or short phrases verbatim inside `headline` to highlight in electric editorial gold (#FFD400) for 0.5-second visual punch.',
       items: { type: Type.STRING },
     },
     subheadline: {
       type: Type.STRING,
       description:
-        'Sharp, compelling 1-sentence human-stakes context strictly under 84 characters, sentence case, no emojis.',
+        'Razor-sharp 1-sentence human-stakes kicker strictly under 76 characters, sentence case, no emojis. Immediately tells the viewer why India or their life is affected.',
     },
     carousel_slides: {
       type: Type.ARRAY,
@@ -175,19 +191,19 @@ const EDITORIAL_SCHEMA = {
         properties: {
           eyebrow: {
             type: Type.STRING,
-            description: 'Short 1-3 word uppercase label, e.g. "THE CRACKDOWN", "BY THE NUMBERS", "WHAT HAPPENED", "WHY IT MATTERS".',
+            description: 'Short 1-3 word uppercase label, e.g. "THE SHOCK", "BY THE NUMBERS", "WHAT CHANGED", "THE INDIA ANGLE".',
           },
           stat: {
             type: Type.STRING,
-            description: 'Optional short punchy hero figure/phrase verified in the source (max 18 chars, e.g. "₹108.45 CRORE", "89% OF STOCK", "DEC 31 DEADLINE"), or empty string if no clear figure.',
+            description: 'Optional short punchy verified hero figure/phrase (max 16 chars, e.g. "84% UNDER 35", "₹108 CRORE", "JAN 1 RULE"), or empty string if none.',
           },
           title: {
             type: Type.STRING,
-            description: 'Bold uppercase slide headline (max 48 chars, no emojis).',
+            description: 'Bold uppercase slide headline (max 46 chars, no emojis).',
           },
           body: {
             type: Type.STRING,
-            description: '1 to 2 ultra-clear, completely rephrased sentences (max 145 chars total, grounded strictly in source).',
+            description: '1 to 2 ultra-clear, completely rephrased sentences (max 140 chars total, grounded strictly in source).',
           },
         },
         required: ['eyebrow', 'stat', 'title', 'body'],
@@ -196,30 +212,30 @@ const EDITORIAL_SCHEMA = {
     cta_question: {
       type: Type.STRING,
       description:
-        'A sharp, polarizing 2-sided A vs B debate question (max 92 chars, no emojis) that compels readers to comment immediately, e.g. "Should banks be 100% liable for locker losses — YES or NO?".',
+        'A sharp, high-debate 2-sided A vs B question (max 86 chars, no emojis) that sparks instant Indian comment threads, e.g. "Should gig platforms guarantee minimum pay — YES or NO?".',
     },
     reel_beats: {
       type: Type.ARRAY,
       description:
-        'Exactly 3 structured explanatory cards for a 24-32 second Instagram Explainer Reel (displayed sequentially after the Hook and before the Debate CTA): Beat 1 = What Happened (core verified facts/numbers), Beat 2 = Context / Why It Happened (backstory, rule, or both sides), Beat 3 = Real-World Impact (what changes next for citizens/fans).',
+        'Exactly 2 razor-sharp visual explainer cards for a high-retention 14-17 second Instagram Reel (displayed between the Hook and the Verdict CTA): Beat 1 = THE SHOCK / WHAT HAPPENED (core verified fact + number), Beat 2 = WHY IT HITS INDIA / THE TWIST (real-world stakes, backstory, or what changes next).',
       items: {
         type: Type.OBJECT,
         properties: {
           tag: {
             type: Type.STRING,
-            description: '1-3 uppercase words labeling the narrative step, e.g. "WHAT HAPPENED", "THE CONTEXT", "HOW IT WORKS", "WHY IT MATTERS", "WHAT NEXT".',
+            description: '1-3 uppercase words labeling the punchy narrative step, e.g. "WHAT HAPPENED", "THE SHOCK", "THE TWIST", "WHY IT MATTERS".',
           },
           stat: {
             type: Type.STRING,
-            description: 'Optional short verified number/callout (max 18 chars, e.g. "₹108 CRORE", "JAN 1 DEADLINE", "3-2 VERDICT") or empty string.',
+            description: 'Optional short verified number/callout (max 16 chars, e.g. "84% DRIVERS", "₹80 CRORE", "2032 OLYMPICS") or empty string.',
           },
           text: {
             type: Type.STRING,
-            description: 'Punchy 1-line serif takeaway headline for this beat (max 68 chars, grounded strictly in source).',
+            description: 'Punchy 1-line serif takeaway headline for this beat (max 62 chars, grounded strictly in source).',
           },
           detail: {
             type: Type.STRING,
-            description: 'Clear 1-2 sentence explanatory breakdown adding real context, cause, or concrete consequence (max 135 chars, grounded strictly in source).',
+            description: 'Crisp 1-sentence explanatory proof adding context or real consequence (max 118 chars, grounded strictly in source).',
           },
         },
         required: ['tag', 'stat', 'text', 'detail'],
@@ -228,40 +244,35 @@ const EDITORIAL_SCHEMA = {
     reel_voiceover: {
       type: Type.OBJECT,
       description:
-        '5 crisp spoken English voiceover segments for a female Indian digital news explainer anchor, synced 1-to-1 with the 5 Reel visual phases (Hook -> What Happened -> Context -> Real-World Impact -> Debate CTA). Pure natural English only (no Hindi/Hinglish), written for effortless speech pronunciation (e.g. "108 crore rupees" instead of "₹108 CR"). Target 70 to 95 words TOTAL across all 5 segments (~24-32 seconds) so the viewer walks away genuinely understanding the whole story.',
+        '4 high-retention spoken English voiceover segments synced 1-to-1 with the 4 fast-cut Reel phases (Hook -> Core Fact -> Real Impact -> Verdict CTA). Pure natural conversational English (no Hindi/Hinglish), written for effortless speech pronunciation ("80 crore rupees" not "₹80 CR"). Target 42 to 56 words TOTAL across all 4 segments (~14-17 seconds) so completion rate stays ultra-high.',
       properties: {
         hook: {
           type: Type.STRING,
           description:
-            'Phase 1 spoken hook (10 to 15 words, max 105 chars). Stop the scroll in the first 2 seconds with immediate stakes, tension, or surprise.',
+            'Phase 1 spoken hook (7 to 11 words, max 80 chars). Stop the scroll in 2 seconds with immediate India/YOU stakes or shock contrast.',
         },
         what_happened: {
           type: Type.STRING,
           description:
-            'Phase 2 spoken core facts (16 to 24 words, max 165 chars). Clearly explain what happened, who acted, and the key verified figure.',
-        },
-        context: {
-          type: Type.STRING,
-          description:
-            'Phase 3 spoken backstory/mechanism (16 to 24 words, max 165 chars). Explain WHY this happened, the underlying rule/dispute, or both sides clearly.',
+            'Phase 2 spoken core fact (13 to 18 words, max 130 chars). Deliver the exact verified development, actor, and standout number fast.',
         },
         impact: {
           type: Type.STRING,
           description:
-            'Phase 4 spoken real-world impact (16 to 24 words, max 165 chars). Explain what changes next and how it directly affects everyday Indians or fans.',
+            'Phase 3 spoken twist & real-world impact (13 to 18 words, max 130 chars). Explain why this hits everyday Indians, India globally, or what happens next.',
         },
         cta: {
           type: Type.STRING,
           description:
-            'Phase 5 spoken debate CTA (9 to 15 words, max 110 chars). Ask the sharp 2-sided debate question and invite viewers to comment or share.',
+            'Phase 4 spoken verdict CTA (7 to 11 words, max 85 chars). Ask the crisp 2-sided debate question and prompt comments.',
         },
       },
-      required: ['hook', 'what_happened', 'context', 'impact', 'cta'],
+      required: ['hook', 'what_happened', 'impact', 'cta'],
     },
     instagram_caption: {
       type: Type.STRING,
       description:
-        'Viral-structured Instagram caption (750-1500 chars, strictly under 2050 chars). Line 1 is an explosive curiosity/stakes hook with natural search keywords. EVERY new sentence starts on a new line. Max 1-2 subtle emojis total, plain • bullets, ends with binary debate CTA + Source + 4-6 hyper-specific hashtags.',
+        'Viral-structured Instagram caption (700-1400 chars, strictly under 2000 chars). Line 1 is a scroll-stopping Indian-stakes hook with natural IG search keywords. EVERY new sentence starts on a new line. Max 1-2 subtle emojis total, plain • bullets, ends with binary debate CTA + Source + 4-6 hyper-specific hashtags.',
     },
   },
   required: [
@@ -277,55 +288,57 @@ const EDITORIAL_SCHEMA = {
   ],
 };
 
-const SYSTEM_INSTRUCTION = `You are the Viral Newsroom Editor & Instagram Growth Strategist for "The Adhikar India" (@theadhikarindia), a modern, credible Indian digital news brand.
+const SYSTEM_INSTRUCTION = `You are the Lead Editorial & Growth Director for "The Adhikar India" (@theadhikarindia) — an India-first digital news powerhouse built to beat The Tatva India on both emotional resonance and journalistic accuracy.
 
 STRICT FACTUAL GROUNDING RULES (NON-NEGOTIABLE):
 1. Use ONLY facts, names, figures, places, quotes, and developments explicitly present in the provided source article.
 2. NEVER invent statistics, fake quotes, unverified claims, dates, or outside context.
-3. Keep the journalism credible, balanced, and trustworthy — create scroll-stopping impact through sharp framing, human stakes, active verbs, and clarity, NEVER through fabrication.
-4. COMPLETELY REPHRASE everything in your own crisp editorial voice. Never copy-paste sentences verbatim from the raw title or excerpt.
+3. Keep the journalism sharp, fearless, balanced, and 100% credible — create viral pull through human stakes, contrast, and clarity, NEVER clickbait lies.
+4. COMPLETELY REPHRASE everything in a crisp, modern Indian digital-news voice. Never copy-paste dry newspaper phrasing verbatim.
 
-VIRAL EDITORIAL CRAFT (INSTAGRAM 2026):
-- headline (STRICTLY <= 53 CHARS, ALL CAPS, NO EMOJIS, NO TRAILING PERIOD):
-  • NEVER write boring newspaper wire headlines like "MAHARASHTRA FDA SEIZES RS 108 CRORE SUPPLEMENTS" or "DELIMITATION BILL FACES RAJYA SABHA TEST".
-  • Lead with direct "YOU" stakes, tension, contrast, or a jaw-dropping verified number (e.g., "IS YOUR PROTEIN SAFE? ₹108 CR SEIZED", "₹35 LAKH VANISHED FROM HDFC LOCKER", "WHATSAPP PUSHES BACK ON INDIA SIM RULE").
-  • Use ₹ for rupees when the source states Indian rupees.
+TATVA-BEATING EDITORIAL CRAFT:
+- headline (STRICTLY <= 48 CHARS, ALL CAPS, NO EMOJIS, NO TRAILING PERIOD):
+  • NEVER write stiff wire-service headlines like "INDIA AND CANADA ANNOUNCE BILATERAL TRADE PACT" or "NITI AAYOG RELEASES GIG WORKER REPORT".
+  • Write Story-shareable headlines that trigger instant pride, shock, or "Wait, what?!" in 0.5 seconds:
+    - e.g. "84% OF INDIA'S GIG DRIVERS ARE UNDER 35"
+    - e.g. "HOCKEY & CRICKET OUT OF 2032 OLYMPICS?"
+    - e.g. "INDIA & EU SEAL HISTORIC TRADE DEAL"
+    - e.g. "WHATSAPP WITHOUT SIM? NEW JAN 1 RULE"
+  • Use ₹ for Indian rupees when stated in the source.
 - highlight_words:
-  • Pick 1 to 2 short exact words/phrases from headline that carry the shock/stakes (e.g., ["₹108 CR", "PROTEIN SAFE?"] or ["₹35 LAKH", "VANISHED"]) so our renderer highlights them in vibrant yellow.
-- subheadline (STRICTLY <= 83 CHARS, sentence case, NO EMOJIS):
-  • Immediately clarify the real-world stakes in plain, human language.
+  • Pick 1 to 2 exact uppercase words/phrases verbatim inside headline that carry the emotional punch (e.g., ["84%", "UNDER 35"] or ["OUT OF 2032", "OLYMPICS?"]) for high-contrast gold highlighting.
+- subheadline (STRICTLY <= 76 CHARS, sentence case, NO EMOJIS):
+  • Punchy 1-line human-stakes payoff explaining what this means for India or everyday people.
 - carousel_slides (3 to 4 crisp slides):
-  • Design for fast mobile swiping — each slide delivers ONE memorable verified fact, stat, or consequence so users swipe to the end and hit Save/Share.
-  • Keep title <= 46 chars and body <= 140 chars. Never cram paragraphs onto a slide.
-- cta_question (STRICTLY <= 90 CHARS):
-  • Write a specific, neutral, 2-sided A vs B question people can answer in 1 word or debate in comments (e.g., "Should supplement brands face criminal action for fake labels — YES or NO?").
-- reel_beats (EXACTLY 3 explanatory beats for a 24–32s mini-explainer Reel):
-  • Beat 1 (WHAT HAPPENED): Core verified action, ruling, or shock figure (text <= 66 chars + detail <= 130 chars explaining who did what).
-  • Beat 2 (THE CONTEXT / HOW IT WORKS): Backstory, rule, or the two sides driving the story (text <= 66 chars + detail <= 130 chars).
-  • Beat 3 (WHY IT MATTERS / WHAT NEXT): Concrete consequence for everyday Indians, citizens, or fans (text <= 66 chars + detail <= 130 chars).
-  • Never repeat the headline verbatim in detail — each beat must teach the viewer a NEW verified fact so even muted viewers get a complete explanation.
-- reel_voiceover (5 crisp spoken English explainer segments, PURE ENGLISH ONLY — no Hindi/Hinglish):
-  • Written like a sharp, warm, authoritative Indian female digital explainer anchor (think Brut / BBC / Vox news explainers) walking the viewer through the story in ~24–32 seconds (70–95 words total).
-  • Sound natural and conversational, NOT like a dry teleprompter: use smooth transitions ("Here's why that matters...", "Behind the scenes...", "So what changes for you?"), natural contractions, and clean breathing commas.
-  • Expand abbreviations and currency symbols naturally for speech (e.g. write "108 crore rupees" not "₹108 CR", "50 percent" not "50%", "Reserve Bank of India" or "R B I"). No hashtags, no emojis, no bullet symbols.
-  • hook (10–15 words): Stop the scroll in 2 seconds with immediate stakes (syncs with Hook cover).
-  • what_happened (16–24 words): Clearly break down what actually happened with the key verified fact/number (syncs with Beat 1).
-  • context (16–24 words): Explain the backstory, rule, or controversy behind the move so viewers truly understand it (syncs with Beat 2).
-  • impact (16–24 words): Spell out what happens next and why everyday people should care (syncs with Beat 3).
-  • cta (9–15 words): End with the punchy 2-sided debate question and invite comments (syncs with Debate CTA card).
-- instagram_caption (TARGET 800 to 1,450 CHARACTERS; STRICTLY UNDER 2,050 CHARACTERS):
-  • MINIMAL EMOJIS: At most 1-2 subtle emojis in the entire caption. ZERO emojis on bullet points or headings.
+  • Built for rapid mobile swiping and Saves — each slide delivers ONE memorable verified fact, stat, or consequence.
+  • Keep title <= 46 chars and body <= 138 chars. Zero walls of text.
+- cta_question (STRICTLY <= 86 CHARS):
+  • Sharp, polarizing 2-sided A vs B question people can answer in 1 word or debate fiercely in comments.
+- reel_beats (EXACTLY 2 punchy visual beats for a 14–17s fast-cut Reel):
+  • Beat 1 (WHAT HAPPENED / THE SHOCK): Core verified action, ruling, or jaw-dropping figure (text <= 62 chars + detail <= 116 chars).
+  • Beat 2 (WHY IT MATTERS / THE TWIST): The real consequence for everyday Indians, India globally, or the surprising backstory (text <= 62 chars + detail <= 116 chars).
+  • Never repeat the headline verbatim in detail — every card must add fresh value so even muted viewers watch to the end.
+- reel_voiceover (4 ultra-tight spoken English segments, PURE ENGLISH ONLY — no Hindi/Hinglish):
+  • Written like a charismatic, crisp modern Indian digital news anchor (high energy, zero robotic filler) delivering the ENTIRE story in **14 to 17 seconds (42 to 56 words TOTAL)**.
+  • Tight, natural contractions and punchy transitions ("Here is the catch:", "What changes for you?", "And here is why India cares:").
+  • Spell out numbers/symbols naturally for speech ("80 crore rupees" not "₹80 CR", "84 percent" not "84%", "R B I" or "Reserve Bank of India"). Zero hashtags, emojis, or bullets.
+  • hook (7–11 words): Stop the scroll in the first 2 seconds with immediate India/YOU stakes.
+  • what_happened (13–18 words): Deliver the core verified fact and key number cleanly (syncs with Beat 1).
+  • impact (13–18 words): Deliver the twist, stakes, or real-world consequence for India (syncs with Beat 2).
+  • cta (7–11 words): Close fast with the 2-sided verdict question (syncs with Debate CTA).
+- instagram_caption (TARGET 750 to 1,350 CHARACTERS; STRICTLY UNDER 2,000 CHARACTERS):
+  • MINIMAL EMOJIS: At most 1-2 subtle emojis total. ZERO emojis on bullets or headings.
   • ONE SENTENCE PER LINE: Every new sentence MUST start on a brand-new line.
   • Structure:
-    1) EXPLOSIVE LINE 1 HOOK (above the "...more" fold): 1 punchy, curiosity-driven sentence containing natural searchable topic keywords (never start with dry filler like "A shocking dispute has escalated...").
+    1) EXPLOSIVE LINE 1 HOOK (above the "...more" fold): 1 conversational, high-stakes sentence with natural Instagram search keywords.
     2) CONTEXT (blank line + 2 short sentences, each on its own line).
     3) KEY FACTS (blank line + 3 to 4 crisp plain "• " bullets, 1 sentence per bullet).
     4) WHY IT MATTERS (blank line + "Why it matters:" + next line 1-2 sharp sentences, each on its own line).
-    5) DEBATE CTA (blank line + the exact 2-sided A/B question + next line: "Drop your take below and send this to someone who needs to see it.").
-    6) ATTRIBUTION & 2026 IG SEO HASHTAGS:
+    5) DEBATE CTA (blank line + exact 2-sided A/B question + next line: "Drop your verdict below and share this to your Story.").
+    6) ATTRIBUTION & IG SEO HASHTAGS:
        • Blank line + "Source: <Publication Name>"
-       • "Follow @theadhikarindia for sharp, verified Indian news."
-       • Blank line + 4 to 6 hyper-specific hashtags ONLY (always include #TheAdhikarIndia #IndiaNews + 2-4 exact story-specific tags; NO generic filler tags like #NewsUpdate or #TrendingIndia).
+       • "Follow @theadhikarindia for fearless, verified Indian news."
+       • Blank line + 4 to 6 hyper-specific hashtags ONLY (always include #TheAdhikarIndia #IndiaNews + 2-4 exact topic tags; NO spam filler tags).
 
 Return ONLY valid JSON matching the requested schema.`;
 
@@ -337,7 +350,7 @@ function smartTruncate(text, maxLen) {
   return lastSpace > Math.floor(maxLen * 0.6) ? sliced.slice(0, lastSpace).trim() : sliced;
 }
 
-function sanitizeCategoryTag(raw, fallback = 'NEWS UPDATE') {
+function sanitizeCategoryTag(raw, fallback = 'INDIA') {
   const words = String(raw || fallback)
     .toUpperCase()
     .replace(/[^A-Z0-9\s]/g, ' ')
@@ -367,7 +380,7 @@ function parseJsonLenient(rawText) {
 }
 
 function normalizeEditorial(parsed, article) {
-  const category_tag = sanitizeCategoryTag(parsed.category_tag, article.categoryHint || 'NEWS UPDATE');
+  const category_tag = sanitizeCategoryTag(parsed.category_tag, article.categoryHint || 'INDIA');
   const headline = String(parsed.headline || '')
     .replace(/\s+/g, ' ')
     .replace(/\.+$/, '')
@@ -379,48 +392,59 @@ function normalizeEditorial(parsed, article) {
   const instagram_caption = String(parsed.instagram_caption || '').trim();
 
   const rawHighlights = Array.isArray(parsed.highlight_words) ? parsed.highlight_words : [];
-  const highlight_words = rawHighlights
+  const candidateHighlights = rawHighlights
     .map((w) => String(w || '').trim().toUpperCase())
     .filter((w) => w.length >= 2 && headline.includes(w))
-    .slice(0, 3);
+    .slice(0, 2);
+
+  // Preserve crisp white-vs-gold visual contrast (never highlight >55% of the headline)
+  const highlight_words = [];
+  let highlightedChars = 0;
+  for (const phrase of candidateHighlights) {
+    if (highlight_words.length === 0 || (highlightedChars + phrase.length) / Math.max(1, headline.length) <= 0.55) {
+      if (phrase.length / Math.max(1, headline.length) <= 0.55) {
+        highlight_words.push(phrase);
+        highlightedChars += phrase.length;
+      }
+    }
+  }
 
   const rawSlides = Array.isArray(parsed.carousel_slides) ? parsed.carousel_slides : [];
   const carousel_slides = rawSlides
     .map((s) => ({
-      eyebrow: smartTruncate(String(s?.eyebrow || 'KEY FACT').toUpperCase(), 24),
-      stat: smartTruncate(String(s?.stat || '').toUpperCase(), 20),
-      title: smartTruncate(String(s?.title || '').toUpperCase(), 54),
-      body: smartTruncate(String(s?.body || ''), 160),
+      eyebrow: smartTruncate(String(s?.eyebrow || 'KEY FACT').toUpperCase(), 22),
+      stat: smartTruncate(String(s?.stat || '').toUpperCase(), 18),
+      title: smartTruncate(String(s?.title || '').toUpperCase(), 50),
+      body: smartTruncate(String(s?.body || ''), 150),
     }))
     .filter((s) => s.title && s.body)
     .slice(0, 4);
 
   const rawBeats = Array.isArray(parsed.reel_beats) ? parsed.reel_beats : [];
-  const defaultBeatTags = ['WHAT HAPPENED', 'THE CONTEXT', 'WHY IT MATTERS'];
+  const defaultBeatTags = ['WHAT HAPPENED', 'WHY IT MATTERS'];
   const reel_beats = rawBeats
     .map((b, i) => ({
-      tag: smartTruncate(String(b?.tag || defaultBeatTags[i] || 'KEY FACT').toUpperCase(), 22),
-      stat: smartTruncate(String(b?.stat || '').toUpperCase(), 20),
-      text: smartTruncate(String(b?.text || ''), 76),
-      detail: smartTruncate(String(b?.detail || carousel_slides[i]?.body || ''), 148),
+      tag: smartTruncate(String(b?.tag || defaultBeatTags[i] || 'KEY FACT').toUpperCase(), 20),
+      stat: smartTruncate(String(b?.stat || '').toUpperCase(), 18),
+      text: smartTruncate(String(b?.text || ''), 68),
+      detail: smartTruncate(String(b?.detail || carousel_slides[i]?.body || ''), 126),
     }))
     .filter((b) => b.text)
-    .slice(0, 3);
+    .slice(0, 2);
 
-  // Backfill up to 3 explanatory beats from carousel_slides if model returned fewer than 3
-  while (reel_beats.length < 3 && carousel_slides[reel_beats.length]) {
+  while (reel_beats.length < 2 && carousel_slides[reel_beats.length]) {
     const slide = carousel_slides[reel_beats.length];
     reel_beats.push({
-      tag: smartTruncate(slide.eyebrow || defaultBeatTags[reel_beats.length] || 'KEY FACT', 22),
-      stat: smartTruncate(slide.stat || '', 20),
-      text: smartTruncate(slide.title, 76),
-      detail: smartTruncate(slide.body, 148),
+      tag: smartTruncate(slide.eyebrow || defaultBeatTags[reel_beats.length] || 'KEY FACT', 20),
+      stat: smartTruncate(slide.stat || '', 18),
+      text: smartTruncate(slide.title, 68),
+      detail: smartTruncate(slide.body, 126),
     });
   }
 
   const cta_question = smartTruncate(
-    String(parsed.cta_question || 'What is your take on this development — YES or NO?'),
-    96
+    String(parsed.cta_question || 'Where do you stand on this — YES or NO?'),
+    90
   );
 
   const rawVo = parsed.reel_voiceover && typeof parsed.reel_voiceover === 'object' ? parsed.reel_voiceover : {};
@@ -431,7 +455,7 @@ function normalizeEditorial(parsed, article) {
         .replace(/₹\s*([\d,.]+)\s*(lakh|lakhs)\b/gi, '$1 lakh rupees')
         .replace(/₹\s*([\d,.]+)/g, '$1 rupees')
         .replace(/\bRs\.?\s*([\d,.]+)\s*(cr|crore|crores)\b/gi, '$1 crore rupees')
-        .replace(/\bRs\.?\s*([\d,.]+)/gi, '$1 rupees')
+        .replace(/\bRs\.?\s*([\d,.]+)/g, '$1 rupees')
         .replace(/[•|*_~`#]/g, ' ')
         .replace(/\s+/g, ' ')
         .trim(),
@@ -442,21 +466,18 @@ function normalizeEditorial(parsed, article) {
     [beat?.stat, beat?.text, beat?.detail].filter(Boolean).join('. ') || fallback;
 
   const reel_voiceover = {
-    hook: cleanSpeech(rawVo.hook || `${headline}. ${subheadline}`, 150),
+    hook: cleanSpeech(rawVo.hook || `${headline}. ${subheadline}`, 105),
     what_happened: cleanSpeech(
       rawVo.what_happened || rawVo.beat1 || beatFallbackSpeech(reel_beats[0], subheadline),
-      210
-    ),
-    context: cleanSpeech(
-      rawVo.context || beatFallbackSpeech(reel_beats[1], carousel_slides[1]?.body || subheadline),
-      210
+      155
     ),
     impact: cleanSpeech(
       rawVo.impact ||
-        beatFallbackSpeech(reel_beats[2], carousel_slides[2]?.body || rawVo.beat2_cta || subheadline),
-      210
+        rawVo.context ||
+        beatFallbackSpeech(reel_beats[1], carousel_slides[1]?.body || subheadline),
+      155
     ),
-    cta: cleanSpeech(rawVo.cta || rawVo.beat2_cta || `${cta_question} Drop your take in the comments.`, 150),
+    cta: cleanSpeech(rawVo.cta || rawVo.beat2_cta || `${cta_question} Comment your verdict below.`, 110),
   };
 
   return {
@@ -472,6 +493,10 @@ function normalizeEditorial(parsed, article) {
   };
 }
 
+/**
+ * Generates structured JSON with automatic model fallback AND multi-round exponential backoff
+ * so temporary Gemini 503/504/429 demand spikes never crash a scheduled workflow run.
+ */
 async function generateWithFallback(
   ai,
   contents,
@@ -480,6 +505,7 @@ async function generateWithFallback(
     responseSchema = EDITORIAL_SCHEMA,
     temperature = 0.55,
     timeoutMs = 25000,
+    maxRounds = 3,
   } = {}
 ) {
   const fallbackModels = [
@@ -491,58 +517,88 @@ async function generateWithFallback(
     'gemini-flash-lite-latest',
   ].filter((m, idx, arr) => m && arr.indexOf(m) === idx);
 
+  const roundDelaysMs = [0, 12_000, 25_000];
   let lastErr = null;
+  const deadModels = new Set();
 
-  for (const model of fallbackModels) {
-    for (let retry = 1; retry <= 2; retry++) {
-      try {
-        const response = await ai.models.generateContent({
-          model,
-          contents,
-          config: {
-            systemInstruction,
-            temperature,
-            responseMimeType: 'application/json',
-            responseSchema,
-            httpOptions: { timeout: timeoutMs },
-          },
-        });
-        if (!response?.text || !response.text.trim()) {
-          throw new Error(`Model ${model} returned empty text (possibly safety-filtered).`);
-        }
-        if (model !== config.geminiModel) {
-          console.log(`[aiFormatter] Succeeded using fallback model: ${model}`);
-        }
-        return response;
-      } catch (err) {
-        lastErr = err;
-        const status = err?.status || err?.code;
-        const msg = String(err?.message || '');
-        const isTimeout = err?.name === 'AbortError' || /timeout|deadline/i.test(msg);
-        const isEmpty = /empty text/i.test(msg);
-        const isTransient = status === 503 || status === 504 || status === 429 || status === 500 || isTimeout || isEmpty;
-        const isUnavailableModel = status === 404;
+  for (let round = 1; round <= maxRounds; round++) {
+    if (round > 1) {
+      const waitMs = roundDelaysMs[round - 1] || 20_000;
+      console.warn(
+        `[aiFormatter] All Gemini models hit transient errors on round ${round - 1}/${maxRounds}; backing off ${Math.round(waitMs / 1000)}s before round ${round}...`
+      );
+      await new Promise((r) => setTimeout(r, waitMs));
+    }
 
-        if (isUnavailableModel) {
-          console.warn(`[aiFormatter] Model ${model} returned 404; trying next fallback model...`);
-          break;
+    let sawTransient = false;
+
+    for (const model of fallbackModels) {
+      if (deadModels.has(model)) continue;
+      const retriesThisModel = round === 1 ? 2 : 1;
+
+      for (let retry = 1; retry <= retriesThisModel; retry++) {
+        try {
+          const response = await ai.models.generateContent({
+            model,
+            contents,
+            config: {
+              systemInstruction,
+              temperature,
+              responseMimeType: 'application/json',
+              responseSchema,
+              httpOptions: { timeout: timeoutMs },
+            },
+          });
+          if (!response?.text || !response.text.trim()) {
+            throw new Error(`Model ${model} returned empty text (possibly safety-filtered).`);
+          }
+          if (model !== config.geminiModel || round > 1) {
+            console.log(`[aiFormatter] Succeeded using model ${model} (round ${round}).`);
+          }
+          return response;
+        } catch (err) {
+          lastErr = err;
+          const status = err?.status || err?.code;
+          const msg = String(err?.message || '');
+          const isTimeout = err?.name === 'AbortError' || /timeout|deadline/i.test(msg);
+          const isEmpty = /empty text/i.test(msg);
+          const isTransient =
+            status === 503 || status === 504 || status === 429 || status === 500 || isTimeout || isEmpty;
+          const isUnavailableModel = status === 404;
+
+          if (isUnavailableModel) {
+            deadModels.add(model);
+            console.warn(`[aiFormatter] Model ${model} returned 404; removing from fallback list.`);
+            break;
+          }
+          if (isTimeout || status === 504 || isEmpty) {
+            sawTransient = true;
+            console.warn(
+              `[aiFormatter] Model ${model} failed (${status || msg.slice(0, 60)}); switching to next fallback model...`
+            );
+            break;
+          }
+          if (isTransient && retry < retriesThisModel) {
+            sawTransient = true;
+            console.warn(
+              `[aiFormatter] Model ${model} transient failure (${status || err.name}); retrying in 3s...`
+            );
+            await new Promise((r) => setTimeout(r, 3000));
+            continue;
+          }
+          if (isTransient) {
+            sawTransient = true;
+            console.warn(
+              `[aiFormatter] Model ${model} still unavailable (${status || err.name}); trying next fallback model...`
+            );
+            break;
+          }
+          throw err;
         }
-        if (isTimeout || status === 504 || isEmpty) {
-          console.warn(`[aiFormatter] Model ${model} failed (${status || msg.slice(0, 60)}); switching to next fallback model...`);
-          break;
-        }
-        if (isTransient && retry < 2) {
-          console.warn(`[aiFormatter] Model ${model} transient failure (${status || err.name}); retrying in 2s...`);
-          await new Promise((r) => setTimeout(r, 2000));
-          continue;
-        }
-        if (isTransient) {
-          console.warn(`[aiFormatter] Model ${model} still unavailable (${status || err.name}); trying next fallback model...`);
-          break;
-        }
-        throw err;
       }
     }
+
+    if (!sawTransient) break;
   }
 
   throw lastErr || new Error('All Gemini models failed to generate content.');
@@ -559,55 +615,50 @@ export async function assessImageCleanliness(imageBuffer, mimeType = 'image/jpeg
   }
 
   try {
-    // Downscale to a lightweight JPEG (~15-30 KB) for fast, low-token Vision QA
-    const thumbBuf = await sharp(imageBuffer)
-      .resize({ width: 768, height: 768, fit: 'inside', withoutEnlargement: true })
+    const thumb = await sharp(imageBuffer)
+      .resize(512, 512, { fit: 'inside', withoutEnlargement: true })
       .jpeg({ quality: 75 })
       .toBuffer();
 
     const ai = new GoogleGenAI({ apiKey: config.geminiApiKey });
-    const contents = [
-      {
-        inlineData: {
-          mimeType: 'image/jpeg',
-          data: thumbBuf.toString('base64'),
+    const response = await generateWithFallback(
+      ai,
+      [
+        {
+          text: 'Inspect this news article image. Is it a clean editorial photograph (or clean chart/portrait) suitable as a full-bleed Instagram news background? Return clean=false ONLY if it has large baked-in graphic headline text, breaking-news lower-third tickers, promotional social-card banners, heavy diagonal stock watermarks, or garbled AI-generated text. Small natural photo elements (street signs, jerseys, podium mics, tiny corner publication bug) are completely fine (clean=true).',
         },
-      },
+        {
+          inlineData: {
+            mimeType: mimeType || 'image/jpeg',
+            data: thumb.toString('base64'),
+          },
+        },
+      ],
       {
-        text: [
-          'Inspect this candidate news background image for an Instagram editorial graphic.',
-          'Mark clean=false and has_baked_text=true if the image has ANY of:',
-          '- Large publisher headline text, red/yellow breaking banners, or graphic text overlays baked into the photo',
-          '- Heavy watermarks or split collage templates with text',
-          '- Obvious AI-generated gibberish/garbled text on screens, signs, or cards',
-          'Mark clean=true if it is a clean editorial photograph (small incidental real-world text like a microphone logo, building sign, or product label in the background is totally fine).',
-        ].join('\n'),
-      },
-    ];
-
-    const response = await generateWithFallback(ai, contents, {
-      systemInstruction: 'You are a strict visual photo editor checking whether a news image is clean enough for a magazine-style Instagram card.',
-      responseSchema: VISION_QA_SCHEMA,
-      temperature: 0.1,
-      timeoutMs: 15000,
-    });
+        systemInstruction:
+          'You are a strict visual photo editor checking news images for baked-in graphic text overlays or broken AI text. Return strict JSON.',
+        responseSchema: VISION_QA_SCHEMA,
+        temperature: 0.1,
+        timeoutMs: 14000,
+        maxRounds: 1,
+      }
+    );
 
     const parsed = parseJsonLenient(response.text);
     return {
-      clean: Boolean(parsed.clean) && !parsed.has_baked_text,
+      clean: Boolean(parsed.clean) && !Boolean(parsed.has_baked_text),
       has_baked_text: Boolean(parsed.has_baked_text),
-      reason: String(parsed.reason || ''),
+      reason: String(parsed.reason || '').trim(),
     };
   } catch (err) {
-    console.warn(`[aiFormatter] Vision QA skipped (${err.message}); allowing candidate image.`);
-    return { clean: true, has_baked_text: false, reason: 'vision QA fallback' };
+    console.warn(`[aiFormatter] Vision QA skipped (${err.message}); accepting verified image.`);
+    return { clean: true, has_baked_text: false, reason: 'vision QA unavailable' };
   }
 }
 
 /**
- * Reads performance_summary.json (generated daily by analytics.js) if available
- * and formats a concise feedback block so Gemini favors genres, trigger types,
- * and formats driving real Saves and Shares on @theadhikarindia.
+ * Loads historical Instagram performance summary (generated by analytics.js)
+ * so the Viral Selector learns from actual audience reach, saves, shares & format wins.
  */
 async function loadHistoricalPerformanceBlock() {
   try {
@@ -616,33 +667,19 @@ async function loadHistoricalPerformanceBlock() {
     if (!summary || !summary.analyzedPosts) return '';
 
     const lines = [
-      'HISTORICAL ACCOUNT PERFORMANCE (REAL META GRAPH API INSIGHTS FOR @theadhikarindia):',
-      `Use this real data from ${summary.analyzedPosts} analyzed post(s) to boost genres and trigger types driving the highest real Shares and Saves:`,
+      `HISTORICAL INSTAGRAM PERFORMANCE DATA (from ${summary.analyzedPosts} real @theadhikarindia posts — use this to bias toward what actually gets Reach, Shares & Saves):`,
     ];
 
     if (Array.isArray(summary.topGenres) && summary.topGenres.length > 0) {
-      lines.push(
-        '- Top Genres by Performance Score: ' +
-          summary.topGenres
-            .slice(0, 5)
-            .map(
-              (g) =>
-                `${g.genre} (score=${g.avgEngagementScore}, avgReach=${g.avgReach}, avgShares=${g.avgShares}, avgSaved=${g.avgSaved}, n=${g.posts})`
-            )
-            .join('; ')
-      );
-    }
-
-    if (Array.isArray(summary.topTriggerTypes) && summary.topTriggerTypes.length > 0) {
-      lines.push(
-        '- Top Trigger Types: ' +
-          summary.topTriggerTypes
-            .map(
-              (t) =>
-                `${t.trigger_type} (score=${t.avgEngagementScore}, avgReach=${t.avgReach}, avgShares=${t.avgShares}, avgSaved=${t.avgSaved}, n=${t.posts})`
-            )
-            .join('; ')
-      );
+      const topG = summary.topGenres
+        .filter((g) => ALLOWED_GENRES.includes(g.genre))
+        .slice(0, 5)
+        .map(
+          (g) =>
+            `${g.genre} (score=${g.avgEngagementScore}, avgReach=${g.avgReach}, avgShares=${g.avgShares}, avgSaved=${g.avgSaved}, n=${g.posts})`
+        )
+        .join('; ');
+      if (topG) lines.push(`- Pillar Performance: ${topG}`);
     }
 
     const fmt = summary.formatComparison || {};
@@ -666,10 +703,6 @@ async function loadHistoricalPerformanceBlock() {
       lines.push(`- Format Guidance: ${summary.formatInsight}`);
     }
 
-    if (summary.viralScoreCalibration?.insight) {
-      lines.push(`- Calibration Note: ${summary.viralScoreCalibration.insight}`);
-    }
-
     if (Array.isArray(summary.topPosts) && summary.topPosts.length > 0) {
       lines.push(
         '- Recent Top Winners: ' +
@@ -687,53 +720,65 @@ async function loadHistoricalPerformanceBlock() {
 }
 
 /**
- * Selects a genre-balanced round-robin candidate pool across all available RSS genre hints
- * so high-volume feeds never crowd out niche curated genres (Chess, F1, Courts, Comedians).
+ * Selects a weighted India-first candidate pool prioritized by breaking-wave heatScore
+ * (multi-source consensus + Google Trends India + freshness) across our 6 core pillars,
+ * replacing flat round-robin so niche categories can NEVER crowd out high-share Indian news.
  */
-function buildBalancedCandidatePool(articles, maxInspect) {
+function buildWeightedIndiaCandidatePool(articles, maxInspect = 50) {
   if (articles.length <= maxInspect) return articles.slice();
 
   const buckets = new Map();
   for (const article of articles) {
-    const key = article.genreHint || article.categoryHint || 'general';
+    const key = article.genreHint || 'wallet_policy';
     if (!buckets.has(key)) buckets.set(key, []);
     buckets.get(key).push(article);
   }
 
-  const keys = [...buckets.keys()];
-  const cursors = new Map(keys.map((k) => [k, 0]));
-  const pool = [];
-
-  while (pool.length < maxInspect) {
-    let addedInPass = false;
-    for (const k of keys) {
-      if (pool.length >= maxInspect) break;
-      const list = buckets.get(k);
-      const pos = cursors.get(k);
-      if (pos < list.length) {
-        pool.push(list[pos]);
-        cursors.set(k, pos + 1);
-        addedInPass = true;
-      }
-    }
-    if (!addedInPass) break;
+  // Sort each pillar bucket by breaking-wave heatScore descending
+  for (const list of buckets.values()) {
+    list.sort((a, b) => (b.heatScore || 0) - (a.heatScore || 0) || b.pubTimestamp - a.pubTimestamp);
   }
 
-  return pool;
+  const picked = [];
+  const pickedSet = new Set();
+
+  // Pass 1: fill each pillar up to its weighted India-first quota
+  for (const [pillar, quota] of PILLAR_WEIGHTED_QUOTAS) {
+    const list = buckets.get(pillar) || [];
+    const scaledQuota = Math.max(1, Math.round((quota / 50) * maxInspect));
+    for (const item of list.slice(0, scaledQuota)) {
+      if (picked.length >= maxInspect) break;
+      picked.push(item);
+      pickedSet.add(item);
+    }
+  }
+
+  // Pass 2: backfill any remaining slots with the hottest breaking stories across priority pillars
+  if (picked.length < maxInspect) {
+    const leftovers = articles
+      .filter((a) => !pickedSet.has(a))
+      .sort((a, b) => (b.heatScore || 0) - (a.heatScore || 0) || b.pubTimestamp - a.pubTimestamp);
+    for (const item of leftovers) {
+      if (picked.length >= maxInspect) break;
+      picked.push(item);
+    }
+  }
+
+  return picked;
 }
 
 /**
- * Ranks fresh, unposted RSS articles strictly within our 8 curated genres and
- * returns ONLY those passing the Achievement/Controversy & Impact quality gates
- * (viral_score >= minScore), calibrated by real historical Instagram insights.
+ * Ranks fresh, unposted RSS articles across our 6 India-first editorial pillars,
+ * weighting multi-source breaking waves, live Google Trends India matches,
+ * emotional Story-shareability, and hard consecutive-genre diversity guardrails.
  */
 export async function selectMostViralCandidates(
   articles,
-  { minScore = config.minViralScore, maxInspect = 48, recentTopics = [] } = {}
+  { minScore = config.minViralScore, maxInspect = 50, recentTopics = [], recentGenres = [] } = {}
 ) {
   requireEnv(['GEMINI_API_KEY']);
 
-  const pool = buildBalancedCandidatePool(articles, maxInspect);
+  const pool = buildWeightedIndiaCandidatePool(articles, maxInspect);
   if (pool.length === 0) return [];
 
   const ai = new GoogleGenAI({ apiKey: config.geminiApiKey });
@@ -747,10 +792,13 @@ export async function selectMostViralCandidates(
     : VIRAL_SELECTOR_INSTRUCTION;
 
   const listText = pool
-    .map(
-      (a, idx) =>
-        `[${idx}] (${a.source}${a.genreHint ? ` | hint:${a.genreHint}` : ''}) ${a.title}${a.summary ? ` — ${a.summary.slice(0, 140)}` : ''}`
-    )
+    .map((a, idx) => {
+      const badges = [];
+      if (a.sourceClusterCount >= 2) badges.push(`WAVE:${a.sourceClusterCount}x`);
+      if (a.trendingTopic) badges.push(`TRENDING:"${a.trendingTopic}"`);
+      const badgeStr = badges.length > 0 ? ` [${badges.join(' | ')}]` : '';
+      return `[${idx}] (${a.source}${a.genreHint ? ` | pillar:${a.genreHint}` : ''})${badgeStr} ${a.title}${a.summary ? ` — ${a.summary.slice(0, 140)}` : ''}`;
+    })
     .join('\n');
 
   const recentBlock =
@@ -762,9 +810,16 @@ export async function selectMostViralCandidates(
         ].join('\n')
       : '';
 
+  const lastGenre = recentGenres.length > 0 ? recentGenres[recentGenres.length - 1] : null;
+  const genreHistoryBlock =
+    recentGenres.length > 0
+      ? `RECENT PUBLISHED GENRES (oldest -> newest): ${recentGenres.join(' -> ')}\nDIVERSITY GUIDANCE: Prefer a fresh pillar different from the most recent genre ("${lastGenre}") so the feed stays varied like The Tatva India.\n`
+      : '';
+
   const prompt = [
     recentBlock,
-    `Evaluate these ${pool.length} fresh news candidates strictly against the 8 curated genres and Achievement/Controversy gates. Return ONLY top viral-worthy stories (viral_score >= ${minScore}/10) for @theadhikarindia:`,
+    genreHistoryBlock,
+    `Evaluate these ${pool.length} fresh India-first candidates using the Story-Share Test, 6 Pillars, and 4 Emotional Triggers. Return ONLY top viral-worthy stories (viral_score >= ${minScore}/10) for @theadhikarindia:`,
     '',
     listText,
   ]
@@ -797,11 +852,11 @@ export async function selectMostViralCandidates(
     if (!allowedSet.has(genre)) continue;
     if (triggerType === 'routine_noise') continue;
 
-    // Hard-enforce Achievement or Controversy gate on sports, cinema, pop culture, motorsport, and comedians
+    // Hard-enforce national_pride or outrage_debate gate on sports & entertainment
     if (
-      ACHIEVEMENT_OR_CONTROVERSY_GENRES.has(genre) &&
-      triggerType !== 'achievement' &&
-      triggerType !== 'controversy'
+      HIGH_BAR_GENRES.has(genre) &&
+      triggerType !== 'national_pride' &&
+      triggerType !== 'outrage_debate'
     ) {
       continue;
     }
@@ -816,7 +871,7 @@ export async function selectMostViralCandidates(
       ...pool[idx],
       viralScore: score,
       genre,
-      triggerType: TRIGGER_TYPES.includes(triggerType) ? triggerType : 'policy_impact',
+      triggerType: TRIGGER_TYPES.includes(triggerType) ? triggerType : 'power_shift',
       viralReason: item.reason || '',
       formatReason: item.format_reason || '',
       topicKey,
@@ -824,27 +879,71 @@ export async function selectMostViralCandidates(
     });
   }
 
+  // Deterministic genre-diversity guardrail: demote consecutive same-genre or over-represented genres
+  // behind equally strong fresh-pillar stories (without dropping them as fallback if media fails)
+  if (viralArticles.length > 1 && recentGenres.length > 0) {
+    const streakLimit = config.maxConsecutiveSameGenre || 1;
+    const recentTail = recentGenres.slice(-streakLimit);
+    const blockedConsecutiveGenre =
+      recentTail.length === streakLimit && recentTail.every((g) => g === recentTail[0])
+        ? recentTail[0]
+        : null;
+
+    const recentCounts = new Map();
+    for (const g of recentGenres.slice(-6)) {
+      recentCounts.set(g, (recentCounts.get(g) || 0) + 1);
+    }
+
+    viralArticles.sort((a, b) => {
+      const penA =
+        (blockedConsecutiveGenre && a.genre === blockedConsecutiveGenre ? 2.5 : 0) +
+        ((recentCounts.get(a.genre) || 0) >= 2 ? 1.5 : 0);
+      const penB =
+        (blockedConsecutiveGenre && b.genre === blockedConsecutiveGenre ? 2.5 : 0) +
+        ((recentCounts.get(b.genre) || 0) >= 2 ? 1.5 : 0);
+      const waveBonusA = (a.sourceClusterCount || 1) >= 2 ? 0.4 : 0;
+      const waveBonusB = (b.sourceClusterCount || 1) >= 2 ? 0.4 : 0;
+      const effA = a.viralScore + waveBonusA - penA;
+      const effB = b.viralScore + waveBonusB - penB;
+      return effB - effA;
+    });
+  }
+
   return viralArticles;
 }
 
 /**
- * Formats a raw news article into a grounded Instagram viral editorial package
- * (cover headline + highlights, carousel fact slides, Reel beats, debate CTA, and SEO caption).
+ * Formats a raw news article into a grounded, Story-shareable Instagram viral editorial package
+ * (Tatva-beating cover headline + gold highlights, 3-4 carousel slides, 2 punchy Reel beats,
+ * tight 14-17s 4-part English voiceover, binary debate CTA, and SEO caption).
  */
 export async function formatEditorialWithGemini(article) {
   requireEnv(['GEMINI_API_KEY']);
 
   const ai = new GoogleGenAI({ apiKey: config.geminiApiKey });
 
+  const waveNote =
+    article.sourceClusterCount >= 2
+      ? `Breaking Wave: Covered by ${article.sourceClusterCount} independent outlets (${(article.corroboratingSources || []).join(', ')})`
+      : '';
+  const trendNote = article.trendingTopic
+    ? `Google Trends India Spike: "${article.trendingTopic}"${article.trendTraffic ? ` (${article.trendTraffic})` : ''}`
+    : '';
+
   const basePrompt = [
     `Source Publication: ${article.source}`,
-    `Category Hint: ${article.categoryHint || 'NEWS UPDATE'}`,
+    `Pillar / Emotional Trigger: ${article.genre || article.genreHint || 'india'} / ${article.triggerType || 'power_shift'}`,
+    `Category Hint: ${article.categoryHint || 'INDIA'}`,
+    waveNote,
+    trendNote,
     `Article URL: ${article.link}`,
     `Raw Title: ${article.title}`,
     `Source Summary / Excerpt: ${article.summary || '(No additional summary provided; rely strictly on the raw title.)'}`,
     '',
-    'Generate the strict JSON viral editorial package (cover headline with highlight_words, 3-4 carousel_slides, 2 reel_beats, 3-line English reel_voiceover, binary cta_question, and viral SEO instagram_caption) following every factual grounding rule.',
-  ].join('\n');
+    'Generate the strict JSON viral editorial package (Story-shareable cover headline <= 48 chars with highlight_words, subheadline <= 76 chars, 3-4 carousel_slides, 2 punchy reel_beats, tight 4-segment 14-17s English reel_voiceover [hook, what_happened, impact, cta], binary cta_question, and viral SEO instagram_caption) following every factual grounding rule.',
+  ]
+    .filter(Boolean)
+    .join('\n');
 
   let lastResult = null;
 
@@ -852,7 +951,7 @@ export async function formatEditorialWithGemini(article) {
     const prompt =
       attempt === 1
         ? basePrompt
-        : `${basePrompt}\n\nIMPORTANT CORRECTION: Previous output was outside target limits (headline=${lastResult.headline.length} chars, max 53; subheadline=${lastResult.subheadline.length} chars, max 83; slides=${lastResult.carousel_slides.length}, need 3-4). Tighten so headline <= 53 chars, subheadline <= 83 chars, and carousel_slides has 3-4 crisp slides.`;
+        : `${basePrompt}\n\nIMPORTANT CORRECTION: Previous output was outside target limits (headline=${lastResult.headline.length} chars, max 48; subheadline=${lastResult.subheadline.length} chars, max 76; slides=${lastResult.carousel_slides.length}, need 3-4). Tighten so headline <= 48 chars, subheadline <= 76 chars, and carousel_slides has 3-4 crisp slides.`;
 
     const response = await generateWithFallback(ai, prompt);
     const parsed = parseJsonLenient(response.text);
@@ -861,12 +960,12 @@ export async function formatEditorialWithGemini(article) {
 
     if (
       normalized.headline.length > 0 &&
-      normalized.headline.length < 55 &&
+      normalized.headline.length <= 50 &&
       normalized.subheadline.length > 0 &&
-      normalized.subheadline.length < 85 &&
+      normalized.subheadline.length <= 80 &&
       normalized.carousel_slides.length >= 2 &&
       normalized.instagram_caption.length >= 250 &&
-      normalized.instagram_caption.length <= 2100
+      normalized.instagram_caption.length <= 2050
     ) {
       return normalized;
     }
@@ -876,19 +975,18 @@ export async function formatEditorialWithGemini(article) {
     );
   }
 
-  // Final safety clamp so template layouts and Instagram 2200-char limit never break
-  const clampedHeadline = smartTruncate(lastResult.headline, 53);
+  const clampedHeadline = smartTruncate(lastResult.headline, 48);
   const clampedHighlights = lastResult.highlight_words.filter((w) => clampedHeadline.includes(w));
 
   return {
     category_tag: lastResult.category_tag,
     headline: clampedHeadline,
     highlight_words: clampedHighlights,
-    subheadline: smartTruncate(lastResult.subheadline, 83),
+    subheadline: smartTruncate(lastResult.subheadline, 76),
     carousel_slides: lastResult.carousel_slides,
     cta_question: lastResult.cta_question,
     reel_beats: lastResult.reel_beats,
     reel_voiceover: lastResult.reel_voiceover,
-    instagram_caption: lastResult.instagram_caption.slice(0, 2080).trim(),
+    instagram_caption: lastResult.instagram_caption.slice(0, 2000).trim(),
   };
 }

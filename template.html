@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=1080, initial-scale=1.0" />
-  <title>The Adhikar India — Instagram News Cover Template</title>
+  <title>The Adhikar India — 4:5 High-Impact News Card</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
     rel="stylesheet"
   />
   <style>
@@ -22,7 +22,7 @@
       width: 1080px;
       height: 1350px;
       overflow: hidden;
-      background-color: #111111;
+      background-color: #0B0B0C;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
@@ -33,7 +33,7 @@
       width: 1080px;
       height: 1350px;
       overflow: hidden;
-      background-color: #141414;
+      background-color: #0E0E10;
     }
 
     /* Layer 1: Full-bleed natural news photograph */
@@ -43,68 +43,88 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center center;
+      object-position: center 22%;
       display: block;
       z-index: 1;
     }
 
-    /* Layer 2: Restrained, natural bottom scrim for text legibility only */
+    /* Layer 2: Cinema-grade bottom + top vignette for 0.5-second phone legibility */
     .gradient-overlay {
       position: absolute;
       inset: 0;
       z-index: 2;
       pointer-events: none;
-      background: linear-gradient(
-        to top,
-        rgba(12, 12, 12, 0.90) 0%,
-        rgba(12, 12, 12, 0.68) 26%,
-        rgba(12, 12, 12, 0.22) 44%,
-        rgba(12, 12, 12, 0) 60%
-      );
+      background:
+        linear-gradient(
+          to bottom,
+          rgba(8, 8, 10, 0.56) 0%,
+          rgba(8, 8, 10, 0.16) 18%,
+          rgba(8, 8, 10, 0) 34%
+        ),
+        linear-gradient(
+          to top,
+          rgba(8, 8, 10, 0.97) 0%,
+          rgba(8, 8, 10, 0.88) 25%,
+          rgba(8, 8, 10, 0.48) 44%,
+          rgba(8, 8, 10, 0) 64%
+        );
     }
 
-    /* Layer 3: Sharp flat print-style category badge (matches original brand template) */
+    /* Signature top editorial crimson bar */
+    .top-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 10px;
+      background-color: #DE1829;
+      z-index: 5;
+    }
+
+    /* Layer 3: Sharp crimson category badge */
     .category-badge {
       position: absolute;
-      top: 76px;
-      left: 84px;
+      top: 68px;
+      left: 72px;
       z-index: 4;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       min-height: 52px;
-      padding: 10px 22px;
-      background-color: #CE1827;
+      padding: 10px 24px;
+      background-color: #DE1829;
       color: #FFFFFF;
-      font-size: 26px;
-      font-weight: 700;
+      font-size: 25px;
+      font-weight: 800;
       line-height: 1;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       border-radius: 0;
       white-space: nowrap;
       max-width: 540px;
       overflow: hidden;
       text-overflow: ellipsis;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
     }
 
-    /* Layer 4: Minimal sharp-cornered top-right cue (flat matte, no glass/glow) */
+    /* Layer 4: Minimal sharp-cornered top-right cue */
     .read-more {
       position: absolute;
-      top: 76px;
-      right: 84px;
+      top: 68px;
+      right: 72px;
       min-height: 52px;
       padding: 10px 20px;
       z-index: 4;
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      background: rgba(18, 18, 18, 0.68);
+      background: rgba(12, 12, 14, 0.78);
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
       color: #FFFFFF;
-      font-size: 24px;
-      font-weight: 600;
+      font-size: 22px;
+      font-weight: 700;
       line-height: 1;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       border-radius: 0;
       white-space: nowrap;
@@ -115,16 +135,16 @@
       height: 22px;
       display: block;
       flex-shrink: 0;
-      color: #FFFFFF;
+      color: #FFD400;
     }
 
-    /* Layer 5: Clean centered editorial headline block */
+    /* Layer 5: Story-shareable high-impact centered headline block */
     .text-block {
       position: absolute;
       left: 0;
       right: 0;
-      bottom: 168px;
-      padding: 0 76px;
+      bottom: 162px;
+      padding: 0 68px;
       z-index: 4;
       text-align: center;
       display: flex;
@@ -133,54 +153,56 @@
     }
 
     .accent-rule {
-      width: 56px;
-      height: 4px;
-      background-color: #CE1827;
+      width: 72px;
+      height: 5px;
+      background-color: #FFD400;
       margin-bottom: 22px;
     }
 
     .headline {
       color: #FFFFFF;
-      font-size: 52px;
-      font-weight: 700;
-      line-height: 1.14;
-      letter-spacing: 0.015em;
+      font-size: 62px;
+      font-weight: 900;
+      line-height: 1.09;
+      letter-spacing: -0.01em;
       text-transform: uppercase;
-      max-width: 928px;
+      max-width: 944px;
       text-wrap: balance;
       display: -webkit-box;
       -webkit-box-orient: vertical;
       -webkit-line-clamp: 3;
       overflow: hidden;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.65);
     }
 
-    /* Understated editorial underline/warm-cream emphasis (zero neon glow) */
+    /* Signature electric editorial gold highlight for instant 0.5s phone scan */
     .headline .hl {
-      color: #F4E3B2;
+      color: #FFD400;
     }
 
     .subheadline {
-      margin-top: 20px;
-      color: rgba(255, 255, 255, 0.86);
-      font-size: 27px;
-      font-weight: 400;
-      line-height: 1.44;
+      margin-top: 22px;
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 29px;
+      font-weight: 500;
+      line-height: 1.38;
       letter-spacing: 0.005em;
-      max-width: 800px;
+      max-width: 840px;
       display: -webkit-box;
       -webkit-box-orient: vertical;
       -webkit-line-clamp: 2;
       overflow: hidden;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
     }
 
-    /* Layer 6: Clean flat footer bar */
+    /* Layer 6: Clean flat footer bar with subtle rule */
     .footer-bar {
       position: absolute;
-      left: 84px;
-      right: 84px;
-      bottom: 48px;
+      left: 72px;
+      right: 72px;
+      bottom: 42px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
       z-index: 4;
       display: flex;
       align-items: center;
@@ -214,21 +236,22 @@
     }
 
     .slide-dot.active {
-      width: 24px;
+      width: 26px;
       border-radius: 2px;
-      background: #FFFFFF;
+      background: #FFD400;
     }
 
     .handle {
-      color: rgba(255, 255, 255, 0.78);
+      color: rgba(255, 255, 255, 0.88);
       font-size: 22px;
-      font-weight: 500;
-      letter-spacing: 0.01em;
+      font-weight: 700;
+      letter-spacing: 0.03em;
     }
   </style>
 </head>
 <body>
   <div class="canvas" id="canvas">
+    <div class="top-bar"></div>
     <img
       id="bg-image"
       class="bg-image"
@@ -238,7 +261,7 @@
 
     <div class="gradient-overlay"></div>
 
-    <div id="category-badge" class="category-badge">NEWS UPDATE</div>
+    <div id="category-badge" class="category-badge">INDIA</div>
 
     <div id="read-more" class="read-more">
       <span id="read-more-label">Read more</span>
@@ -254,7 +277,7 @@
           id="read-more-path"
           d="M12 4V19M6 13L12 19L18 13"
           stroke="currentColor"
-          stroke-width="2.4"
+          stroke-width="2.6"
           stroke-linecap="square"
           stroke-linejoin="miter"
         />
@@ -263,8 +286,8 @@
 
     <div class="text-block">
       <div class="accent-rule"></div>
-      <h1 id="headline" class="headline">PM MODI INTERACTS WITH ALSTOM CEO MARTIN SION</h1>
-      <p id="subheadline" class="subheadline">Urging global tech giants to collaborate directly with India's youth</p>
+      <h1 id="headline" class="headline">INDIA &amp; EU SEAL HISTORIC TRADE DEAL</h1>
+      <p id="subheadline" class="subheadline">Sweeping tariff cuts set to reshape Indian exports and jobs</p>
     </div>
 
     <div class="footer-bar">
@@ -313,13 +336,13 @@
     function fitToLines(el, maxLines, minFontPx) {
       const style = window.getComputedStyle(el);
       let fontSize = parseFloat(style.fontSize);
-      const lineHeightRatio = parseFloat(style.lineHeight) / fontSize || 1.15;
+      const lineHeightRatio = parseFloat(style.lineHeight) / fontSize || 1.12;
 
       el.style.webkitLineClamp = 'unset';
       el.style.overflow = 'visible';
 
       while (fontSize > minFontPx) {
-        const maxHeight = Math.ceil(fontSize * lineHeightRatio * maxLines + 6);
+        const maxHeight = Math.ceil(fontSize * lineHeightRatio * maxLines + 8);
         if (el.scrollHeight <= maxHeight) break;
         fontSize -= 2;
         el.style.fontSize = `${fontSize}px`;
@@ -343,11 +366,11 @@
         badgeEl.textContent = String(data.category).trim().toUpperCase();
       }
       if (data.headline) {
-        headlineEl.style.fontSize = '52px';
+        headlineEl.style.fontSize = '62px';
         headlineEl.innerHTML = renderHighlightedHeadline(data.headline, data.highlightWords);
       }
       if (typeof data.subheadline === 'string') {
-        subheadlineEl.style.fontSize = '27px';
+        subheadlineEl.style.fontSize = '29px';
         subheadlineEl.textContent = data.subheadline.trim();
         subheadlineEl.style.display = data.subheadline.trim() ? '-webkit-box' : 'none';
       }
@@ -385,7 +408,7 @@
         await document.fonts.ready;
       }
 
-      fitToLines(headlineEl, 2, 36);
+      fitToLines(headlineEl, 3, 42);
       fitToLines(subheadlineEl, 2, 22);
     };
   </script>

@@ -1,7 +1,7 @@
 import Parser from 'rss-parser';
 import * as cheerio from 'cheerio';
 import sharp from 'sharp';
-import { RSS_FEEDS, config } from './config.js';
+import { GOOGLE_TRENDS_INDIA_RSS, RSS_FEEDS, config } from './config.js';
 import { assessImageCleanliness } from './aiFormatter.js';
 
 const USER_AGENT =
@@ -18,6 +18,8 @@ const parser = new Parser({
       ['media:content', 'mediaContent', { keepArray: true }],
       ['media:thumbnail', 'mediaThumbnail', { keepArray: true }],
       ['content:encoded', 'contentEncoded'],
+      ['ht:approx_traffic', 'approxTraffic'],
+      ['ht:news_item', 'trendNewsItems', { keepArray: true }],
     ],
   },
 });
@@ -34,7 +36,22 @@ const BLOCKED_IMAGE_PATTERNS = [
   /sprite/i,
   /avatar/i,
   /author[-_]/i,
+  /ads?\./i,
 ];
+
+const CLUSTER_STOP_WORDS = new Set([
+  'the', 'a', 'an', 'in', 'on', 'at', 'to', 'for', 'of', 'with', 'by', 'from',
+  'and', 'or', 'is', 'are', 'was', 'were', 'be', 'as', 'it', 'its', 'that',
+  'this', 'over', 'after', 'into', 'new', 'says', 'say', 'will', 'has', 'have',
+  'not', 'out', 'all', 'but', 'how', 'why', 'what', 'who', 'when', 'where',
+  'india', 'indian', 'govt', 'government', 'centre', 'union', 'state', 'states',
+  'minister', 'chief', 'prime', 'report', 'reports', 'today', 'live', 'updates',
+  'update', 'news', 'breaking', 'amid', 'against', 'under', 'between', 'during',
+  'about', 'their', 'there', 'could', 'would', 'should', 'national', 'public',
+  'people', 'year', 'years', 'day', 'days', 'month', 'case', 'order', 'watch',
+  'video', 'here', 'know', 'check', 'latest', 'first', 'world', 'global', 'after',
+  'before', 'more', 'most', 'says', 'said', 'gets', 'make', 'makes', 'takes',
+]);
 
 function isValidCandidateImageUrl(url) {
   if (!url || typeof url !== 'string') return false;
@@ -52,6 +69,20 @@ function cleanText(raw = '') {
     .replace(/&#39;/gi, "'")
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+function tokenizeDistinctive(text) {
+  return new Set(
+    String(text || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .split(/\s+/)
+      .filter((w) => w.length > 2 && !CLUSTER_STOP_WORDS.has(w))
+  );
+}
+
+function publisherRoot(sourceName = '') {
+  return String(sourceName || '').split(' - ')[0].trim().toLowerCase();
 }
 
 function extractRssImages(item) {
@@ -104,6 +135,151 @@ function resolveUniqueAbsoluteUrls(rawList, baseUrl) {
 }
 
 /**
+ * Fetches live Google Trends India RSS topics as non-fatal viral signal boosters.
+ */
+export async function fetchGoogleTrendsIndia() {
+  if (!config.enableGoogleTrends) return [];
+  try {
+    const feed = await parser.parseURL(GOOGLE_TRENDS_INDIA_RSS);
+    const trends = (feed.items || [])
+      .map((item) => {
+        const topic = cleanText(item.title || '');
+        const traffic = cleanText(item.approxTraffic || '');
+        const tokens = tokenizeDistinctive(topic);
+        return { topic, traffic, tokens };
+      })
+      .filter((t) => t.topic && t.tokens.size > 0);
+    if (trends.length > 0) {
+      console.log(
+        `[newsFetcher] Loaded ${trends.length} live Google Trends India signals: ${trends
+          .slice(0, 6)
+          .map((t) => `${t.topic}${t.traffic ? ` (${t.traffic})` : ''}`)
+          .join(', ')}`
+      );
+    }
+    return trends;
+  } catch (err) {
+    console.warn(`[newsFetcher] Google Trends India unavailable (non-fatal): ${err.message}`);
+    return [];
+  }
+}
+
+/**
+ * Clusters breaking stories covered across multiple independent Indian publications and matches
+ * live Google Trends India signals, computing a deterministic `heatScore` per article.
+ */
+function annotateBreakingWavesAndTrends(articles, trends = []) {
+  const now = Date.now();
+  const tokenCache = articles.map((a) => tokenizeDistinctive(a.title));
+
+  // Pre-build multi-source consensus clusters across distinct publishers
+  const clusters = articles.map((a, idx) => ({
+    publishers: new Set([publisherRoot(a.source)]),
+    sources: [a.source],
+    corroboratingLinks: [],
+    idx,
+  }));
+
+  for (let i = 0; i < articles.length; i++) {
+    const tokensA = tokenCache[i];
+    if (tokensA.size < 2) continue;
+    const pubA = publisherRoot(articles[i].source);
+
+    for (let j = i + 1; j < articles.length; j++) {
+      const pubB = publisherRoot(articles[j].source);
+      if (pubA === pubB) continue;
+
+      const tokensB = tokenCache[j];
+      if (tokensB.size < 2) continue;
+
+      let shared = 0;
+      let hasLongAnchor = false;
+      for (const tok of tokensA) {
+        if (tokensB.has(tok)) {
+          shared++;
+          if (tok.length >= 8) hasLongAnchor = true;
+        }
+      }
+
+      const union = tokensA.size + tokensB.size - shared;
+      const jaccard = union > 0 ? shared / union : 0;
+
+      if (shared >= 3 || (shared >= 2 && (jaccard >= 0.28 || hasLongAnchor))) {
+        if (!clusters[i].publishers.has(pubB)) {
+          clusters[i].publishers.add(pubB);
+          clusters[i].sources.push(articles[j].source);
+          if (clusters[i].corroboratingLinks.length < 3) {
+            clusters[i].corroboratingLinks.push(articles[j].link);
+          }
+        }
+        if (!clusters[j].publishers.has(pubA)) {
+          clusters[j].publishers.add(pubA);
+          clusters[j].sources.push(articles[i].source);
+          if (clusters[j].corroboratingLinks.length < 3) {
+            clusters[j].corroboratingLinks.push(articles[i].link);
+          }
+        }
+      }
+    }
+  }
+
+  let waveStories = 0;
+  let trendMatches = 0;
+
+  const annotated = articles.map((article, idx) => {
+    const titleLower = article.title.toLowerCase();
+    const titleTokens = tokenCache[idx];
+    const c = clusters[idx];
+    const sourceClusterCount = c.publishers.size;
+    if (sourceClusterCount >= 2) waveStories++;
+
+    // Match against live Google Trends India queries
+    let matchedTrend = null;
+    for (const trend of trends) {
+      const phrase = trend.topic.toLowerCase();
+      if (phrase.length >= 4 && titleLower.includes(phrase)) {
+        matchedTrend = trend;
+        break;
+      }
+      if (trend.tokens.size >= 2) {
+        let overlap = 0;
+        for (const tok of trend.tokens) {
+          if (titleTokens.has(tok)) overlap++;
+        }
+        if (overlap >= 2 && overlap / trend.tokens.size >= 0.66) {
+          matchedTrend = trend;
+          break;
+        }
+      }
+    }
+    if (matchedTrend) trendMatches++;
+
+    // Freshness score (0..40, decays cleanly over 24h)
+    const ageHours = Math.max(0, (now - article.pubTimestamp) / (1000 * 60 * 60));
+    const freshnessScore = Math.max(0, 40 - ageHours * 1.6);
+    const waveScore = Math.min(45, (sourceClusterCount - 1) * 18);
+    const trendScore = matchedTrend ? 24 : 0;
+    const photoBonus = article.photoQualityPriority === 1 ? 3 : 0;
+
+    return {
+      ...article,
+      sourceClusterCount,
+      corroboratingSources: c.sources.slice(0, 5),
+      corroboratingLinks: c.corroboratingLinks,
+      trendingTopic: matchedTrend ? matchedTrend.topic : null,
+      trendTraffic: matchedTrend ? matchedTrend.traffic : null,
+      heatScore: Number((freshnessScore + waveScore + trendScore + photoBonus).toFixed(1)),
+    };
+  });
+
+  console.log(
+    `[newsFetcher] Breaking wave detector: ${waveStories} multi-source articles, ${trendMatches} Google Trends India matches.`
+  );
+
+  return annotated.sort((a, b) => b.heatScore - a.heatScore || b.pubTimestamp - a.pubTimestamp);
+}
+
+/**
  * Fetches an article page to extract multiple high-resolution candidate photos
  * (og:image, JSON-LD, and clean in-article <figure>/<img> photos) plus fuller paragraph context.
  */
@@ -136,7 +312,6 @@ async function enrichFromArticlePage(articleUrl) {
       $('link[rel="image_src"]').attr('href'),
     ];
 
-    // Inspect JSON-LD NewsArticle images
     $('script[type="application/ld+json"]').each((_, el) => {
       try {
         const json = JSON.parse($(el).text());
@@ -158,7 +333,6 @@ async function enrichFromArticlePage(articleUrl) {
       }
     });
 
-    // Also harvest clean in-article photos (great fallback when og:image has baked-in headline text!)
     $('article figure img, article img, .story-element-image img, .custom-caption img, main figure img').each((_, el) => {
       const src =
         $(el).attr('data-src') ||
@@ -186,14 +360,14 @@ async function enrichFromArticlePage(articleUrl) {
         text.length >= 55 &&
         !boilerplateRe.test(text) &&
         !seenParagraphs.has(text) &&
-        paragraphs.length < 9
+        paragraphs.length < 10
       ) {
         seenParagraphs.add(text);
         paragraphs.push(text);
       }
     });
 
-    const excerpt = [ogDescription, ...paragraphs].filter(Boolean).join('\n\n').slice(0, 3800);
+    const excerpt = [ogDescription, ...paragraphs].filter(Boolean).join('\n\n').slice(0, 4200);
 
     return { resolvedUrl: finalUrl, imageCandidates, excerpt };
   } catch {
@@ -234,7 +408,6 @@ async function downloadAndVerifyHighResImage(imageUrl) {
       return null;
     }
 
-    // Normalize to clean high-quality JPEG buffer so Chromium & FFmpeg always handle WebP/AVIF/CMYK cleanly
     const normalizedJpeg = await sharp(buf)
       .rotate()
       .jpeg({ quality: 92, mozjpeg: true })
@@ -247,6 +420,7 @@ async function downloadAndVerifyHighResImage(imageUrl) {
       dataUri: `data:image/jpeg;base64,${normalizedJpeg.toString('base64')}`,
       width: meta.width,
       height: meta.height,
+      byteSize: normalizedJpeg.length,
     };
   } catch {
     return null;
@@ -263,64 +437,77 @@ function isPrimarilyEnglish(text) {
 }
 
 /**
- * Fetches latest Indian national/policy/economy news articles across configured RSS feeds.
+ * Fetches latest India-first news articles across curated RSS feeds, enriches them with
+ * live Google Trends India signals and multi-source breaking wave consensus scores.
  */
 export async function fetchLatestNews({ maxAgeHours = config.maxArticleAgeHours } = {}) {
-  const cutoffMs = Date.now() - maxAgeHours * 60 * 60 * 1000;
-  const fallbackNoDateMs = Date.now() - 12 * 60 * 60 * 1000;
+  const primaryCutoffMs = Date.now() - maxAgeHours * 60 * 60 * 1000;
+  const extendedCutoffMs = Date.now() - Math.max(maxAgeHours, 36) * 60 * 60 * 1000;
+  const fallbackNoDateMs = Date.now() - 8 * 60 * 60 * 1000;
 
-  const feedResults = await Promise.allSettled(
-    RSS_FEEDS.map(async (feed) => {
-      const parsed = await parser.parseURL(feed.url);
-      return (parsed.items || []).slice(0, 12).map((item) => {
-        const rawDate = item.isoDate || item.pubDate;
-        const parsedTime = rawDate ? Date.parse(rawDate) : Number.NaN;
-        const rssImages = extractRssImages(item);
-        return {
-          title: cleanText(item.title || ''),
-          summary: cleanText(item.contentSnippet || item.content || item.summary || ''),
-          link: (item.link || '').trim(),
-          source: feed.name,
-          categoryHint: feed.categoryHint,
-          genreHint: feed.genreHint || null,
-          photoQualityPriority: feed.photoQualityPriority || 2,
-          pubTimestamp: Number.isNaN(parsedTime) ? fallbackNoDateMs : parsedTime,
-          rssImage: rssImages[0] || null,
-          rssImages,
-        };
-      });
-    })
-  );
+  const [trends, ...feedResults] = await Promise.all([
+    fetchGoogleTrendsIndia(),
+    ...RSS_FEEDS.map((feed) =>
+      parser
+        .parseURL(feed.url)
+        .then((parsed) => ({
+          status: 'fulfilled',
+          feed,
+          items: (parsed.items || []).slice(0, 12).map((item) => {
+            const rawDate = item.isoDate || item.pubDate;
+            const parsedTime = rawDate ? Date.parse(rawDate) : Number.NaN;
+            const rssImages = extractRssImages(item);
+            return {
+              title: cleanText(item.title || ''),
+              summary: cleanText(item.contentSnippet || item.content || item.summary || ''),
+              link: (item.link || '').trim(),
+              source: feed.name,
+              categoryHint: feed.categoryHint,
+              genreHint: feed.genreHint || null,
+              photoQualityPriority: feed.photoQualityPriority || 2,
+              pubTimestamp: Number.isNaN(parsedTime) ? fallbackNoDateMs : parsedTime,
+              rssImage: rssImages[0] || null,
+              rssImages,
+            };
+          }),
+        }))
+        .catch((reason) => ({ status: 'rejected', feed, reason }))
+    ),
+  ]);
 
   const rawArticles = [];
   let succeededFeeds = 0;
-  for (let i = 0; i < feedResults.length; i++) {
-    const result = feedResults[i];
+  for (const result of feedResults) {
     if (result.status === 'fulfilled') {
       succeededFeeds++;
-      rawArticles.push(...result.value);
+      rawArticles.push(...result.items);
     } else {
       const reasonMsg = result.reason?.message || String(result.reason);
-      // Google News often returns 429 on shared cloud runner IPs; log cleanly as non-fatal
-      console.warn(`[newsFetcher] Feed skipped (${RSS_FEEDS[i].name}): ${reasonMsg}`);
+      console.warn(`[newsFetcher] Feed skipped (${result.feed.name}): ${reasonMsg}`);
     }
   }
 
-  const freshArticles = rawArticles
-    .filter((a) => a.title && a.link && isPrimarilyEnglish(a.title) && a.pubTimestamp >= cutoffMs)
-    .sort((a, b) => b.pubTimestamp - a.pubTimestamp);
+  const englishArticles = rawArticles.filter((a) => a.title && a.link && isPrimarilyEnglish(a.title));
+  let freshArticles = englishArticles.filter((a) => a.pubTimestamp >= primaryCutoffMs);
+
+  // Graceful fallback to 36h window only if overnight news volume is unusually sparse
+  if (freshArticles.length < 25) {
+    freshArticles = englishArticles.filter((a) => a.pubTimestamp >= extendedCutoffMs);
+  }
 
   console.log(
     `[newsFetcher] Collected ${freshArticles.length} fresh English articles across ${succeededFeeds}/${RSS_FEEDS.length} active feeds.`
   );
-  return freshArticles;
+
+  return annotateBreakingWavesAndTrends(freshArticles, trends);
 }
 
 /**
- * Resolves a verified, clean (no baked-in headline text / garbled AI text) high-res image
- * and fuller factual excerpt for a candidate article.
+ * Resolves up to `maxImages` (default 3) verified, clean high-res photos (harvesting both
+ * primary article photos and corroborating wave sibling photos for multi-cut Reels!)
+ * plus fuller factual excerpt context.
  */
-export async function hydrateArticleMedia(article) {
+export async function hydrateArticleMedia(article, { maxImages = 3 } = {}) {
   const enriched = await enrichFromArticlePage(article.link);
   const candidateUrls = [
     ...enriched.imageCandidates,
@@ -328,13 +515,42 @@ export async function hydrateArticleMedia(article) {
     article.rssImage,
   ].filter(Boolean);
 
-  const uniqueUrls = [...new Set(candidateUrls)].slice(0, 5);
+  // If this story is a multi-source wave, also harvest clean hero photos from up to 2 sibling outlets
+  // so fast-cut Reels can switch between genuinely different real editorial photos of the same event.
+  const siblingExcerpts = [];
+  if (Array.isArray(article.corroboratingLinks) && article.corroboratingLinks.length > 0) {
+    const siblingResults = await Promise.allSettled(
+      article.corroboratingLinks.slice(0, 2).map((u) => enrichFromArticlePage(u))
+    );
+    for (const res of siblingResults) {
+      if (res.status === 'fulfilled' && res.value) {
+        if (res.value.imageCandidates?.length > 0) {
+          candidateUrls.push(res.value.imageCandidates[0]);
+        }
+        if (res.value.excerpt && res.value.excerpt.length > 140) {
+          siblingExcerpts.push(res.value.excerpt.slice(0, 700));
+        }
+      }
+    }
+  }
 
-  let selectedImage = null;
+  const uniqueUrls = [...new Set(candidateUrls)].slice(0, 7);
+  const selectedImages = [];
+  const seenByteSizes = new Set();
 
   for (const imgUrl of uniqueUrls) {
+    if (selectedImages.length >= maxImages) break;
+
     const downloaded = await downloadAndVerifyHighResImage(imgUrl);
     if (!downloaded) continue;
+
+    // Require razor-sharp resolution for secondary Reel B-roll cuts so they never look soft when zoomed 9:16
+    if (selectedImages.length > 0 && (downloaded.width < 750 || downloaded.height < 420)) {
+      continue;
+    }
+
+    // Skip near-identical duplicate re-crops/mirrors
+    if (seenByteSizes.has(downloaded.byteSize)) continue;
 
     if (config.enableVisionQa) {
       const qa = await assessImageCleanliness(downloaded.buffer, downloaded.mimeType);
@@ -342,26 +558,31 @@ export async function hydrateArticleMedia(article) {
         console.log(`[newsFetcher] Rejected cluttered/text-overlay image (${qa.reason}): ${imgUrl.slice(0, 90)}`);
         continue;
       }
-      console.log(`[newsFetcher] Vision QA passed (${qa.reason || 'clean photo'}).`);
+      console.log(`[newsFetcher] Vision QA passed #${selectedImages.length + 1} (${qa.reason || 'clean photo'}).`);
     }
 
-    selectedImage = downloaded;
-    break;
+    seenByteSizes.add(downloaded.byteSize);
+    selectedImages.push(downloaded);
   }
 
-  if (!selectedImage) {
+  if (selectedImages.length === 0) {
     return null;
   }
+
+  const primary = selectedImages[0];
+  const baseExcerpt =
+    enriched.excerpt && enriched.excerpt.length > article.summary.length
+      ? enriched.excerpt
+      : article.summary;
+  const mergedSummary = [baseExcerpt, ...siblingExcerpts].filter(Boolean).join('\n\n').slice(0, 4400);
 
   return {
     ...article,
     link: enriched.resolvedUrl || article.link,
-    imageUrl: selectedImage.url,
-    imageDataUri: selectedImage.dataUri,
-    imageBuffer: selectedImage.buffer,
-    summary:
-      enriched.excerpt && enriched.excerpt.length > article.summary.length
-        ? enriched.excerpt
-        : article.summary,
+    imageUrl: primary.url,
+    imageDataUri: primary.dataUri,
+    imageBuffer: primary.buffer,
+    images: selectedImages,
+    summary: mergedSummary,
   };
 }

@@ -371,6 +371,8 @@ export async function renderReelOverlays({
         headline: editorial.headline,
         highlightWords: editorial.highlight_words || [],
         subheadline: editorial.subheadline,
+        stepIndex: 1,
+        totalSteps,
         logoUrl: logoDataUri,
       }
     );

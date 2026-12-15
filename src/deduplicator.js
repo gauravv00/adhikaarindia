@@ -142,7 +142,7 @@ export function getLastPublishedFormat(store) {
 
 /**
  * Returns the formats of the last N published posts (most recent last)
- * so smart format selection can enforce the max-3-consecutive guardrail.
+ * so smart format selection can enforce consecutive streak guardrails.
  */
 export function getRecentPublishedFormats(store, limit = 3) {
   const entries = store?.posted || [];
@@ -153,6 +153,23 @@ export function getRecentPublishedFormats(store, limit = 3) {
     }
   }
   return formats.reverse();
+}
+
+/**
+ * Returns the genres of the last N published posts (most recent last)
+ * so the editorial selector enforces pillar diversity and never spams one niche.
+ */
+export function getRecentPublishedGenres(store, limit = 6) {
+  const entries = store?.posted || [];
+  const genres = [];
+  for (let i = entries.length - 1; i >= 0 && genres.length < limit; i--) {
+    if (entries[i].status === 'published' || !entries[i].status) {
+      if (entries[i].genre) {
+        genres.push(entries[i].genre);
+      }
+    }
+  }
+  return genres.reverse();
 }
 
 export function isDuplicateArticle(
