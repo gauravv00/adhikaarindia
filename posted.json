@@ -1206,6 +1206,22 @@
       "status": "published",
       "instagramMediaId": "18084901034386921",
       "postedAt": "2026-12-14T15:04:00.926Z"
+    },
+    {
+      "url": "https://www.thehindu.com/business/Economy/retail-inflation-rises-to-617-in-november/article71813746.ece",
+      "normalizedUrl": "thehindu.com/business/Economy/retail-inflation-rises-to-617-in-november/article71813746.ece",
+      "title": "Retail inflation continues rising, hits 25-month high of 6.2% in November 2026",
+      "headline": "IS INFLATION HITTING 6.17% SQUEEZING YOUR WALLET?",
+      "source": "The Hindu - National",
+      "format": "reel",
+      "genre": "government_governance",
+      "triggerType": "policy_impact",
+      "viralScore": 8,
+      "formatReason": "Reel delivers immediate public awareness and high engagement on cost-of-living news.",
+      "topicKey": "retail-inflation-surge",
+      "status": "published",
+      "instagramMediaId": "18111696347311161",
+      "postedAt": "2026-12-15T03:03:54.672Z"
     }
   ]
 }
