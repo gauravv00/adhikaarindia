@@ -1222,6 +1222,22 @@
       "status": "published",
       "instagramMediaId": "18111696347311161",
       "postedAt": "2026-12-15T03:03:54.672Z"
+    },
+    {
+      "url": "https://www.bbc.co.uk/sport/formula1/articles/c6zxvznrkvpko?at_medium=RSS&at_campaign=rss",
+      "normalizedUrl": "bbc.co.uk/sport/formula1/articles/c6zxvznrkvpko?at_medium=RSS&at_campaign=rss",
+      "title": "Aston Martin ditch sponsor that supplies Israeli army",
+      "headline": "ASTON MARTIN DROPS ISRAELI ARMY DRONE SPONSOR",
+      "source": "BBC Sport - Formula 1",
+      "format": "reel",
+      "genre": "motorsport",
+      "triggerType": "controversy",
+      "viralScore": 8,
+      "formatReason": "Geopolitical controversies involving F1 teams trigger high comment debates and shares.",
+      "topicKey": "aston-martin-israel-sponsor",
+      "status": "published",
+      "instagramMediaId": "18142213972778949",
+      "postedAt": "2026-12-15T08:03:57.808Z"
     }
   ]
 }
