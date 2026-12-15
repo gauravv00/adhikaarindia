@@ -189,6 +189,30 @@ export function getMinutesSinceLastPublish(store) {
   return Infinity;
 }
 
+/**
+ * Returns stats on recent breaking news posts (count in last 24h & minutes since last breaking post)
+ * so the automated Breaking Radar stays ultra-high-signal and never spams followers.
+ */
+export function getBreakingPublishStats(store, windowHours = 24) {
+  const cutoffMs = Date.now() - windowHours * 60 * 60 * 1000;
+  const entries = store?.posted || [];
+  let countInWindow = 0;
+  let lastBreakingTs = 0;
+
+  for (const entry of entries) {
+    if (!entry.isBreaking) continue;
+    if (entry.status && entry.status !== 'published') continue;
+    const ts = entry.postedAt ? Date.parse(entry.postedAt) : 0;
+    if (ts >= cutoffMs) countInWindow++;
+    if (ts > lastBreakingTs) lastBreakingTs = ts;
+  }
+
+  return {
+    countInWindow,
+    minutesSinceLastBreaking: lastBreakingTs > 0 ? (Date.now() - lastBreakingTs) / (1000 * 60) : Infinity,
+  };
+}
+
 export function isDuplicateArticle(
   article,
   store,
@@ -261,6 +285,10 @@ export async function recordArticle(store, record, filePath = config.postedFile)
     ...(record.triggerType ? { triggerType: record.triggerType } : {}),
     ...(Number.isFinite(Number(record.viralScore)) ? { viralScore: Number(record.viralScore) } : {}),
     ...(record.formatReason ? { formatReason: record.formatReason } : {}),
+    ...(record.isBreaking ? { isBreaking: true } : {}),
+    ...(Number.isFinite(Number(record.waveOutlets)) && Number(record.waveOutlets) >= 2
+      ? { waveOutlets: Number(record.waveOutlets) }
+      : {}),
     topicKey: normalizeTopicKey(record.topicKey),
     status: record.status || 'published',
     instagramMediaId: record.instagramMediaId || null,

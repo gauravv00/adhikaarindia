@@ -252,6 +252,15 @@ export const config = {
   topicCooldownHours: Number(process.env.TOPIC_COOLDOWN_HOURS || 24),
   minPostIntervalMinutes: Number(process.env.MIN_POST_INTERVAL_MINUTES || 110),
   maxConsecutiveSameGenre: Math.max(1, Number(process.env.MAX_CONSECUTIVE_SAME_GENRE) || 1),
+  // Breaking News Radar settings (zero-Gemini-cost fast watcher)
+  breakingMaxAgeMinutes: Number(process.env.BREAKING_MAX_AGE_MINUTES || 90),
+  breakingMinOutlets: Math.max(2, Number(process.env.BREAKING_MIN_OUTLETS) || 4),
+  breakingMinTrendTraffic: Number(process.env.BREAKING_MIN_TREND_TRAFFIC || 20000),
+  maxBreakingPerDay: Math.max(1, Number(process.env.MAX_BREAKING_PER_DAY) || 2),
+  minBreakingIntervalMinutes: Number(process.env.MIN_BREAKING_INTERVAL_MINUTES || 180),
+  minAnyPostBeforeBreakingMinutes: Number(process.env.MIN_ANY_POST_BEFORE_BREAKING_MINUTES || 25),
+  breakingMinViralScore: Number(process.env.BREAKING_MIN_VIRAL_SCORE || 8),
+  breakingPostFormat: (process.env.BREAKING_POST_FORMAT || 'image').toLowerCase(), // image | reel | carousel
   enableVisionQa: process.env.ENABLE_VISION_QA !== 'false',
   postFormat: (process.env.POST_FORMAT || 'auto').toLowerCase(), // auto | carousel | reel | image
   maxConsecutiveCarousels: Math.max(1, Number(process.env.MAX_CONSECUTIVE_CAROUSELS) || 1),

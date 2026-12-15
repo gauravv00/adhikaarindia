@@ -440,7 +440,10 @@ function isPrimarilyEnglish(text) {
  * Fetches latest India-first news articles across curated RSS feeds, enriches them with
  * live Google Trends India signals and multi-source breaking wave consensus scores.
  */
-export async function fetchLatestNews({ maxAgeHours = config.maxArticleAgeHours } = {}) {
+export async function fetchLatestNews({
+  maxAgeHours = config.maxArticleAgeHours,
+  allowExtendedFallback = true,
+} = {}) {
   const primaryCutoffMs = Date.now() - maxAgeHours * 60 * 60 * 1000;
   const extendedCutoffMs = Date.now() - Math.max(maxAgeHours, 36) * 60 * 60 * 1000;
   const fallbackNoDateMs = Date.now() - 8 * 60 * 60 * 1000;
@@ -491,7 +494,7 @@ export async function fetchLatestNews({ maxAgeHours = config.maxArticleAgeHours 
   let freshArticles = englishArticles.filter((a) => a.pubTimestamp >= primaryCutoffMs);
 
   // Graceful fallback to 36h window only if overnight news volume is unusually sparse
-  if (freshArticles.length < 25) {
+  if (allowExtendedFallback && freshArticles.length < 25) {
     freshArticles = englishArticles.filter((a) => a.pubTimestamp >= extendedCutoffMs);
   }
 
