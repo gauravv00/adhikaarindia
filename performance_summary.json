@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-14T16:03:16.283Z",
-  "totalPublished": 49,
-  "analyzedPosts": 41,
+  "generatedAt": "2026-12-15T20:41:35.977Z",
+  "totalPublished": 52,
+  "analyzedPosts": 44,
   "minQualifiedReach": 25,
   "minReliableReach": 50,
   "scoringFormula": "rate = ((shares*4 + saved*3 + comments*2 + likes) / max(reach, 50) * 100) * min(1, reach/50); score = rate + (reach >= 25 ? log10(reach/10) : 0)",
-  "formatInsight": "Reels strongly dominate discovery (207.38 avg reach, ~108.58x vs Carousels at 1.91 avg reach; score 2.06 vs 0). Default to \"reel\" and reserve \"carousel\" only for rare high-save multi-point explainers.",
+  "formatInsight": "Reels strongly dominate discovery (219.11 avg reach, ~119.73x vs Carousels at 1.83 avg reach; score 2.05 vs 0). Default to \"reel\" and reserve \"carousel\" only for rare high-save multi-point explainers.",
   "topGenres": [
     {
       "genre": "sports_strategy",
@@ -32,15 +32,27 @@
       "avgComments": 0
     },
     {
+      "genre": "motorsport",
+      "posts": 5,
+      "qualifiedPosts": 3,
+      "avgEngagementScore": 1.01,
+      "avgEngagementRate": 0.25,
+      "avgReach": 147,
+      "avgShares": 0.2,
+      "avgSaved": 0,
+      "avgLikes": 0.6,
+      "avgComments": 0
+    },
+    {
       "genre": "science_innovation",
-      "posts": 2,
+      "posts": 3,
       "qualifiedPosts": 1,
-      "avgEngagementScore": 1.24,
-      "avgEngagementRate": 0.86,
-      "avgReach": 29.5,
+      "avgEngagementScore": 0.83,
+      "avgEngagementRate": 0.57,
+      "avgReach": 20,
       "avgShares": 0,
       "avgSaved": 0,
-      "avgLikes": 0.5,
+      "avgLikes": 0.33,
       "avgComments": 0
     },
     {
@@ -56,24 +68,12 @@
       "avgComments": 0
     },
     {
-      "genre": "motorsport",
-      "posts": 4,
-      "qualifiedPosts": 2,
-      "avgEngagementScore": 0.54,
-      "avgEngagementRate": 0.01,
-      "avgReach": 57.25,
-      "avgShares": 0,
-      "avgSaved": 0,
-      "avgLikes": 0.25,
-      "avgComments": 0
-    },
-    {
       "genre": "law_judiciary",
-      "posts": 1,
-      "qualifiedPosts": 0,
-      "avgEngagementScore": 0,
+      "posts": 2,
+      "qualifiedPosts": 1,
+      "avgEngagementScore": 0.54,
       "avgEngagementRate": 0,
-      "avgReach": 1,
+      "avgReach": 60.5,
       "avgShares": 0,
       "avgSaved": 0,
       "avgLikes": 0,
@@ -82,27 +82,15 @@
   ],
   "topTriggerTypes": [
     {
-      "trigger_type": "policy_impact",
-      "posts": 5,
-      "qualifiedPosts": 3,
-      "avgEngagementScore": 1.38,
-      "avgEngagementRate": 0.5,
-      "avgReach": 263.2,
-      "avgShares": 0,
-      "avgSaved": 0.2,
-      "avgLikes": 1.8,
-      "avgComments": 0
-    },
-    {
       "trigger_type": "controversy",
-      "posts": 8,
-      "qualifiedPosts": 6,
-      "avgEngagementScore": 1.36,
-      "avgEngagementRate": 0.54,
-      "avgReach": 109.25,
-      "avgShares": 0,
+      "posts": 9,
+      "qualifiedPosts": 7,
+      "avgEngagementScore": 1.53,
+      "avgEngagementRate": 0.62,
+      "avgReach": 153.33,
+      "avgShares": 0.11,
       "avgSaved": 0,
-      "avgLikes": 0.5,
+      "avgLikes": 0.67,
       "avgComments": 0
     },
     {
@@ -116,29 +104,41 @@
       "avgSaved": 0,
       "avgLikes": 1.33,
       "avgComments": 0
+    },
+    {
+      "trigger_type": "policy_impact",
+      "posts": 7,
+      "qualifiedPosts": 4,
+      "avgEngagementScore": 1.14,
+      "avgEngagementRate": 0.36,
+      "avgReach": 205.29,
+      "avgShares": 0,
+      "avgSaved": 0.14,
+      "avgLikes": 1.29,
+      "avgComments": 0
     }
   ],
   "formatComparison": {
     "reel": {
-      "posts": 16,
-      "qualifiedPosts": 16,
-      "avgReach": 207.38,
+      "posts": 18,
+      "qualifiedPosts": 18,
+      "avgReach": 219.11,
       "avgSaved": 0.06,
-      "avgShares": 0,
-      "avgLikes": 1.56,
+      "avgShares": 0.06,
+      "avgLikes": 1.5,
       "avgComments": 0,
-      "avgEngagementRate": 0.9,
-      "avgEngagementScore": 2.06,
-      "avgPlays": 248.81,
-      "avgWatchTimeMs": 5100.5
+      "avgEngagementRate": 0.87,
+      "avgEngagementScore": 2.05,
+      "avgPlays": 259.56,
+      "avgWatchTimeMs": 4993.61
     },
     "carousel": {
-      "posts": 11,
+      "posts": 12,
       "qualifiedPosts": 0,
-      "avgReach": 1.91,
+      "avgReach": 1.83,
       "avgSaved": 0,
       "avgShares": 0,
-      "avgLikes": 0.09,
+      "avgLikes": 0.08,
       "avgComments": 0,
       "avgEngagementRate": 0,
       "avgEngagementScore": 0
@@ -156,27 +156,27 @@
     }
   },
   "viralScoreCalibration": {
-    "calibratedPosts": 10,
-    "excludedLowReachPosts": 6,
-    "pearsonCorrelation": 0.41,
-    "highScoreAvgEngagement": 2.69,
-    "midScoreAvgEngagement": 1.81,
+    "calibratedPosts": 12,
+    "excludedLowReachPosts": 7,
+    "pearsonCorrelation": 0.44,
+    "highScoreAvgEngagement": 2.73,
+    "midScoreAvgEngagement": 1.71,
     "byPredictedScore": [
       {
         "viralScore": 9,
-        "posts": 4,
-        "avgEngagementScore": 2.69,
-        "avgEngagementRate": 1.56,
-        "avgReach": 140.75,
-        "avgShares": 0,
+        "posts": 5,
+        "avgEngagementScore": 2.73,
+        "avgEngagementRate": 1.49,
+        "avgReach": 213.8,
+        "avgShares": 0.2,
         "avgSaved": 0
       },
       {
         "viralScore": 8,
-        "posts": 3,
-        "avgEngagementScore": 1.83,
-        "avgEngagementRate": 0.87,
-        "avgReach": 95.33,
+        "posts": 4,
+        "avgEngagementScore": 1.64,
+        "avgEngagementRate": 0.65,
+        "avgReach": 101.5,
         "avgShares": 0,
         "avgSaved": 0
       },
@@ -190,7 +190,7 @@
         "avgSaved": 0.33
       }
     ],
-    "insight": "Well-calibrated on reach-qualified posts: 9-10 picks average 2.69 score vs 1.81 for 7-8 picks (r=0.41) (6 low-reach post(s) excluded)."
+    "insight": "Well-calibrated on reach-qualified posts: 9-10 picks average 2.73 score vs 1.71 for 7-8 picks (r=0.44) (7 low-reach post(s) excluded)."
   },
   "topPosts": [
     {
@@ -224,6 +224,21 @@
       "postedAt": "2026-12-13T03:02:49.322Z"
     },
     {
+      "headline": "FREDERIC VASSEUR QUITS AS FERRARI TEAM PRINCIPAL",
+      "format": "reel",
+      "genre": "motorsport",
+      "triggerType": "controversy",
+      "viralScore": 9,
+      "reach": 506,
+      "saved": 0,
+      "shares": 1,
+      "likes": 2,
+      "comments": 0,
+      "engagement_rate": 1.19,
+      "engagement_score": 2.89,
+      "postedAt": "2026-12-14T15:04:00.926Z"
+    },
+    {
       "headline": "FIVE-STAR MEALS COMING TO VANDE BHARAT TRAINS",
       "format": "reel",
       "genre": "unclassified",
@@ -252,21 +267,6 @@
       "engagement_rate": 1.08,
       "engagement_score": 2.82,
       "postedAt": "2026-12-07T08:03:06.682Z"
-    },
-    {
-      "headline": "SRI LANKA CHIEF TO BE INDIA'S 2027 R-DAY GUEST",
-      "format": "reel",
-      "genre": "government_governance",
-      "triggerType": "policy_impact",
-      "viralScore": 7,
-      "reach": 972,
-      "saved": 1,
-      "shares": 0,
-      "likes": 5,
-      "comments": 0,
-      "engagement_rate": 0.82,
-      "engagement_score": 2.81,
-      "postedAt": "2026-12-13T08:04:19.759Z"
     }
   ]
 }
