@@ -1238,6 +1238,22 @@
       "status": "published",
       "instagramMediaId": "18142213972778949",
       "postedAt": "2026-12-15T08:03:57.808Z"
+    },
+    {
+      "url": "https://www.bbc.co.uk/sport/formula1/articles/cq0l3dnrw3ngo?at_medium=RSS&at_campaign=rss",
+      "normalizedUrl": "bbc.co.uk/sport/formula1/articles/cq0l3dnrw3ngo?at_medium=RSS&at_campaign=rss",
+      "title": "Verstappen race engineer Lambiase to join McLaren in July",
+      "headline": "VERSTAPPEN'S EX-ENGINEER LANDS AT MCLAREN EARLY",
+      "source": "BBC Sport - Formula 1",
+      "format": "reel",
+      "genre": "motorsport",
+      "triggerType": "controversy",
+      "viralScore": 8,
+      "formatReason": "High-profile F1 paddock moves and team rivalry drama drive instant shares.",
+      "topicKey": "mclaren-verstappen-engineer",
+      "status": "published",
+      "instagramMediaId": "18135041011871265",
+      "postedAt": "2026-12-15T18:09:23.047Z"
     }
   ]
 }
