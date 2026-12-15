@@ -10,6 +10,7 @@ import {
   getRecentTopics,
   getRecentPublishedFormats,
   getRecentPublishedGenres,
+  getMinutesSinceLastPublish,
 } from './src/deduplicator.js';
 import { formatEditorialWithGemini, selectMostViralCandidates } from './src/aiFormatter.js';
 import { renderPost, renderCarousel } from './src/renderer.js';
@@ -22,6 +23,7 @@ function parseArgs(argv) {
     auto: argv.includes('--auto'),
     dryRun: argv.includes('--dry-run'),
     renderOnly: argv.includes('--render-only'),
+    force: argv.includes('--force') || process.env.FORCE_PUBLISH === 'true',
     maxPosts: config.maxPostsPerRun,
     format: config.postFormat,
   };
@@ -281,6 +283,18 @@ async function runPipeline(flags) {
 
   await fs.mkdir(config.outputDir, { recursive: true });
   const store = await loadPostedStore();
+
+  // Prevent accidental double-posting if both GitHub schedule & external cron-job.org fire close together
+  if (flags.auto && !flags.renderOnly && !flags.force && config.minPostIntervalMinutes > 0) {
+    const minsAgo = getMinutesSinceLastPublish(store);
+    if (minsAgo < config.minPostIntervalMinutes) {
+      console.log(
+        `[pipeline] Skipping auto run: last post was ${Math.round(minsAgo)} min ago (minimum spacing is ${config.minPostIntervalMinutes} min). Pass --force to override.`
+      );
+      return;
+    }
+  }
+
   const candidates = await fetchLatestNews();
 
   if (candidates.length === 0) {

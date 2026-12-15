@@ -172,6 +172,23 @@ export function getRecentPublishedGenres(store, limit = 6) {
   return genres.reverse();
 }
 
+/**
+ * Returns minutes elapsed since the most recent published post (or Infinity if none).
+ * Prevents accidental double-posting when both GitHub Actions cron and external cron-job.org overlap.
+ */
+export function getMinutesSinceLastPublish(store) {
+  const entries = store?.posted || [];
+  for (let i = entries.length - 1; i >= 0; i--) {
+    if (entries[i].status === 'published' || !entries[i].status) {
+      const ts = entries[i].postedAt ? Date.parse(entries[i].postedAt) : 0;
+      if (ts > 0) {
+        return (Date.now() - ts) / (1000 * 60);
+      }
+    }
+  }
+  return Infinity;
+}
+
 export function isDuplicateArticle(
   article,
   store,

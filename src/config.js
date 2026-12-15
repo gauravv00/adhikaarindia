@@ -250,6 +250,7 @@ export const config = {
   maxPostsPerRun: Number(process.env.MAX_POSTS_PER_RUN || 1),
   minViralScore: Number(process.env.MIN_VIRAL_SCORE || 7),
   topicCooldownHours: Number(process.env.TOPIC_COOLDOWN_HOURS || 24),
+  minPostIntervalMinutes: Number(process.env.MIN_POST_INTERVAL_MINUTES || 110),
   maxConsecutiveSameGenre: Math.max(1, Number(process.env.MAX_CONSECUTIVE_SAME_GENRE) || 1),
   enableVisionQa: process.env.ENABLE_VISION_QA !== 'false',
   postFormat: (process.env.POST_FORMAT || 'auto').toLowerCase(), // auto | carousel | reel | image
