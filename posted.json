@@ -1363,6 +1363,22 @@
       "status": "published",
       "instagramMediaId": "17978080551189572",
       "postedAt": "2026-12-16T16:35:02.983Z"
+    },
+    {
+      "url": "https://www.livemint.com/news/india/nvidia-chips-worth-200-million-stolen-in-us-how-2-indian-origin-men-were-arrested-in-california-11797435308271.html",
+      "normalizedUrl": "livemint.com/news/india/nvidia-chips-worth-200-million-stolen-in-us-how-2-indian-origin-men-were-arrested-in-california-11797435308271.html",
+      "title": "Nvidia chips worth $200 million stolen in US: How 2 Indian-origin men were arrested in California",
+      "headline": "NVIDIA CHIPS WORTH $200 MILLION STOLEN IN US",
+      "source": "LiveMint - News",
+      "format": "reel",
+      "genre": "wallet_policy",
+      "triggerType": "wallet_shock",
+      "viralScore": 9,
+      "formatReason": "High-impact global tech crime involving Indian nationals drives instant shares and DMs.",
+      "topicKey": "nvidia-chips-stolen",
+      "status": "published",
+      "instagramMediaId": "18130161559930708",
+      "postedAt": "2026-12-16T17:04:01.236Z"
     }
   ]
 }
