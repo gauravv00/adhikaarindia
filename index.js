@@ -284,14 +284,26 @@ async function runPipeline(flags) {
   await fs.mkdir(config.outputDir, { recursive: true });
   const store = await loadPostedStore();
 
-  // Prevent accidental double-posting if both GitHub schedule & external cron-job.org fire close together
-  if (flags.auto && !flags.renderOnly && !flags.force && config.minPostIntervalMinutes > 0) {
-    const minsAgo = getMinutesSinceLastPublish(store);
-    if (minsAgo < config.minPostIntervalMinutes) {
-      console.log(
-        `[pipeline] Skipping auto run: last post was ${Math.round(minsAgo)} min ago (minimum spacing is ${config.minPostIntervalMinutes} min). Pass --force to override.`
-      );
-      return;
+  // Prevent accidental double-posting on regular scheduled slots while ensuring a
+  // Breaking Radar card only pauses regular posts for a short buffer (default 25m, not 110m).
+  if (flags.auto && !flags.renderOnly && !flags.force) {
+    if (config.minPostIntervalMinutes > 0) {
+      const minsSinceRegular = getMinutesSinceLastPublish(store, { excludeBreaking: true });
+      if (minsSinceRegular < config.minPostIntervalMinutes) {
+        console.log(
+          `[pipeline] Skipping auto run: last scheduled post was ${Math.round(minsSinceRegular)} min ago (minimum spacing is ${config.minPostIntervalMinutes} min). Pass --force to override.`
+        );
+        return;
+      }
+    }
+    if (config.minBreakingBeforeScheduledMinutes > 0) {
+      const minsSinceAny = getMinutesSinceLastPublish(store);
+      if (minsSinceAny < config.minBreakingBeforeScheduledMinutes) {
+        console.log(
+          `[pipeline] Skipping auto run: breaking post was published ${Math.round(minsSinceAny)} min ago (minimum buffer is ${config.minBreakingBeforeScheduledMinutes} min). Pass --force to override.`
+        );
+        return;
+      }
     }
   }
 

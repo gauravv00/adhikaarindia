@@ -251,6 +251,7 @@ export const config = {
   minViralScore: Number(process.env.MIN_VIRAL_SCORE || 7),
   topicCooldownHours: Number(process.env.TOPIC_COOLDOWN_HOURS || 24),
   minPostIntervalMinutes: Number(process.env.MIN_POST_INTERVAL_MINUTES || 110),
+  minBreakingBeforeScheduledMinutes: Number(process.env.MIN_BREAKING_BEFORE_SCHEDULED_MINUTES || 25),
   maxConsecutiveSameGenre: Math.max(1, Number(process.env.MAX_CONSECUTIVE_SAME_GENRE) || 1),
   // Breaking News Radar settings (zero-Gemini-cost fast watcher)
   breakingMaxAgeMinutes: Number(process.env.BREAKING_MAX_AGE_MINUTES || 90),

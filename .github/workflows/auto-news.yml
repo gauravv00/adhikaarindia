@@ -1,14 +1,8 @@
 name: Auto News Publisher (The Adhikar India)
 
 on:
-  # 5 peak IST daily publishing windows (spaced 2.5-4h apart so each Reel gets a full discovery wave):
+  # Triggered on exact 5 peak IST daily windows via cron-job.org (GitHub native cron is delayed/dropped on free tier):
   #   8:30 AM IST (03:00 UTC) | 12:30 PM IST (07:00 UTC) | 4:00 PM IST (10:30 UTC) | 8:00 PM IST (14:30 UTC) | 10:30 PM IST (17:00 UTC)
-  schedule:
-    - cron: '0 3 * * *'
-    - cron: '0 7 * * *'
-    - cron: '30 10 * * *'
-    - cron: '30 14 * * *'
-    - cron: '0 17 * * *'
   workflow_dispatch:
     inputs:
       max_posts:
@@ -94,6 +88,7 @@ jobs:
           POST_FORMAT: ${{ github.event.inputs.post_format || vars.POST_FORMAT || 'auto' }}
           FORCE_PUBLISH: ${{ github.event.inputs.force_publish == true || github.event.inputs.force_publish == 'true' }}
           MIN_POST_INTERVAL_MINUTES: ${{ vars.MIN_POST_INTERVAL_MINUTES || '110' }}
+          MIN_BREAKING_BEFORE_SCHEDULED_MINUTES: ${{ vars.MIN_BREAKING_BEFORE_SCHEDULED_MINUTES || '25' }}
           MAX_CONSECUTIVE_REELS: ${{ vars.MAX_CONSECUTIVE_REELS || '3' }}
           MAX_CONSECUTIVE_CAROUSELS: ${{ vars.MAX_CONSECUTIVE_CAROUSELS || '1' }}
           MAX_CONSECUTIVE_SAME_GENRE: ${{ vars.MAX_CONSECUTIVE_SAME_GENRE || '1' }}
