@@ -1345,6 +1345,24 @@
       "status": "published",
       "instagramMediaId": "18107275262645275",
       "postedAt": "2026-12-16T13:07:47.108Z"
+    },
+    {
+      "url": "https://www.ndtv.com/india-news/india-signs-free-trade-agreement-with-european-union-12474023#publisher=newsstand",
+      "normalizedUrl": "ndtv.com/india-news/india-signs-free-trade-agreement-with-european-union-12474023",
+      "title": "India Signs Free-Trade Agreement With European Union",
+      "headline": "INDIA AND EU SEAL HISTORIC FREE TRADE DEAL",
+      "source": "NDTV - India",
+      "format": "image",
+      "genre": "india_geopolitics",
+      "triggerType": "power_shift",
+      "viralScore": 9,
+      "formatReason": "Tier-1 Breaking Radar (WAVE:4x outlets in 26m)",
+      "isBreaking": true,
+      "waveOutlets": 4,
+      "topicKey": "india-eu-fta",
+      "status": "published",
+      "instagramMediaId": "17978080551189572",
+      "postedAt": "2026-12-16T16:35:02.983Z"
     }
   ]
 }
