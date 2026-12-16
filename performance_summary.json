@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-15T20:41:35.977Z",
+  "generatedAt": "2026-12-16T12:43:22.126Z",
   "totalPublished": 52,
-  "analyzedPosts": 44,
+  "analyzedPosts": 46,
   "minQualifiedReach": 25,
   "minReliableReach": 50,
   "scoringFormula": "rate = ((shares*4 + saved*3 + comments*2 + likes) / max(reach, 50) * 100) * min(1, reach/50); score = rate + (reach >= 25 ? log10(reach/10) : 0)",
-  "formatInsight": "Reels strongly dominate discovery (219.11 avg reach, ~119.73x vs Carousels at 1.83 avg reach; score 2.05 vs 0). Default to \"reel\" and reserve \"carousel\" only for rare high-save multi-point explainers.",
+  "formatInsight": "Reels strongly dominate discovery (204.6 avg reach, ~111.8x vs Carousels at 1.83 avg reach; score 1.92 vs 0). Default to \"reel\" and reserve \"carousel\" only for rare high-save multi-point explainers.",
   "topGenres": [
     {
       "genre": "sports_strategy",
@@ -21,26 +21,26 @@
     },
     {
       "genre": "government_governance",
-      "posts": 4,
-      "qualifiedPosts": 3,
-      "avgEngagementScore": 1.73,
-      "avgEngagementRate": 0.63,
-      "avgReach": 328.75,
+      "posts": 5,
+      "qualifiedPosts": 4,
+      "avgEngagementScore": 1.48,
+      "avgEngagementRate": 0.5,
+      "avgReach": 269.2,
       "avgShares": 0,
-      "avgSaved": 0.25,
-      "avgLikes": 2.25,
+      "avgSaved": 0.2,
+      "avgLikes": 1.8,
       "avgComments": 0
     },
     {
       "genre": "motorsport",
-      "posts": 5,
-      "qualifiedPosts": 3,
+      "posts": 6,
+      "qualifiedPosts": 4,
       "avgEngagementScore": 1.01,
-      "avgEngagementRate": 0.25,
-      "avgReach": 147,
-      "avgShares": 0.2,
+      "avgEngagementRate": 0.2,
+      "avgReach": 142,
+      "avgShares": 0.17,
       "avgSaved": 0,
-      "avgLikes": 0.6,
+      "avgLikes": 0.5,
       "avgComments": 0
     },
     {
@@ -83,14 +83,14 @@
   "topTriggerTypes": [
     {
       "trigger_type": "controversy",
-      "posts": 9,
-      "qualifiedPosts": 7,
-      "avgEngagementScore": 1.53,
-      "avgEngagementRate": 0.62,
-      "avgReach": 153.33,
-      "avgShares": 0.11,
+      "posts": 10,
+      "qualifiedPosts": 8,
+      "avgEngagementScore": 1.48,
+      "avgEngagementRate": 0.55,
+      "avgReach": 149.7,
+      "avgShares": 0.1,
       "avgSaved": 0,
-      "avgLikes": 0.67,
+      "avgLikes": 0.6,
       "avgComments": 0
     },
     {
@@ -107,30 +107,30 @@
     },
     {
       "trigger_type": "policy_impact",
-      "posts": 7,
-      "qualifiedPosts": 4,
-      "avgEngagementScore": 1.14,
-      "avgEngagementRate": 0.36,
-      "avgReach": 205.29,
+      "posts": 8,
+      "qualifiedPosts": 5,
+      "avgEngagementScore": 1.06,
+      "avgEngagementRate": 0.31,
+      "avgReach": 183.5,
       "avgShares": 0,
-      "avgSaved": 0.14,
-      "avgLikes": 1.29,
+      "avgSaved": 0.13,
+      "avgLikes": 1.13,
       "avgComments": 0
     }
   ],
   "formatComparison": {
     "reel": {
-      "posts": 18,
-      "qualifiedPosts": 18,
-      "avgReach": 219.11,
-      "avgSaved": 0.06,
-      "avgShares": 0.06,
-      "avgLikes": 1.5,
+      "posts": 20,
+      "qualifiedPosts": 20,
+      "avgReach": 204.6,
+      "avgSaved": 0.05,
+      "avgShares": 0.05,
+      "avgLikes": 1.35,
       "avgComments": 0,
-      "avgEngagementRate": 0.87,
-      "avgEngagementScore": 2.05,
-      "avgPlays": 259.56,
-      "avgWatchTimeMs": 4993.61
+      "avgEngagementRate": 0.78,
+      "avgEngagementScore": 1.92,
+      "avgPlays": 241.3,
+      "avgWatchTimeMs": 5024.45
     },
     "carousel": {
       "posts": 12,
@@ -156,27 +156,27 @@
     }
   },
   "viralScoreCalibration": {
-    "calibratedPosts": 12,
+    "calibratedPosts": 14,
     "excludedLowReachPosts": 7,
-    "pearsonCorrelation": 0.44,
-    "highScoreAvgEngagement": 2.73,
-    "midScoreAvgEngagement": 1.71,
+    "pearsonCorrelation": 0.42,
+    "highScoreAvgEngagement": 2.72,
+    "midScoreAvgEngagement": 1.5,
     "byPredictedScore": [
       {
         "viralScore": 9,
         "posts": 5,
-        "avgEngagementScore": 2.73,
-        "avgEngagementRate": 1.49,
-        "avgReach": 213.8,
+        "avgEngagementScore": 2.72,
+        "avgEngagementRate": 1.48,
+        "avgReach": 216.2,
         "avgShares": 0.2,
         "avgSaved": 0
       },
       {
         "viralScore": 8,
-        "posts": 4,
-        "avgEngagementScore": 1.64,
-        "avgEngagementRate": 0.65,
-        "avgReach": 101.5,
+        "posts": 6,
+        "avgEngagementScore": 1.34,
+        "avgEngagementRate": 0.43,
+        "avgReach": 90.33,
         "avgShares": 0,
         "avgSaved": 0
       },
@@ -190,7 +190,7 @@
         "avgSaved": 0.33
       }
     ],
-    "insight": "Well-calibrated on reach-qualified posts: 9-10 picks average 2.73 score vs 1.71 for 7-8 picks (r=0.44) (7 low-reach post(s) excluded)."
+    "insight": "Well-calibrated on reach-qualified posts: 9-10 picks average 2.72 score vs 1.5 for 7-8 picks (r=0.42) (7 low-reach post(s) excluded)."
   },
   "topPosts": [
     {
@@ -229,13 +229,13 @@
       "genre": "motorsport",
       "triggerType": "controversy",
       "viralScore": 9,
-      "reach": 506,
+      "reach": 518,
       "saved": 0,
       "shares": 1,
       "likes": 2,
       "comments": 0,
-      "engagement_rate": 1.19,
-      "engagement_score": 2.89,
+      "engagement_rate": 1.16,
+      "engagement_score": 2.87,
       "postedAt": "2026-12-14T15:04:00.926Z"
     },
     {
