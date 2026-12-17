@@ -1442,6 +1442,24 @@
       "status": "published",
       "instagramMediaId": "17976872523190848",
       "postedAt": "2026-12-17T11:02:42.889Z"
+    },
+    {
+      "url": "https://timesofindia.indiatimes.com/india/pm-modi-holds-talks-with-zelenskyy-in-brussels-on-final-day-of-belgium-visit/articleshow/136820216.cms",
+      "normalizedUrl": "timesofindia.indiatimes.com/india/pm-modi-holds-talks-with-zelenskyy-in-brussels-on-final-day-of-belgium-visit/articleshow/136820216.cms",
+      "title": "'Russia continues to block the proposal by India': Zelenskyy meets PM Modi in Brussels, agree to stay in touch",
+      "headline": "ZELENSKYY SAYS RUSSIA BLOCKS INDIA'S PEACE PLAN",
+      "source": "Times of India - India",
+      "format": "image",
+      "genre": "india_geopolitics",
+      "triggerType": "power_shift",
+      "viralScore": 8,
+      "formatReason": "Tier-1 Breaking Radar (WAVE:4x outlets in 80m)",
+      "isBreaking": true,
+      "waveOutlets": 4,
+      "topicKey": "zelenskyy-modi-brussels",
+      "status": "published",
+      "instagramMediaId": "18394494787237003",
+      "postedAt": "2026-12-17T13:11:08.318Z"
     }
   ]
 }
