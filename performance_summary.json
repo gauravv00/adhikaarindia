@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-16T12:43:22.126Z",
-  "totalPublished": 52,
-  "analyzedPosts": 46,
+  "generatedAt": "2026-12-17T07:34:23.057Z",
+  "totalPublished": 57,
+  "analyzedPosts": 47,
   "minQualifiedReach": 25,
   "minReliableReach": 50,
   "scoringFormula": "rate = ((shares*4 + saved*3 + comments*2 + likes) / max(reach, 50) * 100) * min(1, reach/50); score = rate + (reach >= 25 ? log10(reach/10) : 0)",
-  "formatInsight": "Reels strongly dominate discovery (204.6 avg reach, ~111.8x vs Carousels at 1.83 avg reach; score 1.92 vs 0). Default to \"reel\" and reserve \"carousel\" only for rare high-save multi-point explainers.",
+  "formatInsight": "Reels strongly dominate discovery (244 avg reach, ~133.33x vs Carousels at 1.83 avg reach; score 1.96 vs 0). Default to \"reel\" and reserve \"carousel\" only for rare high-save multi-point explainers.",
   "topGenres": [
     {
       "genre": "sports_strategy",
@@ -33,14 +33,14 @@
     },
     {
       "genre": "motorsport",
-      "posts": 6,
-      "qualifiedPosts": 4,
-      "avgEngagementScore": 1.01,
-      "avgEngagementRate": 0.2,
-      "avgReach": 142,
-      "avgShares": 0.17,
-      "avgSaved": 0,
-      "avgLikes": 0.5,
+      "posts": 7,
+      "qualifiedPosts": 5,
+      "avgEngagementScore": 1.28,
+      "avgEngagementRate": 0.3,
+      "avgReach": 269.14,
+      "avgShares": 0.14,
+      "avgSaved": 0.14,
+      "avgLikes": 1.29,
       "avgComments": 0
     },
     {
@@ -83,14 +83,14 @@
   "topTriggerTypes": [
     {
       "trigger_type": "controversy",
-      "posts": 10,
-      "qualifiedPosts": 8,
-      "avgEngagementScore": 1.48,
-      "avgEngagementRate": 0.55,
-      "avgReach": 149.7,
-      "avgShares": 0.1,
-      "avgSaved": 0,
-      "avgLikes": 0.6,
+      "posts": 11,
+      "qualifiedPosts": 9,
+      "avgEngagementScore": 1.61,
+      "avgEngagementRate": 0.58,
+      "avgReach": 229.91,
+      "avgShares": 0.09,
+      "avgSaved": 0.09,
+      "avgLikes": 1.09,
       "avgComments": 0
     },
     {
@@ -120,17 +120,17 @@
   ],
   "formatComparison": {
     "reel": {
-      "posts": 20,
-      "qualifiedPosts": 20,
-      "avgReach": 204.6,
-      "avgSaved": 0.05,
+      "posts": 21,
+      "qualifiedPosts": 21,
+      "avgReach": 244,
+      "avgSaved": 0.1,
       "avgShares": 0.05,
-      "avgLikes": 1.35,
+      "avgLikes": 1.57,
       "avgComments": 0,
       "avgEngagementRate": 0.78,
-      "avgEngagementScore": 1.92,
-      "avgPlays": 241.3,
-      "avgWatchTimeMs": 5024.45
+      "avgEngagementScore": 1.96,
+      "avgPlays": 287.05,
+      "avgWatchTimeMs": 5254.95
     },
     "carousel": {
       "posts": 12,
@@ -156,11 +156,11 @@
     }
   },
   "viralScoreCalibration": {
-    "calibratedPosts": 14,
+    "calibratedPosts": 15,
     "excludedLowReachPosts": 7,
-    "pearsonCorrelation": 0.42,
+    "pearsonCorrelation": 0.4,
     "highScoreAvgEngagement": 2.72,
-    "midScoreAvgEngagement": 1.5,
+    "midScoreAvgEngagement": 1.64,
     "byPredictedScore": [
       {
         "viralScore": 9,
@@ -173,12 +173,12 @@
       },
       {
         "viralScore": 8,
-        "posts": 6,
-        "avgEngagementScore": 1.34,
-        "avgEngagementRate": 0.43,
-        "avgReach": 90.33,
+        "posts": 7,
+        "avgEngagementScore": 1.57,
+        "avgEngagementRate": 0.5,
+        "avgReach": 224.86,
         "avgShares": 0,
-        "avgSaved": 0
+        "avgSaved": 0.14
       },
       {
         "viralScore": 7,
@@ -190,7 +190,7 @@
         "avgSaved": 0.33
       }
     ],
-    "insight": "Well-calibrated on reach-qualified posts: 9-10 picks average 2.72 score vs 1.5 for 7-8 picks (r=0.42) (7 low-reach post(s) excluded)."
+    "insight": "Well-calibrated on reach-qualified posts: 9-10 picks average 2.72 score vs 1.64 for 7-8 picks (r=0.4) (7 low-reach post(s) excluded)."
   },
   "topPosts": [
     {
@@ -224,6 +224,21 @@
       "postedAt": "2026-12-13T03:02:49.322Z"
     },
     {
+      "headline": "VERSTAPPEN'S EX-ENGINEER LANDS AT MCLAREN EARLY",
+      "format": "reel",
+      "genre": "motorsport",
+      "triggerType": "controversy",
+      "viralScore": 8,
+      "reach": 1031,
+      "saved": 1,
+      "shares": 0,
+      "likes": 6,
+      "comments": 0,
+      "engagement_rate": 0.87,
+      "engagement_score": 2.88,
+      "postedAt": "2026-12-15T18:09:23.047Z"
+    },
+    {
       "headline": "FREDERIC VASSEUR QUITS AS FERRARI TEAM PRINCIPAL",
       "format": "reel",
       "genre": "motorsport",
@@ -252,21 +267,6 @@
       "engagement_rate": 1.79,
       "engagement_score": 2.84,
       "postedAt": "2026-12-07T18:52:12.543Z"
-    },
-    {
-      "headline": "BILKIS BANO WINS SC RIGHT TO FIGHT 2002 CONVICTS",
-      "format": "reel",
-      "genre": "unclassified",
-      "triggerType": "unclassified",
-      "viralScore": null,
-      "reach": 555,
-      "saved": 0,
-      "shares": 0,
-      "likes": 6,
-      "comments": 0,
-      "engagement_rate": 1.08,
-      "engagement_score": 2.82,
-      "postedAt": "2026-12-07T08:03:06.682Z"
     }
   ]
 }
