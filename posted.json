@@ -1426,6 +1426,22 @@
       "status": "published",
       "instagramMediaId": "18363887539171534",
       "postedAt": "2026-12-17T07:03:48.876Z"
+    },
+    {
+      "url": "https://www.thehindu.com/sci-tech/science/the-new-math-behind-rbi-panels-2029-post-quantum-deadline/article71824255.ece",
+      "normalizedUrl": "thehindu.com/sci-tech/science/the-new-math-behind-rbi-panels-2029-post-quantum-deadline/article71824255.ece",
+      "title": "The new math behind RBI panel’s 2029 post-quantum deadline",
+      "headline": "RBI SETS 2029 DEADLINE FOR QUANTUM SECURITY",
+      "source": "The Hindu - Sci-Tech",
+      "format": "carousel",
+      "genre": "tech_isro_future",
+      "triggerType": "power_shift",
+      "viralScore": 9,
+      "formatReason": "Multi-point timeline breakdown on banking safety rules rewards Saves and Story reposts.",
+      "topicKey": "rbi-quantum-deadline",
+      "status": "published",
+      "instagramMediaId": "17976872523190848",
+      "postedAt": "2026-12-17T11:02:42.889Z"
     }
   ]
 }
