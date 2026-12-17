@@ -1460,6 +1460,22 @@
       "status": "published",
       "instagramMediaId": "18394494787237003",
       "postedAt": "2026-12-17T13:11:08.318Z"
+    },
+    {
+      "url": "https://inc42.com/buzz/microsoft-365-sees-another-global-outage-third-within-a-week/",
+      "normalizedUrl": "inc42.com/buzz/microsoft-365-sees-another-global-outage-third-within-a-week",
+      "title": "Microsoft 365 Sees Another Global Outage, Third Within A Week",
+      "headline": "MICROSOFT 365 DOWN AGAIN: THIRD OUTAGE THIS WEEK",
+      "source": "Inc42",
+      "format": "reel",
+      "genre": "tech_isro_future",
+      "triggerType": "wallet_shock",
+      "viralScore": 8,
+      "formatReason": "Fast-paced updates on tech failures drive high engagement and shares from frustrated office workers.",
+      "topicKey": "microsoft-outage-india",
+      "status": "published",
+      "instagramMediaId": "18076066199606088",
+      "postedAt": "2026-12-17T14:05:06.828Z"
     }
   ]
 }
