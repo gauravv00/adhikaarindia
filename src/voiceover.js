@@ -62,28 +62,30 @@ function sanitizeForSpeech(text) {
     .trim();
 }
 
-/**
- * Builds ordered English explainer voiceover lines aligned 1-to-1 with Reel visual phases:
- *   [0] Hook (Cover headline)
- *   [1..K] Explainer Beats (What Happened -> The Context -> Why It Matters)
- *   [K+1] Debate CTA
- */
-export function buildVoiceoverScript(editorial = {}) {
+function cleanDisplayCaption(text) {
+  return String(text || '')
+    .replace(/[•|*_~`#]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function extractVoiceoverRawLines(editorial = {}, { fastBreakingMode = false } = {}) {
   const vo =
     editorial.reel_voiceover && typeof editorial.reel_voiceover === 'object'
       ? editorial.reel_voiceover
       : {};
   const rawBeats = Array.isArray(editorial.reel_beats) ? editorial.reel_beats : [];
   const slides = Array.isArray(editorial.carousel_slides) ? editorial.carousel_slides : [];
+  const maxBeats = fastBreakingMode ? 1 : 2;
 
   const beats =
     rawBeats.length > 0
-      ? rawBeats.slice(0, 3).map((b, i) => ({
+      ? rawBeats.slice(0, maxBeats).map((b, i) => ({
           stat: b.stat || '',
           text: b.text || '',
           detail: b.detail || slides[i]?.body || '',
         }))
-      : slides.slice(0, 3).map((s) => ({
+      : slides.slice(0, maxBeats).map((s) => ({
           stat: s.stat || '',
           text: s.title || '',
           detail: s.body || '',
@@ -100,33 +102,45 @@ export function buildVoiceoverScript(editorial = {}) {
   const beatFallback = (beat, fallback = 'Here is what you need to know right now.') =>
     [beat?.stat, beat?.text, beat?.detail].filter(Boolean).join('. ') || fallback;
 
-  const hook = sanitizeForSpeech(
+  const hook = cleanDisplayCaption(
     vo.hook || `${editorial.headline || 'Breaking news from India'}. ${editorial.subheadline || ''}`
   );
 
   const beatLines = beats.map((beat, idx) => {
     if (idx === 0) {
-      return sanitizeForSpeech(
+      return cleanDisplayCaption(
         vo.what_happened || vo.beat1 || beatFallback(beat, editorial.subheadline)
       );
     }
-    if (idx === 1) {
-      // Support both crisp 2-beat Reels (what_happened -> impact) and legacy 3-beat Reels (what_happened -> context -> impact)
-      return sanitizeForSpeech(
-        (beats.length === 2 ? vo.impact || vo.context : vo.context || vo.impact) ||
-          beatFallback(beat, editorial.subheadline)
-      );
-    }
-    return sanitizeForSpeech(vo.impact || beatFallback(beat, editorial.subheadline));
+    return cleanDisplayCaption(
+      vo.impact || vo.context || beatFallback(beat, editorial.subheadline)
+    );
   });
 
-  const cta = sanitizeForSpeech(
+  const cta = cleanDisplayCaption(
     vo.cta ||
       vo.beat2_cta ||
-      `${editorial.cta_question || 'What is your take on this?'} Drop your take in the comments below.`
+      `${editorial.cta_question || 'What is your take?'} Comment below.`
   );
 
   return [hook, ...beatLines, cta].map((line) => line || 'Stay tuned with The Adhikar India.');
+}
+
+/**
+ * Returns crisp display caption lines preserving visual symbols (₹80 CR, 84%) aligned 1-to-1 with Reel phases.
+ */
+export function buildCaptionDisplayLines(editorial = {}, options = {}) {
+  return extractVoiceoverRawLines(editorial, options);
+}
+
+/**
+ * Builds ordered English explainer voiceover lines (sanitized for speech pronunciation) aligned 1-to-1
+ * with Reel visual phases: [Hook, Beat 1, (Beat 2), Verdict CTA].
+ */
+export function buildVoiceoverScript(editorial = {}, options = {}) {
+  return extractVoiceoverRawLines(editorial, options).map(
+    (line) => sanitizeForSpeech(line) || 'Stay tuned with The Adhikar India.'
+  );
 }
 
 /**
@@ -297,24 +311,50 @@ async function synthesizeWithEdge(lines, outputDir, prefix) {
     const tts = new MsEdgeTTS();
 
     try {
-      await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3);
+      await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3, {
+        wordBoundaryEnabled: true,
+      });
       const segments = [];
 
       for (let i = 0; i < lines.length; i++) {
-        const audioBuf = await new Promise((resolve, reject) => {
+        const { audioBuf, rawMarks } = await new Promise((resolve, reject) => {
           const timer = setTimeout(() => {
             reject(new Error(`Edge TTS timed out on segment ${i + 1}`));
           }, 18_000);
 
           (async () => {
             try {
-              const { audioStream } = tts.toStream(lines[i], { rate });
+              const { audioStream, metadataStream } = tts.toStream(lines[i], { rate });
+              const collectedMarks = [];
+              if (metadataStream) {
+                metadataStream.on('data', (metaChunk) => {
+                  try {
+                    const parsed = JSON.parse(metaChunk.toString('utf8'));
+                    for (const m of parsed.Metadata || []) {
+                      if (m.Type === 'WordBoundary' && m.Data?.text?.Text) {
+                        collectedMarks.push({
+                          word: String(m.Data.text.Text).trim(),
+                          startSec: Number(m.Data.Offset || 0) / 10_000_000,
+                          endSec:
+                            (Number(m.Data.Offset || 0) + Number(m.Data.Duration || 0)) / 10_000_000,
+                        });
+                      }
+                    }
+                  } catch {
+                    // Ignore partial metadata frames
+                  }
+                });
+                metadataStream.on('error', () => {
+                  // Never fail audio synthesis if metadataStream aborts on close
+                });
+              }
+
               const chunks = [];
               for await (const chunk of audioStream) {
                 chunks.push(chunk);
               }
               clearTimeout(timer);
-              resolve(Buffer.concat(chunks));
+              resolve({ audioBuf: Buffer.concat(chunks), rawMarks: collectedMarks });
             } catch (streamErr) {
               clearTimeout(timer);
               reject(streamErr);
@@ -333,7 +373,24 @@ async function synthesizeWithEdge(lines, outputDir, prefix) {
 
         await fs.writeFile(rawPath, audioBuf);
         const durationSec = await normalizeClipToWav(rawPath, wavPath);
-        segments.push({ path: wavPath, durationSec, text: lines[i] });
+
+        // Anchor raw WordBoundary timestamps cleanly onto the trimmed WAV [0, durationSec]
+        let wordMarks = null;
+        if (rawMarks.length > 0) {
+          const firstStart = rawMarks[0].startSec;
+          const lastEnd = rawMarks[rawMarks.length - 1].endSec;
+          const rawSpan = Math.max(0.2, lastEnd - firstStart);
+          const scale = durationSec / rawSpan;
+          wordMarks = rawMarks
+            .filter((m) => m.word)
+            .map((m) => ({
+              word: m.word,
+              startSec: Math.max(0, Number(((m.startSec - firstStart) * scale).toFixed(3))),
+              endSec: Math.min(durationSec, Number(((m.endSec - firstStart) * scale).toFixed(3))),
+            }));
+        }
+
+        segments.push({ path: wavPath, durationSec, text: lines[i], wordMarks });
       }
 
       await Promise.allSettled(rawFiles.map((f) => fs.unlink(f)));
@@ -370,17 +427,19 @@ export async function generateReelVoiceover({
   outputDir,
   prefix = `reel_${Date.now()}`,
   provider = config.reelVoiceProvider,
+  fastBreakingMode = false,
 }) {
   if (!config.enableReelVoiceover) {
     return null;
   }
 
   await fs.mkdir(outputDir, { recursive: true });
-  const lines = buildVoiceoverScript(editorial);
+  const lines = buildVoiceoverScript(editorial, { fastBreakingMode });
+  const displayLines = buildCaptionDisplayLines(editorial, { fastBreakingMode });
 
   const requested = String(provider || 'auto').toLowerCase();
-  // Default 'auto' uses Gemini Native TTS (Aoede — warm, natural female anchor) when GEMINI_API_KEY
-  // is configured, with seamless automatic fallback to Edge Neural Indian English (NeerjaExpressive)
+  // Default 'auto' uses Gemini Native TTS (human broadcast inflection, zero robotic TTS feel)
+  // when GEMINI_API_KEY is configured, falling back to Edge Neural only if Gemini TTS is unavailable
   const order =
     requested === 'edge'
       ? ['edge', 'gemini']
@@ -396,6 +455,11 @@ export async function generateReelVoiceover({
         name === 'gemini'
           ? await synthesizeWithGemini(lines, outputDir, prefix)
           : await synthesizeWithEdge(lines, outputDir, prefix);
+
+      result.segments = result.segments.map((seg, i) => ({
+        ...seg,
+        displayText: displayLines[i] || seg.text,
+      }));
 
       const totalSpeechSec = Number(
         result.segments.reduce((acc, s) => acc + s.durationSec, 0).toFixed(2)

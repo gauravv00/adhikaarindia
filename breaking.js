@@ -15,9 +15,35 @@ import {
 import { formatEditorialWithGemini, selectMostViralCandidates } from './src/aiFormatter.js';
 import { renderPost, renderCarousel } from './src/renderer.js';
 import { generateReel } from './src/reelGenerator.js';
+import { requestTelegramApproval } from './src/telegramGate.js';
 import { publishToInstagram } from './src/instagramPublisher.js';
 
 const CACHE_FILE = path.join(config.outputDir, 'breaking_candidates.json');
+
+// Deterministic safety tripwire: violent crime, riots, terror, or unverified allegations
+// MUST NEVER auto-publish as unreviewed Breaking Reels (routed to Telegram sendVideo or skipped).
+export const SENSITIVE_BREAKING_REGEX =
+  /\b(shot\s+dead|murder(?:ed|s)?|killed|killing|rape(?:d)?|gangrape|riot(?:s|ing)?|communal|terror(?:ist|ism|ists)?|encounter|suicide|lynch(?:ed|ing)?|bomb\s+blast|blast\s+kills|molest(?:ed|ation)?|sexual\s+assault|allegedly|accused\s+of|arrested\s+for\s+(?:murder|rape|fraud))\b/i;
+
+export function assessBreakingSafety(article = {}, editorial = {}) {
+  const combined = [
+    article.title,
+    editorial.headline,
+    editorial.subheadline,
+    article.summary?.slice(0, 400),
+  ]
+    .filter(Boolean)
+    .join(' ');
+  const regexMatch = combined.match(SENSITIVE_BREAKING_REGEX);
+  const geminiSensitive = String(article.sensitivityTier || '').toLowerCase() === 'sensitive_review';
+  if (regexMatch || geminiSensitive) {
+    const reasons = [];
+    if (regexMatch) reasons.push(`keyword "${regexMatch[0]}"`);
+    if (geminiSensitive) reasons.push('Gemini sensitivity_tier=sensitive_review');
+    return { sensitive: true, reason: reasons.join(' + ') };
+  }
+  return { sensitive: false, reason: 'safe_auto' };
+}
 
 function parseArgs(argv) {
   const flags = {
@@ -225,7 +251,7 @@ async function publishBreakingCandidates(candidates, store, flags) {
     return false;
   }
 
-  const targetFormat = flags.format || 'image';
+  const targetFormat = flags.format || 'reel';
 
   for (const rawArticle of verifiedQueue) {
     const dupCheck = isDuplicateArticle(rawArticle, store);
@@ -265,6 +291,7 @@ async function publishBreakingCandidates(candidates, store, flags) {
       const stamp = Date.now();
       const imageSource = article.imageDataUri || article.imageUrl;
       let renderResult = null;
+      let reelTelemetry = {};
 
       if (targetFormat === 'reel') {
         const reel = await generateReel({
@@ -274,13 +301,22 @@ async function publishBreakingCandidates(candidates, store, flags) {
           images: article.images || [],
           outputDir: config.outputDir,
           prefix: `breaking_reel_${stamp}`,
+          fastBreakingMode: true,
         });
         renderResult = {
           format: 'reel',
           videoPath: reel.videoPath,
           coverImagePath: reel.coverPath,
         };
-        console.log(`[breaking] Breaking Reel saved (${reel.durationSec}s): ${reel.videoPath}`);
+        reelTelemetry = {
+          reelDurationSec: reel.durationSec,
+          distinctPhotoCount: reel.distinctPhotoCount,
+          voiceoverProvider: reel.voiceoverProvider,
+          voiceoverVoice: reel.voiceoverVoice,
+        };
+        console.log(
+          `[breaking] Breaking Flash Reel saved (${reel.durationSec}s, bed=${reel.musicBed}, captions=${reel.hasKineticCaptions}): ${reel.videoPath}`
+        );
       } else if (targetFormat === 'carousel') {
         const carousel = await renderCarousel({
           editorial,
@@ -319,6 +355,83 @@ async function publishBreakingCandidates(candidates, store, flags) {
         return true;
       }
 
+      // Optional sensitive breaking review (OFF by default — all Breaking Radar waves auto-publish directly)
+      const safety = config.breakingRequireSensitiveReview
+        ? assessBreakingSafety(article, editorial)
+        : { sensitive: false, reason: 'direct_auto' };
+      let telegramNotifier = null;
+      if (safety.sensitive) {
+        console.log(
+          `[breaking] ⚠️ Sensitive breaking wave flagged (${safety.reason}) — blocking blind auto-publish.`
+        );
+        if (!config.telegramBotToken || !config.telegramChatId) {
+          console.warn(
+            '[breaking] Telegram approval credentials not configured; safely skipping unreviewed sensitive breaking story.'
+          );
+          await recordArticle(store, {
+            url: article.link,
+            title: article.title,
+            headline: editorial.headline,
+            source: article.source,
+            format: renderResult.format,
+            engineVersion: 'v2',
+            genre: article.genre,
+            seriesFranchise: editorial.series_franchise,
+            hookArchetype: editorial.hook_archetype,
+            triggerType: article.triggerType,
+            viralScore: article.viralScore,
+            ...reelTelemetry,
+            formatReason: `Skipped sensitive breaking (${safety.reason}; Telegram unconfigured)`,
+            isBreaking: true,
+            waveOutlets: article.sourceClusterCount,
+            topicKey: article.topicKey,
+            status: 'skipped',
+          });
+          continue;
+        }
+
+        try {
+          const decision = await requestTelegramApproval({
+            imagePath: renderResult.coverImagePath || renderResult.imagePath,
+            videoPath: renderResult.format === 'reel' ? renderResult.videoPath : null,
+            editorial: {
+              ...editorial,
+              category_tag: `BREAKING · ${renderResult.format.toUpperCase()}`,
+            },
+            article,
+            headerNotice: `⚠️ SENSITIVE BREAKING REVIEW (${safety.reason})\nAuto-publish blocked — tap Approve to publish or Skip.`,
+          });
+          telegramNotifier = decision.notifyResult;
+          if (!decision.approved) {
+            console.log('[breaking] Sensitive breaking story skipped by editor on Telegram.');
+            await recordArticle(store, {
+              url: article.link,
+              title: article.title,
+              headline: editorial.headline,
+              source: article.source,
+              format: renderResult.format,
+              engineVersion: 'v2',
+              genre: article.genre,
+              seriesFranchise: editorial.series_franchise,
+              hookArchetype: editorial.hook_archetype,
+              triggerType: article.triggerType,
+              viralScore: article.viralScore,
+              ...reelTelemetry,
+              formatReason: `Skipped by editor on Telegram (${safety.reason})`,
+              isBreaking: true,
+              waveOutlets: article.sourceClusterCount,
+              topicKey: article.topicKey,
+              status: 'skipped',
+            });
+            await telegramNotifier('⏭️ Sensitive breaking story skipped.');
+            continue;
+          }
+        } catch (gateErr) {
+          console.warn(`[breaking] Sensitive breaking review did not approve (${gateErr.message}); safely skipping.`);
+          continue;
+        }
+      }
+
       console.log(`[breaking] Publishing ${renderResult.format.toUpperCase()} BREAKING post to Instagram...`);
       const result = await publishToInstagram({
         ...renderResult,
@@ -331,9 +444,14 @@ async function publishBreakingCandidates(candidates, store, flags) {
         headline: editorial.headline,
         source: article.source,
         format: renderResult.format,
+        engineVersion: 'v2',
         genre: article.genre,
+        seriesFranchise: editorial.series_franchise,
+        hookArchetype: editorial.hook_archetype,
+        hasActionableChecklist: editorial.has_actionable_checklist,
         triggerType: article.triggerType,
         viralScore: article.viralScore,
+        ...reelTelemetry,
         formatReason: `Tier-1 Breaking Radar (${rawArticle.breakingTriggerReason})`,
         isBreaking: true,
         waveOutlets: article.sourceClusterCount,
@@ -345,6 +463,9 @@ async function publishBreakingCandidates(candidates, store, flags) {
       console.log(
         `[breaking] ✅ Published BREAKING ${renderResult.format.toUpperCase()} to Instagram (IG ID: ${result.mediaId}).`
       );
+      if (telegramNotifier) {
+        await telegramNotifier(`✅ Published BREAKING ${renderResult.format.toUpperCase()}!\nMedia ID: ${result.mediaId}`);
+      }
       return true;
     } catch (err) {
       if (err.isFatalAccountError) throw err;

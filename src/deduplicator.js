@@ -21,7 +21,7 @@ const STOP_WORDS = new Set([
   'not', 'out', 'all', 'but', 'how', 'why', 'what', 'who', 'when', 'where',
 ]);
 
-// Generic high-frequency Indian news terms excluded from topic-cooldown matching
+// Generic high-frequency Indian news terms & common 7+ char words excluded from topic-cooldown matching
 const GENERIC_NEWS_WORDS = new Set([
   ...STOP_WORDS,
   'india', 'indian', 'govt', 'government', 'centre', 'central', 'union', 'state', 'states',
@@ -29,10 +29,22 @@ const GENERIC_NEWS_WORDS = new Set([
   'report', 'reports', 'today', 'live', 'updates', 'update', 'news', 'breaking', 'amid',
   'against', 'under', 'between', 'during', 'before', 'about', 'their', 'there', 'could',
   'would', 'should', 'bill', 'bills', 'session', 'parliament', 'lok', 'sabha', 'rajya',
-  'national', 'public', 'people', 'million', 'crore', 'lakh', 'percent', 'year', 'years',
+  'national', 'public', 'people', 'million', 'billion', 'crore', 'lakh', 'percent', 'year', 'years',
   'day', 'days', 'month', 'december', 'november', 'january', 'case', 'probe', 'order',
   'delhi', 'mumbai', 'kerala', 'maharashtra', 'andhra', 'pradesh', 'tamil', 'nadu',
   'bengaluru', 'hyderabad', 'chennai', 'kolkata', 'explainer', 'explained', 'watch',
+  // Common 7+ letter generic stems prevented from firing false single-word entity anchors
+  'announced', 'announces', 'approved', 'approves', 'launches', 'launched', 'company',
+  'country', 'workers', 'service', 'services', 'digital', 'banking', 'payment', 'payments',
+  'markets', 'trading', 'economy', 'foreign', 'leaders', 'meeting', 'warning', 'changes',
+  'decision', 'justice', 'hearing', 'verdict', 'citizens', 'account', 'accounts', 'general',
+  'special', 'planned', 'largest', 'biggest', 'highest', 'records', 'victory', 'matches',
+  'history', 'culture', 'release', 'popular', 'support', 'control', 'security', 'defense',
+  'defence', 'railway', 'railways', 'airline', 'airlines', 'airport', 'flights', 'schools',
+  'college', 'student', 'students', 'doctors', 'medical', 'weather', 'climate', 'charges',
+  'accused', 'victims', 'protest', 'strikes', 'factory', 'project', 'startup', 'startups',
+  'founder', 'network', 'feature', 'version', 'channel', 'content', 'creator', 'creators',
+  'global', 'world', 'major', 'policy', 'rules', 'system', 'sector', 'market', 'growth',
 ]);
 
 export function normalizeUrl(rawUrl) {
@@ -57,6 +69,19 @@ export function normalizeTopicKey(raw) {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 48);
+}
+
+function tokenizeTopicKey(key) {
+  return new Set(
+    normalizeTopicKey(key)
+      .split('-')
+      .filter((tok) => tok.length >= 2 && !GENERIC_NEWS_WORDS.has(tok))
+  );
+}
+
+function getCurrentIstHour(date = new Date()) {
+  const istMs = date.getTime() + 5.5 * 60 * 60 * 1000;
+  return new Date(istMs).getUTCHours();
 }
 
 function tokenizeTitle(text, stopSet = STOP_WORDS) {
@@ -242,15 +267,28 @@ export function isDuplicateArticle(
       };
     }
 
-    // Topic cooldown check for recently covered stories (prevents posting 5 follow-ups on the same bill/event)
+    // Topic cooldown check for recently covered stories (default 120h = 5 days)
+    // Prevents multi-day spam loops on developing bills/rules (e.g., Delimitation, SIM-binding)
     const entryTs = entry.postedAt ? Date.parse(entry.postedAt) : 0;
     if (entryTs >= cooldownCutoffMs) {
       const entryTopicKey = normalizeTopicKey(entry.topicKey);
-      if (candidateTopicKey && entryTopicKey && candidateTopicKey === entryTopicKey) {
-        return {
-          duplicate: true,
-          reason: `topic cooldown (${topicCooldownHours}h) on "${entryTopicKey}"`,
-        };
+      if (candidateTopicKey && entryTopicKey) {
+        if (candidateTopicKey === entryTopicKey) {
+          return {
+            duplicate: true,
+            reason: `topic cooldown (${topicCooldownHours}h) on "${entryTopicKey}"`,
+          };
+        }
+        const sharedKeyTokens = sharedDistinctiveTokens(
+          tokenizeTopicKey(candidateTopicKey),
+          tokenizeTopicKey(entryTopicKey)
+        );
+        if (sharedKeyTokens.length >= 2) {
+          return {
+            duplicate: true,
+            reason: `topicKey overlap (${sharedKeyTokens.join(', ')}) within ${topicCooldownHours}h`,
+          };
+        }
       }
 
       if (similarity >= 0.32) {
@@ -262,7 +300,7 @@ export function isDuplicateArticle(
 
       const entryTopicTokens = tokenizeTitle(entryText, GENERIC_NEWS_WORDS);
       const shared = sharedDistinctiveTokens(candidateTopicTokens, entryTopicTokens);
-      const hasUniqueAnchor = shared.some((tok) => tok.length >= 9);
+      const hasUniqueAnchor = shared.some((tok) => tok.length >= 7);
       if (shared.length >= 2 || hasUniqueAnchor) {
         return {
           duplicate: true,
@@ -276,6 +314,11 @@ export function isDuplicateArticle(
 }
 
 export async function recordArticle(store, record, filePath = config.postedFile) {
+  const now = new Date();
+  const publishHourIst = Number.isInteger(record.publishHourIst)
+    ? record.publishHourIst
+    : getCurrentIstHour(now);
+
   store.posted.push({
     url: record.url,
     normalizedUrl: normalizeUrl(record.url),
@@ -283,18 +326,33 @@ export async function recordArticle(store, record, filePath = config.postedFile)
     headline: record.headline || '',
     source: record.source || '',
     format: record.format || 'image',
+    ...(record.engineVersion ? { engineVersion: record.engineVersion } : {}),
     ...(record.genre ? { genre: record.genre } : {}),
+    ...(record.seriesFranchise ? { seriesFranchise: record.seriesFranchise } : {}),
+    ...(record.hookArchetype ? { hookArchetype: record.hookArchetype } : {}),
     ...(record.triggerType ? { triggerType: record.triggerType } : {}),
     ...(Number.isFinite(Number(record.viralScore)) ? { viralScore: Number(record.viralScore) } : {}),
+    ...(Number.isFinite(Number(record.reelDurationSec)) && Number(record.reelDurationSec) > 0
+      ? { reelDurationSec: Number(record.reelDurationSec) }
+      : {}),
+    ...(Number.isFinite(Number(record.distinctPhotoCount)) && Number(record.distinctPhotoCount) > 0
+      ? { distinctPhotoCount: Number(record.distinctPhotoCount) }
+      : {}),
+    ...(record.voiceoverProvider ? { voiceoverProvider: record.voiceoverProvider } : {}),
+    ...(record.voiceoverVoice ? { voiceoverVoice: record.voiceoverVoice } : {}),
+    ...(typeof record.hasActionableChecklist === 'boolean'
+      ? { hasActionableChecklist: record.hasActionableChecklist }
+      : {}),
     ...(record.formatReason ? { formatReason: record.formatReason } : {}),
     ...(record.isBreaking ? { isBreaking: true } : {}),
     ...(Number.isFinite(Number(record.waveOutlets)) && Number(record.waveOutlets) >= 2
       ? { waveOutlets: Number(record.waveOutlets) }
       : {}),
+    publishHourIst,
     topicKey: normalizeTopicKey(record.topicKey),
     status: record.status || 'published',
     instagramMediaId: record.instagramMediaId || null,
-    postedAt: new Date().toISOString(),
+    postedAt: now.toISOString(),
   });
   await savePostedStore(store, filePath);
 }

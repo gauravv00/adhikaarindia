@@ -11,6 +11,22 @@
     rel="stylesheet"
   />
   <style>
+    @font-face {
+      font-family: 'Inter';
+      src: url('./assets/fonts/Inter-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+      font-display: block;
+    }
+
+    @font-face {
+      font-family: 'Inter';
+      src: url('./assets/fonts/Inter-Black.ttf') format('truetype');
+      font-weight: 900;
+      font-style: normal;
+      font-display: block;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -35,13 +51,15 @@
       background: transparent;
     }
 
+    /* Static Cover Studio Backdrop (blurred dark mood matching FFmpeg studio video frame) */
     .bg-image {
       position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
+      inset: -40px;
+      width: calc(100% + 80px);
+      height: calc(100% + 80px);
       object-fit: cover;
-      object-position: center 22%;
+      object-position: center;
+      filter: blur(28px) brightness(0.32) saturate(1.1);
       display: none;
       z-index: 1;
     }
@@ -50,7 +68,34 @@
       display: block;
     }
 
-    /* High-contrast cinema broadcast scrim so text reads in <0.5s even muted */
+    /* Studio Framed 16:9 Hero Photo Card for static cover PNG (matches live FFmpeg card x=60, y=406, 960x540) */
+    .hero-frame {
+      position: absolute;
+      left: 60px;
+      top: 406px;
+      width: 960px;
+      height: 540px;
+      z-index: 3;
+      border: 2px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      background: #0d1016;
+      display: none;
+    }
+
+    .hero-frame.visible {
+      display: block;
+    }
+
+    .hero-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 25%;
+      display: block;
+    }
+
+    /* Subtle dark studio scrim for top/bottom text legibility without dimming the framed hero photo */
     .gradient-overlay {
       position: absolute;
       inset: 0;
@@ -58,23 +103,23 @@
       background:
         linear-gradient(
           to bottom,
-          rgba(8, 8, 10, 0.62) 0%,
-          rgba(8, 8, 10, 0.22) 20%,
-          rgba(8, 8, 10, 0) 34%
+          rgba(6, 7, 11, 0.68) 0%,
+          rgba(6, 7, 11, 0.25) 20%,
+          rgba(6, 7, 11, 0) 32%
         ),
         linear-gradient(
           to top,
-          rgba(8, 8, 10, 0.95) 0%,
-          rgba(8, 8, 10, 0.78) 28%,
-          rgba(8, 8, 10, 0.24) 48%,
-          rgba(8, 8, 10, 0) 64%
+          rgba(6, 7, 11, 0.92) 0%,
+          rgba(6, 7, 11, 0.68) 32%,
+          rgba(6, 7, 11, 0.14) 50%,
+          rgba(6, 7, 11, 0) 60%
         );
     }
 
-    /* Top safe-zone brand & category tag (y = 210px avoids IG Reels UI) */
+    /* Top safe-zone brand & series tag (top: 280px clears Meta's 269px top Reels UI) */
     .top-header {
       position: absolute;
-      top: 210px;
+      top: 280px;
       left: 64px;
       right: 64px;
       z-index: 4;
@@ -89,13 +134,41 @@
       gap: 10px;
       background: #DE1829;
       color: #FFFFFF;
-      font-size: 25px;
+      font-size: 24px;
       font-weight: 800;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       padding: 12px 24px;
       border-radius: 0;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38);
+    }
+
+    /* Series desk accent themes for <0.3s repeat-viewer recognition */
+    .canvas[data-series="RULE_CHANGE_ALERT"] .live-pill {
+      background: #FFD400;
+      color: #111111;
+    }
+
+    .canvas[data-series="RULE_CHANGE_ALERT"] .beat-card {
+      border-left-color: #FFD400;
+    }
+
+    .canvas[data-series="INDIA_POWER_PLAY"] .live-pill {
+      background: #1D4ED8;
+      color: #FFFFFF;
+    }
+
+    .canvas[data-series="INDIA_POWER_PLAY"] .beat-card {
+      border-left-color: #1D4ED8;
+    }
+
+    .canvas[data-series="SPORTS_PRIDE"] .live-pill {
+      background: #0F766E;
+      color: #FFFFFF;
+    }
+
+    .canvas[data-series="SPORTS_PRIDE"] .beat-card {
+      border-left-color: #0F766E;
     }
 
     .brand-logo {
@@ -105,10 +178,10 @@
       object-fit: contain;
     }
 
-    /* Top visual progress strip visible from frame 1 so viewers see it's a fast 4-step reel */
+    /* Top visual progress strip strictly inside Meta safe zone (with breathing room below brand logo) */
     .top-progress {
       position: absolute;
-      top: 292px;
+      top: 376px;
       left: 64px;
       right: 64px;
       z-index: 4;
@@ -130,35 +203,51 @@
       background-color: #FFD400;
     }
 
-    /* Main safe-zone editorial stage */
+    /* Main safe-zone editorial stage (clears Meta's 160px right action rail & bottom chrome) */
     .stage {
       position: absolute;
       left: 64px;
-      right: 128px;
-      bottom: 392px;
+      right: 168px;
+      bottom: 500px;
       z-index: 4;
       display: flex;
       flex-direction: column;
       align-items: flex-start;
     }
 
-    /* Phase 1: Scroll-stopping broadcast photo hook */
+    /* Safe-zone utility checklist pointer (sits above beat-card -> bottom >= 760px, zero UI collision) */
+    .caption-pointer {
+      margin-bottom: 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: #FFD400;
+      color: #111111;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 11px 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Phase 1: Scroll-stopping broadcast headline sitting cleanly below the 960x540 framed photo */
     .accent-rule {
       width: 68px;
       height: 6px;
       background-color: #FFD400;
-      margin-bottom: 22px;
+      margin-bottom: 18px;
     }
 
     .hook-headline {
       color: #FFFFFF;
-      font-size: 70px;
+      font-size: 62px;
       font-weight: 900;
       line-height: 1.07;
       letter-spacing: -0.01em;
       text-transform: uppercase;
-      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.7);
-      margin-bottom: 22px;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.75);
+      margin-bottom: 18px;
     }
 
     .hook-headline .hl {
@@ -167,34 +256,34 @@
 
     .hook-sub {
       color: rgba(255, 255, 255, 0.94);
-      font-size: 32px;
+      font-size: 29px;
       font-weight: 500;
-      line-height: 1.36;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+      line-height: 1.34;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
     }
 
-    /* High-contrast explainer beat & CTA broadcast lower-third card */
+    /* Compact Broadcast Lower-Third Card (strictly <=230px tall so y=975..1160 stays wide open for kinetic ASS captions) */
     .beat-card {
       width: 100%;
       background-color: rgba(246, 244, 239, 0.97);
-      border-left: 12px solid #DE1829;
+      border-left: 11px solid #DE1829;
       border-radius: 0;
-      padding: 32px 38px 36px;
+      padding: 20px 26px 22px;
       color: #141414;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.48);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52);
     }
 
     .beat-meta {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 14px;
+      gap: 14px;
+      margin-bottom: 8px;
     }
 
     .beat-tag {
       color: #DE1829;
-      font-size: 23px;
+      font-size: 20px;
       font-weight: 800;
       letter-spacing: 0.12em;
       text-transform: uppercase;
@@ -202,63 +291,44 @@
 
     .beat-step {
       color: rgba(20, 20, 20, 0.56);
-      font-size: 21px;
+      font-size: 19px;
       font-weight: 800;
       letter-spacing: 0.08em;
     }
 
     .beat-stat {
       color: #111111;
-      font-size: 66px;
+      font-size: 44px;
       font-weight: 900;
-      line-height: 1.02;
-      letter-spacing: -0.025em;
+      line-height: 1.04;
+      letter-spacing: -0.02em;
       text-transform: uppercase;
-      margin-bottom: 14px;
+      margin-bottom: 8px;
     }
 
     .beat-text {
       font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
       color: #141414;
-      font-size: 40px;
+      font-size: 30px;
       font-weight: 700;
       line-height: 1.2;
     }
 
     .beat-detail {
-      margin-top: 16px;
-      padding-top: 16px;
-      border-top: 2px solid rgba(20, 20, 20, 0.12);
-      color: #262522;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      font-size: 28px;
-      font-weight: 500;
-      line-height: 1.36;
+      display: none;
     }
 
     .cta-banner {
-      margin-top: 24px;
+      margin-top: 16px;
       display: inline-block;
       background-color: #141414;
       color: #FFD400;
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 800;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.07em;
       text-transform: uppercase;
-      padding: 13px 24px;
+      padding: 11px 20px;
       border-radius: 0;
-    }
-
-    .handle-bar {
-      position: absolute;
-      left: 64px;
-      bottom: 318px;
-      z-index: 4;
-      color: rgba(255, 255, 255, 0.88);
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
     }
 
     .hidden {
@@ -269,6 +339,9 @@
 <body>
   <div class="canvas" id="canvas">
     <img id="bg-image" class="bg-image" alt="" />
+    <div id="hero-frame" class="hero-frame">
+      <img id="hero-frame-img" alt="" />
+    </div>
     <div class="gradient-overlay"></div>
 
     <div class="top-header">
@@ -287,6 +360,7 @@
     </div>
 
     <div id="phase-beat" class="stage hidden">
+      <div id="caption-pointer" class="caption-pointer hidden">FULL CHECKLIST IN CAPTION ↓ • SAVE THIS</div>
       <div class="beat-card">
         <div class="beat-meta">
           <div id="beat-tag" class="beat-tag">WHAT HAPPENED</div>
@@ -295,11 +369,9 @@
         <div id="beat-stat" class="beat-stat">84% UNDER 35</div>
         <div id="beat-text" class="beat-text">Nearly half are the sole earners for their households.</div>
         <div id="beat-detail" class="beat-detail hidden"></div>
-        <div id="cta-banner" class="cta-banner hidden">DROP YOUR VERDICT • SHARE TO STORY</div>
+        <div id="cta-banner" class="cta-banner hidden">SEND THIS TO SOMEONE AFFECTED</div>
       </div>
     </div>
-
-    <div class="handle-bar">@THEADHIKARINDIA • FOLLOW FOR DAILY INDIA UPDATES</div>
   </div>
 
   <script>
@@ -339,15 +411,27 @@
     }
 
     window.setReelFrameData = async function setReelFrameData(data = {}) {
+      const canvasEl = document.getElementById('canvas');
       const bgImg = document.getElementById('bg-image');
+      const heroFrameEl = document.getElementById('hero-frame');
+      const heroFrameImg = document.getElementById('hero-frame-img');
       const logoEl = document.getElementById('brand-logo');
       const catEl = document.getElementById('cat-label');
       const topProgressEl = document.getElementById('top-progress');
       const hookEl = document.getElementById('phase-hook');
       const beatEl = document.getElementById('phase-beat');
       const ctaBanner = document.getElementById('cta-banner');
+      const captionPointerEl = document.getElementById('caption-pointer');
 
-      catEl.textContent = String(data.category || 'INDIA').toUpperCase();
+      const seriesKey = String(data.seriesFranchise || '').trim().toUpperCase();
+      if (seriesKey) {
+        canvasEl.setAttribute('data-series', seriesKey);
+      } else {
+        canvasEl.removeAttribute('data-series');
+      }
+
+      const displayBadge = String(data.seriesLabel || data.category || 'INDIA').toUpperCase();
+      catEl.textContent = displayBadge;
 
       const totalSteps = Number(data.totalSteps) || 4;
       const stepIndex = Number(data.stepIndex) || (data.phase === 'hook' ? 1 : 2);
@@ -364,8 +448,10 @@
 
       if (data.showBackground && data.imageUrl) {
         bgImg.classList.add('visible');
+        heroFrameEl.classList.add('visible');
       } else {
         bgImg.classList.remove('visible');
+        heroFrameEl.classList.remove('visible');
       }
 
       if (data.phase === 'hook') {
@@ -373,9 +459,9 @@
         beatEl.classList.add('hidden');
         const h1 = document.getElementById('hook-headline');
         const sub = document.getElementById('hook-sub');
-        h1.style.fontSize = '70px';
+        h1.style.fontSize = '62px';
         h1.innerHTML = renderHighlightedHeadline(data.headline, data.highlightWords);
-        fitElementHeight(h1, 340, 44);
+        fitElementHeight(h1, 260, 42);
         sub.textContent = String(data.subheadline || '');
       } else {
         hookEl.classList.add('hidden');
@@ -392,29 +478,31 @@
         const stat = String(data.stat || '').trim().toUpperCase();
         if (stat) {
           statEl.classList.remove('hidden');
-          statEl.style.fontSize = '66px';
+          statEl.style.fontSize = '44px';
           statEl.textContent = stat;
-          fitElementHeight(statEl, 88, 44);
+          fitElementHeight(statEl, 58, 32);
         } else {
           statEl.classList.add('hidden');
         }
 
-        const detail = String(data.detail || '').trim();
-        textEl.style.fontSize = detail ? '38px' : '42px';
+        textEl.style.fontSize = '30px';
         textEl.textContent = String(data.text || '');
-        fitElementHeight(textEl, detail ? 155 : 250, 28);
+        fitElementHeight(textEl, 118, 23);
 
-        if (detail) {
-          detailEl.classList.remove('hidden');
-          detailEl.style.fontSize = '28px';
-          detailEl.textContent = detail;
-          fitElementHeight(detailEl, 165, 22);
+        // Keep detail hidden on Reels — kinetic ASS captions deliver the spoken detail word-by-word!
+        detailEl.classList.add('hidden');
+        detailEl.textContent = '';
+
+        const pointerText = String(data.captionPointer || '').trim().toUpperCase();
+        if (pointerText) {
+          captionPointerEl.textContent = pointerText;
+          captionPointerEl.classList.remove('hidden');
         } else {
-          detailEl.classList.add('hidden');
-          detailEl.textContent = '';
+          captionPointerEl.classList.add('hidden');
         }
 
         if (data.showCta) {
+          ctaBanner.textContent = String(data.dmSendPrompt || 'SEND THIS TO SOMEONE AFFECTED').toUpperCase();
           ctaBanner.classList.remove('hidden');
         } else {
           ctaBanner.classList.add('hidden');
@@ -429,7 +517,12 @@
           el.src = src;
         });
 
-      if (data.showBackground && data.imageUrl) await loadImage(bgImg, data.imageUrl);
+      if (data.showBackground && data.imageUrl) {
+        await Promise.all([
+          loadImage(bgImg, data.imageUrl),
+          loadImage(heroFrameImg, data.imageUrl),
+        ]);
+      }
       if (data.logoUrl) await loadImage(logoEl, data.logoUrl);
 
       if (document.fonts && document.fonts.ready) {

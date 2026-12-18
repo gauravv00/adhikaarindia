@@ -82,6 +82,20 @@ export const RSS_FEEDS = [
     photoQualityPriority: 2,
   },
   {
+    name: 'LiveMint - Money',
+    categoryHint: 'MONEY',
+    genreHint: 'wallet_policy',
+    url: 'https://www.livemint.com/rss/money',
+    photoQualityPriority: 2,
+  },
+  {
+    name: 'Economic Times - Wealth',
+    categoryHint: 'MONEY',
+    genreHint: 'wallet_policy',
+    url: 'https://economictimes.indiatimes.com/wealth/rssfeeds/837555174.cms',
+    photoQualityPriority: 2,
+  },
+  {
     name: 'The Hindu - National',
     categoryHint: 'INDIA',
     genreHint: 'wallet_policy',
@@ -200,20 +214,13 @@ export const RSS_FEEDS = [
     photoQualityPriority: 1,
   },
 
-  // --- Pillar 6: Cinema, OTT, Creators & Cultural Debates ---
+  // --- Pillar 6: Cinema, OTT, Creators & Cultural Debates (high-bar national debates only) ---
   {
     name: 'Indian Express - Entertainment',
     categoryHint: 'CINEMA',
     genreHint: 'culture_cinema_creators',
     url: 'https://indianexpress.com/section/entertainment/feed/',
     photoQualityPriority: 1,
-  },
-  {
-    name: 'Bollywood Hungama',
-    categoryHint: 'CINEMA',
-    genreHint: 'culture_cinema_creators',
-    url: 'https://www.bollywoodhungama.com/rss/news.xml',
-    photoQualityPriority: 2,
   },
 ];
 
@@ -249,10 +256,10 @@ export const config = {
   enableGoogleTrends: process.env.ENABLE_GOOGLE_TRENDS !== 'false',
   maxPostsPerRun: Number(process.env.MAX_POSTS_PER_RUN || 1),
   minViralScore: Number(process.env.MIN_VIRAL_SCORE || 7),
-  topicCooldownHours: Number(process.env.TOPIC_COOLDOWN_HOURS || 24),
+  topicCooldownHours: Number(process.env.TOPIC_COOLDOWN_HOURS || 120),
   minPostIntervalMinutes: Number(process.env.MIN_POST_INTERVAL_MINUTES || 110),
   minBreakingBeforeScheduledMinutes: Number(process.env.MIN_BREAKING_BEFORE_SCHEDULED_MINUTES || 25),
-  maxConsecutiveSameGenre: Math.max(1, Number(process.env.MAX_CONSECUTIVE_SAME_GENRE) || 1),
+  maxConsecutiveSameGenre: Math.max(1, Number(process.env.MAX_CONSECUTIVE_SAME_GENRE) || 2),
   // Breaking News Radar settings (zero-Gemini-cost fast watcher)
   breakingMaxAgeMinutes: Number(process.env.BREAKING_MAX_AGE_MINUTES || 90),
   breakingMinOutlets: Math.max(2, Number(process.env.BREAKING_MIN_OUTLETS) || 4),
@@ -261,18 +268,20 @@ export const config = {
   minBreakingIntervalMinutes: Number(process.env.MIN_BREAKING_INTERVAL_MINUTES || 180),
   minAnyPostBeforeBreakingMinutes: Number(process.env.MIN_ANY_POST_BEFORE_BREAKING_MINUTES || 25),
   breakingMinViralScore: Number(process.env.BREAKING_MIN_VIRAL_SCORE || 8),
-  breakingPostFormat: (process.env.BREAKING_POST_FORMAT || 'image').toLowerCase(), // image | reel | carousel
+  breakingPostFormat: (process.env.BREAKING_POST_FORMAT || 'reel').toLowerCase(), // reel | image | carousel
+  breakingRequireSensitiveReview: process.env.BREAKING_REQUIRE_SENSITIVE_REVIEW === 'true',
   enableVisionQa: process.env.ENABLE_VISION_QA !== 'false',
-  postFormat: (process.env.POST_FORMAT || 'auto').toLowerCase(), // auto | carousel | reel | image
+  postFormat: (process.env.POST_FORMAT || 'reel').toLowerCase(), // reel | auto | carousel | image
+  carouselUnlockFollowers: Number(process.env.CAROUSEL_UNLOCK_FOLLOWERS || 3000),
   maxConsecutiveCarousels: Math.max(1, Number(process.env.MAX_CONSECUTIVE_CAROUSELS) || 1),
-  maxConsecutiveReels: Math.max(1, Number(process.env.MAX_CONSECUTIVE_REELS) || 3),
-  reelDurationSec: Number(process.env.REEL_DURATION_SEC || 15),
+  maxConsecutiveReels: Math.max(1, Number(process.env.MAX_CONSECUTIVE_REELS) || 999),
+  reelDurationSec: Number(process.env.REEL_DURATION_SEC || 12),
   enableReelVoiceover: process.env.ENABLE_REEL_VOICEOVER !== 'false',
-  reelVoiceProvider: (process.env.REEL_VOICE_PROVIDER || 'auto').toLowerCase(), // auto | gemini | edge
+  reelVoiceProvider: (process.env.REEL_VOICE_PROVIDER || 'auto').toLowerCase(), // auto (gemini -> edge fallback) | gemini | edge
   geminiTtsModel: cleanSecret(process.env.GEMINI_TTS_MODEL) || 'gemini-3.8-flash-tts',
   geminiTtsVoice: cleanSecret(process.env.GEMINI_TTS_VOICE) || 'Aoede',
   edgeTtsVoice: cleanSecret(process.env.EDGE_TTS_VOICE) || 'en-IN-NeerjaExpressiveNeural',
-  edgeTtsRate: cleanSecret(process.env.EDGE_TTS_RATE) || '+6%',
+  edgeTtsRate: cleanSecret(process.env.EDGE_TTS_RATE) || '+10%',
 };
 
 export function requireEnv(keys) {

@@ -35,11 +35,19 @@ async function drainPendingUpdates() {
 }
 
 /**
- * Sends the rendered post PNG and caption to Telegram with inline buttons:
+ * Sends the rendered post (MP4 video via sendVideo for Reels, or PNG via sendPhoto for Image/Carousel)
+ * and caption to Telegram with inline buttons:
  *   [✅ Approve & Post]  [⏭️ Skip]
  * Waits via long polling for the user's decision.
  */
-export async function requestTelegramApproval({ imagePath, editorial, article }) {
+export async function requestTelegramApproval({
+  imagePath,
+  videoPath = null,
+  editorial,
+  article,
+  headerNotice = '',
+  timeoutMs = config.telegramApprovalTimeoutMs,
+}) {
   requireEnv(['TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID']);
 
   const token = crypto.randomBytes(6).toString('hex');
@@ -49,6 +57,7 @@ export async function requestTelegramApproval({ imagePath, editorial, article })
   const offsetStart = await drainPendingUpdates();
 
   const previewText = [
+    ...(headerNotice ? [headerNotice, ''] : []),
     `[${editorial.category_tag}]`,
     editorial.headline,
     editorial.subheadline,
@@ -58,36 +67,71 @@ export async function requestTelegramApproval({ imagePath, editorial, article })
     `Link: ${article.link}`,
   ].join('\n');
 
-  // Telegram photo captions have a 1024-character limit
-  const photoCaption =
+  // Telegram photo/video captions have a 1024-character limit
+  const mediaCaption =
     previewText.length <= 1020
       ? previewText
       : previewText.slice(0, 1000) + '\n... (full caption below)';
 
-  const imageBytes = await fs.readFile(imagePath);
-  const form = new FormData();
-  form.append('chat_id', config.telegramChatId);
-  form.append('photo', new Blob([imageBytes], { type: 'image/png' }), path.basename(imagePath));
-  form.append('caption', photoCaption);
-  form.append(
-    'reply_markup',
-    JSON.stringify({
-      inline_keyboard: [
-        [
-          { text: '✅ Approve & Post', callback_data: approveData },
-          { text: '⏭️ Skip', callback_data: skipData },
-        ],
+  const replyMarkupJson = JSON.stringify({
+    inline_keyboard: [
+      [
+        { text: '✅ Approve & Post', callback_data: approveData },
+        { text: '⏭️ Skip', callback_data: skipData },
       ],
-    })
-  );
-
-  const sendRes = await fetch(apiUrl('sendPhoto'), {
-    method: 'POST',
-    body: form,
+    ],
   });
-  const sendJson = await sendRes.json();
-  if (!sendRes.ok || !sendJson.ok) {
-    throw new Error(`Telegram sendPhoto failed: ${sendJson.description || sendRes.statusText}`);
+
+  // Use sendVideo for Reels (up to Telegram's 50MB Bot API limit) so editor hears voiceover & sees cuts
+  let useVideo = false;
+  let videoBytes = null;
+  if (videoPath) {
+    try {
+      const stat = await fs.stat(videoPath);
+      if (stat.size > 0 && stat.size <= 49 * 1024 * 1024) {
+        videoBytes = await fs.readFile(videoPath);
+        useVideo = true;
+      }
+    } catch {
+      useVideo = false;
+    }
+  }
+
+  let sendJson;
+  if (useVideo && videoBytes) {
+    const form = new FormData();
+    form.append('chat_id', config.telegramChatId);
+    form.append('video', new Blob([videoBytes], { type: 'video/mp4' }), path.basename(videoPath));
+    form.append('supports_streaming', 'true');
+    form.append('width', '1080');
+    form.append('height', '1920');
+    form.append('caption', mediaCaption);
+    form.append('reply_markup', replyMarkupJson);
+
+    const sendRes = await fetch(apiUrl('sendVideo'), {
+      method: 'POST',
+      body: form,
+    });
+    sendJson = await sendRes.json();
+    if (!sendRes.ok || !sendJson.ok) {
+      throw new Error(`Telegram sendVideo failed: ${sendJson.description || sendRes.statusText}`);
+    }
+  } else {
+    const imageBytes = await fs.readFile(imagePath);
+    const form = new FormData();
+    form.append('chat_id', config.telegramChatId);
+    form.append('photo', new Blob([imageBytes], { type: 'image/png' }), path.basename(imagePath));
+    form.append('caption', mediaCaption);
+    form.append('reply_markup', replyMarkupJson);
+
+    const sendRes = await fetch(apiUrl('sendPhoto'), {
+      method: 'POST',
+      body: form,
+    });
+    sendJson = await sendRes.json();
+    if (!sendRes.ok || !sendJson.ok) {
+      throw new Error(`Telegram sendPhoto failed: ${sendJson.description || sendRes.statusText}`);
+    }
   }
 
   const sentMessage = sendJson.result;
@@ -102,11 +146,11 @@ export async function requestTelegramApproval({ imagePath, editorial, article })
   }
 
   console.log(
-    `[telegramGate] Sent preview (message_id=${messageId}) to chat ${config.telegramChatId}. Waiting for Approve & Post / Skip...`
+    `[telegramGate] Sent ${useVideo ? 'VIDEO' : 'PHOTO'} preview (message_id=${messageId}) to chat ${config.telegramChatId}. Waiting for Approve & Post / Skip...`
   );
 
   let offset = offsetStart;
-  const deadline = Date.now() + config.telegramApprovalTimeoutMs;
+  const deadline = Date.now() + timeoutMs;
 
   while (Date.now() < deadline) {
     const remainingSec = Math.max(1, Math.min(25, Math.ceil((deadline - Date.now()) / 1000)));

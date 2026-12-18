@@ -1,8 +1,8 @@
 name: Auto News Publisher (The Adhikar India)
 
 on:
-  # Triggered on exact 5 peak IST daily windows via cron-job.org (GitHub native cron is delayed/dropped on free tier):
-  #   8:30 AM IST (03:00 UTC) | 12:30 PM IST (07:00 UTC) | 4:00 PM IST (10:30 UTC) | 8:00 PM IST (14:30 UTC) | 10:30 PM IST (17:00 UTC)
+  # Triggered on 3 high-conviction IST daily windows via cron-job.org (GitHub native cron is delayed/dropped on free tier):
+  #   8:30 AM IST (03:00 UTC) | 1:30 PM IST (08:00 UTC) | 8:30 PM IST (15:00 UTC)
   workflow_dispatch:
     inputs:
       max_posts:
@@ -10,14 +10,14 @@ on:
         required: false
         default: '1'
       post_format:
-        description: 'Instagram format (auto alternates Carousels & Reels)'
+        description: 'Instagram format (reel = 100% cold-start discovery; auto unlocks carousels at >=3000 followers)'
         required: false
         type: choice
-        default: 'auto'
+        default: 'reel'
         options:
+          - reel
           - auto
           - carousel
-          - reel
           - image
       force_publish:
         description: 'Bypass 110-minute anti-double-post cooldown'
@@ -85,17 +85,20 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           MAX_POSTS_PER_RUN: ${{ github.event.inputs.max_posts || '1' }}
-          POST_FORMAT: ${{ github.event.inputs.post_format || vars.POST_FORMAT || 'auto' }}
+          POST_FORMAT: ${{ github.event.inputs.post_format || vars.POST_FORMAT || 'reel' }}
+          CAROUSEL_UNLOCK_FOLLOWERS: ${{ vars.CAROUSEL_UNLOCK_FOLLOWERS || '3000' }}
           FORCE_PUBLISH: ${{ github.event.inputs.force_publish == true || github.event.inputs.force_publish == 'true' }}
           MIN_POST_INTERVAL_MINUTES: ${{ vars.MIN_POST_INTERVAL_MINUTES || '110' }}
           MIN_BREAKING_BEFORE_SCHEDULED_MINUTES: ${{ vars.MIN_BREAKING_BEFORE_SCHEDULED_MINUTES || '25' }}
-          MAX_CONSECUTIVE_REELS: ${{ vars.MAX_CONSECUTIVE_REELS || '3' }}
+          MAX_CONSECUTIVE_REELS: ${{ vars.MAX_CONSECUTIVE_REELS || '999' }}
           MAX_CONSECUTIVE_CAROUSELS: ${{ vars.MAX_CONSECUTIVE_CAROUSELS || '1' }}
-          MAX_CONSECUTIVE_SAME_GENRE: ${{ vars.MAX_CONSECUTIVE_SAME_GENRE || '1' }}
+          MAX_CONSECUTIVE_SAME_GENRE: ${{ vars.MAX_CONSECUTIVE_SAME_GENRE || '2' }}
+          TOPIC_COOLDOWN_HOURS: ${{ vars.TOPIC_COOLDOWN_HOURS || '120' }}
           ENABLE_GOOGLE_TRENDS: ${{ vars.ENABLE_GOOGLE_TRENDS || 'true' }}
-          REEL_DURATION_SEC: ${{ vars.REEL_DURATION_SEC || '15' }}
+          REEL_DURATION_SEC: ${{ vars.REEL_DURATION_SEC || '12' }}
           ENABLE_REEL_VOICEOVER: ${{ vars.ENABLE_REEL_VOICEOVER || 'true' }}
           REEL_VOICE_PROVIDER: ${{ vars.REEL_VOICE_PROVIDER || 'auto' }}
+          EDGE_TTS_RATE: ${{ vars.EDGE_TTS_RATE || '+10%' }}
         run: node index.js --auto
 
       - name: Commit updated posted.json back to repo

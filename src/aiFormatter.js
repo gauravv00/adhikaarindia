@@ -29,6 +29,47 @@ export const TRIGGER_TYPES = [
   'routine_noise',
 ];
 
+// Branded recurring news desks (keeps full mass-scale news TAM while giving repeat viewers <0.3s format recognition)
+export const SERIES_FRANCHISES = [
+  'RULE_CHANGE_ALERT',
+  'KNOW_YOUR_ADHIKAR',
+  'INDIA_POWER_PLAY',
+  'SPORTS_PRIDE',
+  'BIG_STORY',
+];
+
+export const SERIES_LABELS = {
+  RULE_CHANGE_ALERT: 'RULE CHANGE',
+  KNOW_YOUR_ADHIKAR: 'YOUR ADHIKAR',
+  INDIA_POWER_PLAY: 'INDIA POWER',
+  SPORTS_PRIDE: 'BHARAT PRIDE',
+  BIG_STORY: 'BIG STORY',
+};
+
+export const HOOK_ARCHETYPES = [
+  'entity_stakes',
+  'stat_shock',
+  'citizen_warning',
+  'verdict_turn',
+  'pride_milestone',
+  'power_clash',
+];
+
+const LEGACY_GENRE_FALLBACK_MAP = {
+  government_governance: 'wallet_policy',
+  business_economy: 'wallet_policy',
+  national_india: 'wallet_policy',
+  economy_markets: 'wallet_policy',
+  law_judiciary: 'law_civic_outrage',
+  civic_issues: 'law_civic_outrage',
+  science_innovation: 'tech_isro_future',
+  tech_ai: 'tech_isro_future',
+  sports_strategy: 'india_sports_pride',
+  cricket_sports: 'india_sports_pride',
+  cinema_film: 'culture_cinema_creators',
+  geopolitics_world: 'india_geopolitics',
+};
+
 // Weighted pillar quotas (sum = 50) prioritizing high-share India-first Tatva-beating pillars
 const PILLAR_WEIGHTED_QUOTAS = [
   ['wallet_policy', 12],
@@ -84,6 +125,12 @@ const VIRAL_SELECTOR_SCHEMA = {
             type: Type.STRING,
             description: 'Short 1-line explanation of the exact emotional hook that makes young Indians share this to their Story or DM a friend.',
           },
+          sensitivity_tier: {
+            type: Type.STRING,
+            enum: ['safe_auto', 'sensitive_review'],
+            description:
+              'Editorial safety tier for Breaking Radar: "sensitive_review" for shootings, killings, murders, riots, communal clashes, sexual assault, suicide, terror attacks, or unverified criminal allegations against named individuals; "safe_auto" for policy, RBI, economy, SC/HC rulings, ISRO/tech, trade deals, and major sports.',
+          },
         },
         required: [
           'index',
@@ -94,6 +141,7 @@ const VIRAL_SELECTOR_SCHEMA = {
           'recommended_format',
           'format_reason',
           'reason',
+          'sensitivity_tier',
         ],
       },
     },
@@ -165,6 +213,32 @@ const EDITORIAL_SCHEMA = {
     category_tag: {
       type: Type.STRING,
       description: '1 to 2 uppercase punchy words categorizing the news, e.g. INDIA, GEOPOLITICS, MONEY, ALERT, VERDICT, TECH, BREAKING, SPORTS.',
+    },
+    series_franchise: {
+      type: Type.STRING,
+      enum: SERIES_FRANCHISES,
+      description:
+        'Recurring Adhikar broadcast news desk: RULE_CHANGE_ALERT (RBI/UPI/tax/telecom/rail/deadline changes), KNOW_YOUR_ADHIKAR (SC/HC rulings, citizen/consumer/digital rights), INDIA_POWER_PLAY (geopolitics, defence, trade, ISRO/AI/tech power), SPORTS_PRIDE (major Indian sports milestones), or BIG_STORY (breaking national waves & major viral civic/business/cultural debates).',
+    },
+    hook_archetype: {
+      type: Type.STRING,
+      enum: HOOK_ARCHETYPES,
+      description: 'Primary Frame-1 hook pattern used in headline + voiceover opening for telemetry tracking.',
+    },
+    dm_send_prompt: {
+      type: Type.STRING,
+      description:
+        'Ultra-crisp uppercase recipient-specific DM-share CTA (max 36 chars, NO emojis, NO "share to Story"), naming WHO to send this Reel to — e.g. "SEND TO SOMEONE USING UPI DAILY", "SEND TO A SALARIED FRIEND", "SEND TO YOUR FAMILY GROUP".',
+    },
+    has_actionable_checklist: {
+      type: Type.BOOLEAN,
+      description:
+        'true ONLY if the story gives viewers genuinely actionable steps, deadlines, eligibility criteria, refund/claim steps, or legal rights to save (typically RULE_CHANGE_ALERT or KNOW_YOUR_ADHIKAR). false for geopolitics, sports, or pure breaking news.',
+    },
+    caption_pointer: {
+      type: Type.STRING,
+      description:
+        'Short uppercase safe-zone pill (max 38 chars) ONLY when has_actionable_checklist is true, e.g. "FULL STEPS IN CAPTION ↓ • SAVE THIS". Must be empty string "" when has_actionable_checklist is false.',
     },
     headline: {
       type: Type.STRING,
@@ -244,27 +318,27 @@ const EDITORIAL_SCHEMA = {
     reel_voiceover: {
       type: Type.OBJECT,
       description:
-        '4 high-retention spoken English voiceover segments synced 1-to-1 with the 4 fast-cut Reel phases (Hook -> Core Fact -> Real Impact -> Verdict CTA). Pure natural conversational English (no Hindi/Hinglish), written for effortless speech pronunciation ("80 crore rupees" not "₹80 CR"). Target 42 to 56 words TOTAL across all 4 segments (~14-17 seconds) so completion rate stays ultra-high.',
+        '4 razor-tight spoken English voiceover segments synced 1-to-1 with the 4 fast-cut Reel phases (Hook -> Core Fact -> Real Impact -> Verdict CTA). Pure natural conversational English (no Hindi/Hinglish). Keep visual symbols like ₹ and % concise (e.g. "₹80 crore", "84%") — our TTS layer auto-expands them for speech while kinetic captions keep them punchy! Target 30 to 40 words TOTAL (~11-13s for maximum completion rate; up to 46 words ONLY when has_actionable_checklist is true).',
       properties: {
         hook: {
           type: Type.STRING,
           description:
-            'Phase 1 spoken hook (7 to 11 words, max 80 chars). Stop the scroll in 2 seconds with immediate India/YOU stakes or shock contrast.',
+            'Phase 1 spoken hook (6 to 9 words, max 68 chars). Name the concrete entity + stakes immediately at 0.0s.',
         },
         what_happened: {
           type: Type.STRING,
           description:
-            'Phase 2 spoken core fact (13 to 18 words, max 130 chars). Deliver the exact verified development, actor, and standout number fast.',
+            'Phase 2 spoken core fact (10 to 14 words, max 108 chars). Deliver the exact verified development, actor, and standout number fast.',
         },
         impact: {
           type: Type.STRING,
           description:
-            'Phase 3 spoken twist & real-world impact (13 to 18 words, max 130 chars). Explain why this hits everyday Indians, India globally, or what happens next.',
+            'Phase 3 spoken twist & real-world impact (10 to 14 words, max 108 chars). Explain why this hits everyday Indians, India globally, or what changes next.',
         },
         cta: {
           type: Type.STRING,
           description:
-            'Phase 4 spoken verdict CTA (7 to 11 words, max 85 chars). Ask the crisp 2-sided debate question and prompt comments.',
+            'Phase 4 spoken verdict CTA (5 to 8 words, max 68 chars). Crisp closing question or DM/save nudge.',
         },
       },
       required: ['hook', 'what_happened', 'impact', 'cta'],
@@ -277,6 +351,11 @@ const EDITORIAL_SCHEMA = {
   },
   required: [
     'category_tag',
+    'series_franchise',
+    'hook_archetype',
+    'dm_send_prompt',
+    'has_actionable_checklist',
+    'caption_pointer',
     'headline',
     'highlight_words',
     'subheadline',
@@ -293,18 +372,35 @@ const SYSTEM_INSTRUCTION = `You are the Lead Editorial & Growth Director for "Th
 STRICT FACTUAL GROUNDING RULES (NON-NEGOTIABLE):
 1. Use ONLY facts, names, figures, places, quotes, and developments explicitly present in the provided source article.
 2. NEVER invent statistics, fake quotes, unverified claims, dates, or outside context.
-3. Keep the journalism sharp, fearless, balanced, and 100% credible — create viral pull through human stakes, contrast, and clarity, NEVER clickbait lies.
-4. COMPLETELY REPHRASE everything in a crisp, modern Indian digital-news voice. Never copy-paste dry newspaper phrasing verbatim.
+3. Keep the journalism sharp, fearless, balanced, and 100% credible — create viral pull through human stakes, contrast, and clarity, NEVER clickbait lies or defamatory labels (never call named banks, companies, or people "SCAM" or "ILLEGAL" unless explicitly convicted/ruled so in the source).
+4. MANDATORY COURT & REGULATOR JURISDICTION GROUNDING (especially for KNOW_YOUR_ADHIKAR & RULE_CHANGE_ALERT): Always state the EXACT court, regulator, or scope named in the source (e.g., "Bombay HC ruled...", "Supreme Court observed...", "RBI circular mandates..."). NEVER generalize a single-state High Court ruling or interim judicial observation (obiter dicta) into a blanket pan-India law, and never give personal legal advice.
+5. COMPLETELY REPHRASE everything in a crisp, modern Indian digital-news voice. Never copy-paste dry newspaper phrasing verbatim.
+
+BRANDED NEWS DESKS (series_franchise):
+- RULE_CHANGE_ALERT: RBI, UPI, SIM/telecom, tax, railway/airline rules, consumer deadlines hitting everyday wallets.
+- KNOW_YOUR_ADHIKAR: High Court / Supreme Court rulings, citizen, consumer, tenant, employee, banking, or digital rights.
+- INDIA_POWER_PLAY: India geopolitics, trade pacts, defence, ISRO, AI, and global Indian strategic moves.
+- SPORTS_PRIDE: Major Indian sporting milestones/controversies (Cricket, Chess, Olympics, Hockey, Athletics).
+- BIG_STORY: High-velocity national breaking news, major startup/business shakeups, civic accountability, and cultural debates.
 
 TATVA-BEATING EDITORIAL CRAFT:
 - headline (STRICTLY <= 48 CHARS, ALL CAPS, NO EMOJIS, NO TRAILING PERIOD):
+  • FRAME-1 ENTITY + STAKES RULE: Always name the concrete entity/topic + immediate India/YOU stakes right on Frame 1 — NEVER vague clickbait like "THIS NEW RULE CHANGES EVERYTHING".
   • NEVER write stiff wire-service headlines like "INDIA AND CANADA ANNOUNCE BILATERAL TRADE PACT" or "NITI AAYOG RELEASES GIG WORKER REPORT".
-  • Write Story-shareable headlines that trigger instant pride, shock, or "Wait, what?!" in 0.5 seconds:
+  • Write shareable headlines that trigger instant pride, shock, or "Wait, what?!" in 0.5 seconds:
     - e.g. "84% OF INDIA'S GIG DRIVERS ARE UNDER 35"
     - e.g. "HOCKEY & CRICKET OUT OF 2032 OLYMPICS?"
     - e.g. "INDIA & EU SEAL HISTORIC TRADE DEAL"
     - e.g. "WHATSAPP WITHOUT SIM? NEW JAN 1 RULE"
   • Use ₹ for Indian rupees when stated in the source.
+- dm_send_prompt (STRICTLY <= 36 CHARS, ALL CAPS, NO EMOJIS):
+  • Name the EXACT person in the viewer's life who needs to see this (private DM Sends are Instagram's #1 viral signal — NEVER write "SHARE TO STORY"):
+    - e.g. "SEND TO SOMEONE USING WHATSAPP WEB"
+    - e.g. "SEND TO A FRIEND WHO FLIES OFTEN"
+    - e.g. "SEND TO YOUR FAMILY GROUP TODAY"
+- has_actionable_checklist & caption_pointer:
+  • Set has_actionable_checklist = true ONLY when the source contains concrete deadlines, steps, eligibility, refund/claim actions, or citizen protections worth saving.
+  • When true, set caption_pointer <= 38 chars (e.g., "FULL STEPS IN CAPTION ↓ • SAVE THIS") and place the scannable bullet checklist IMMEDIATELY starting at Line 2 of instagram_caption. When false, set caption_pointer = "".
 - highlight_words:
   • Pick 1 to 2 exact uppercase words/phrases verbatim inside headline that carry the emotional punch (e.g., ["84%", "UNDER 35"] or ["OUT OF 2032", "OLYMPICS?"]) for high-contrast gold highlighting.
 - subheadline (STRICTLY <= 76 CHARS, sentence case, NO EMOJIS):
@@ -319,23 +415,23 @@ TATVA-BEATING EDITORIAL CRAFT:
   • Beat 2 (WHY IT MATTERS / THE TWIST): The real consequence for everyday Indians, India globally, or the surprising backstory (text <= 62 chars + detail <= 116 chars).
   • Never repeat the headline verbatim in detail — every card must add fresh value so even muted viewers watch to the end.
 - reel_voiceover (4 ultra-tight spoken English segments, PURE ENGLISH ONLY — no Hindi/Hinglish):
-  • Written like a charismatic, crisp modern Indian digital news anchor (high energy, zero robotic filler) delivering the ENTIRE story in **14 to 17 seconds (42 to 56 words TOTAL)**.
-  • Tight, natural contractions and punchy transitions ("Here is the catch:", "What changes for you?", "And here is why India cares:").
-  • Spell out numbers/symbols naturally for speech ("80 crore rupees" not "₹80 CR", "84 percent" not "84%", "R B I" or "Reserve Bank of India"). Zero hashtags, emojis, or bullets.
-  • hook (7–11 words): Stop the scroll in the first 2 seconds with immediate India/YOU stakes.
-  • what_happened (13–18 words): Deliver the core verified fact and key number cleanly (syncs with Beat 1).
-  • impact (13–18 words): Deliver the twist, stakes, or real-world consequence for India (syncs with Beat 2).
-  • cta (7–11 words): Close fast with the 2-sided verdict question (syncs with Debate CTA).
+  • Written like a charismatic, crisp modern Indian digital news anchor (high energy, zero robotic filler) delivering the ENTIRE story in **11 to 13 seconds (30 to 40 words TOTAL; up to 46 words ONLY when has_actionable_checklist is true)** so Reel completion hits 75–110%+.
+  • Tight, natural contractions and punchy transitions ("Here is the catch:", "What changes for you?", "And here is why:").
+  • Keep concise visual numbers/symbols ("₹80 crore", "84%", "RBI") because kinetic captions display this text while our TTS engine automatically speaks "80 crore rupees" and "84 percent". Zero hashtags, emojis, or bullets.
+  • hook (6–9 words): Concrete entity + immediate India/YOU stakes at 0.0s.
+  • what_happened (10–14 words): Core verified fact and standout figure (syncs with Beat 1).
+  • impact (10–14 words): Twist, real-world consequence, or deadline impact (syncs with Beat 2).
+  • cta (5–8 words): Crisp closing question or save/DM nudge (syncs with Verdict CTA).
 - instagram_caption (TARGET 750 to 1,350 CHARACTERS; STRICTLY UNDER 2,000 CHARACTERS):
   • MINIMAL EMOJIS: At most 1-2 subtle emojis total. ZERO emojis on bullets or headings.
   • ONE SENTENCE PER LINE: Every new sentence MUST start on a brand-new line.
   • Structure:
     1) EXPLOSIVE LINE 1 HOOK (above the "...more" fold): 1 conversational, high-stakes sentence with natural Instagram search keywords.
-    2) CONTEXT (blank line + 2 short sentences, each on its own line).
-    3) KEY FACTS (blank line + 3 to 4 crisp plain "• " bullets, 1 sentence per bullet).
-    4) WHY IT MATTERS (blank line + "Why it matters:" + next line 1-2 sharp sentences, each on its own line).
-    5) DEBATE CTA (blank line + exact 2-sided A/B question + next line: "Drop your verdict below and share this to your Story.").
-    6) ATTRIBUTION & IG SEO HASHTAGS:
+    2) IF has_actionable_checklist IS TRUE: Place a crisp 3-4 bullet "• " actionable cheat sheet (WHO IS AFFECTED / DEADLINE / WHAT TO DO / YOUR RIGHT) IMMEDIATELY starting right after Line 1, followed by brief context.
+       IF has_actionable_checklist IS FALSE: Add blank line + 2 short context sentences (1 per line), then blank line + 3 to 4 crisp plain "• " key fact bullets (1 sentence per bullet).
+    3) WHY IT MATTERS (blank line + "Why it matters:" + next line 1-2 sharp sentences, each on its own line).
+    4) DEBATE & DM-SEND CTA (blank line + exact 2-sided A/B question + next line matching dm_send_prompt, e.g., "Drop your take below and send this to someone who uses UPI daily." — NEVER write "share this to your Story").
+    5) ATTRIBUTION & IG SEO HASHTAGS:
        • Blank line + "Source: <Publication Name>"
        • "Follow @theadhikarindia for fearless, verified Indian news."
        • Blank line + 4 to 6 hyper-specific hashtags ONLY (always include #TheAdhikarIndia #IndiaNews + 2-4 exact topic tags; NO spam filler tags).
@@ -379,8 +475,36 @@ function parseJsonLenient(rawText) {
   }
 }
 
+function inferSeriesFranchise(rawSeries, article) {
+  const upper = String(rawSeries || '').trim().toUpperCase();
+  if (SERIES_FRANCHISES.includes(upper)) return upper;
+  const g = String(article?.genre || article?.genreHint || '').toLowerCase();
+  if (g === 'wallet_policy') return 'RULE_CHANGE_ALERT';
+  if (g === 'law_civic_outrage') return 'KNOW_YOUR_ADHIKAR';
+  if (g === 'india_geopolitics' || g === 'tech_isro_future') return 'INDIA_POWER_PLAY';
+  if (g === 'india_sports_pride') return 'SPORTS_PRIDE';
+  return 'BIG_STORY';
+}
+
 function normalizeEditorial(parsed, article) {
   const category_tag = sanitizeCategoryTag(parsed.category_tag, article.categoryHint || 'INDIA');
+  const series_franchise = inferSeriesFranchise(parsed.series_franchise, article);
+  const series_label = SERIES_LABELS[series_franchise] || category_tag;
+  const rawHook = String(parsed.hook_archetype || '').trim().toLowerCase();
+  const hook_archetype = HOOK_ARCHETYPES.includes(rawHook) ? rawHook : 'entity_stakes';
+  const dm_send_prompt = smartTruncate(
+    String(parsed.dm_send_prompt || 'SEND THIS TO SOMEONE AFFECTED')
+      .replace(/share\s+(this\s+)?to\s+(your\s+)?story/gi, 'SEND THIS TO A FRIEND')
+      .toUpperCase(),
+    38
+  );
+  const has_actionable_checklist = Boolean(parsed.has_actionable_checklist);
+  const caption_pointer = has_actionable_checklist
+    ? smartTruncate(
+        String(parsed.caption_pointer || 'FULL STEPS IN CAPTION ↓ • SAVE THIS').toUpperCase(),
+        40
+      )
+    : '';
   const headline = String(parsed.headline || '')
     .replace(/\s+/g, ' ')
     .replace(/\.+$/, '')
@@ -448,14 +572,10 @@ function normalizeEditorial(parsed, article) {
   );
 
   const rawVo = parsed.reel_voiceover && typeof parsed.reel_voiceover === 'object' ? parsed.reel_voiceover : {};
-  const cleanSpeech = (txt, maxLen) =>
+  // Preserve visual symbols (₹, %) for punchy kinetic .ass captions; src/voiceover.js converts them cleanly for TTS
+  const cleanReelScript = (txt, maxLen) =>
     smartTruncate(
       String(txt || '')
-        .replace(/₹\s*([\d,.]+)\s*(cr|crore|crores)\b/gi, '$1 crore rupees')
-        .replace(/₹\s*([\d,.]+)\s*(lakh|lakhs)\b/gi, '$1 lakh rupees')
-        .replace(/₹\s*([\d,.]+)/g, '$1 rupees')
-        .replace(/\bRs\.?\s*([\d,.]+)\s*(cr|crore|crores)\b/gi, '$1 crore rupees')
-        .replace(/\bRs\.?\s*([\d,.]+)/g, '$1 rupees')
         .replace(/[•|*_~`#]/g, ' ')
         .replace(/\s+/g, ' ')
         .trim(),
@@ -466,22 +586,28 @@ function normalizeEditorial(parsed, article) {
     [beat?.stat, beat?.text, beat?.detail].filter(Boolean).join('. ') || fallback;
 
   const reel_voiceover = {
-    hook: cleanSpeech(rawVo.hook || `${headline}. ${subheadline}`, 105),
-    what_happened: cleanSpeech(
+    hook: cleanReelScript(rawVo.hook || `${headline}. ${subheadline}`, 85),
+    what_happened: cleanReelScript(
       rawVo.what_happened || rawVo.beat1 || beatFallbackSpeech(reel_beats[0], subheadline),
-      155
+      130
     ),
-    impact: cleanSpeech(
+    impact: cleanReelScript(
       rawVo.impact ||
         rawVo.context ||
         beatFallbackSpeech(reel_beats[1], carousel_slides[1]?.body || subheadline),
-      155
+      130
     ),
-    cta: cleanSpeech(rawVo.cta || rawVo.beat2_cta || `${cta_question} Comment your verdict below.`, 110),
+    cta: cleanReelScript(rawVo.cta || rawVo.beat2_cta || `${cta_question} Comment below.`, 85),
   };
 
   return {
     category_tag,
+    series_franchise,
+    series_label,
+    hook_archetype,
+    dm_send_prompt,
+    has_actionable_checklist,
+    caption_pointer,
     headline,
     highlight_words,
     subheadline,
@@ -672,11 +798,15 @@ async function loadHistoricalPerformanceBlock() {
 
     if (Array.isArray(summary.topGenres) && summary.topGenres.length > 0) {
       const topG = summary.topGenres
-        .filter((g) => ALLOWED_GENRES.includes(g.genre))
+        .map((g) => ({
+          ...g,
+          canonicalGenre: LEGACY_GENRE_FALLBACK_MAP[g.genre] || g.genre,
+        }))
+        .filter((g) => ALLOWED_GENRES.includes(g.canonicalGenre))
         .slice(0, 5)
         .map(
           (g) =>
-            `${g.genre} (score=${g.avgEngagementScore}, avgReach=${g.avgReach}, avgShares=${g.avgShares}, avgSaved=${g.avgSaved}, n=${g.posts})`
+            `${g.canonicalGenre} (score=${g.avgEngagementScore}, avgReach=${g.avgReach}, avgShares=${g.avgShares}, avgSaved=${g.avgSaved}, n=${g.posts})`
         )
         .join('; ');
       if (topG) lines.push(`- Pillar Performance: ${topG}`);
@@ -804,7 +934,7 @@ export async function selectMostViralCandidates(
   const recentBlock =
     recentTopics.length > 0
       ? [
-          'RECENTLY POSTED TOPICS IN THE LAST 24 HOURS (DO NOT PICK REPEAT ANGLES OF THESE):',
+          `RECENTLY POSTED TOPICS IN THE LAST ${config.topicCooldownHours} HOURS (DO NOT PICK REPEAT ANGLES OF THESE):`,
           ...recentTopics.map((t) => `- ${t.headline || t.title}${t.topicKey ? ` [${t.topicKey}]` : ''}`),
           '',
         ].join('\n')
@@ -867,6 +997,7 @@ export async function selectMostViralCandidates(
     if (topicKey) seenTopic.add(topicKey);
 
     const recFmt = String(item.recommended_format || '').toLowerCase();
+    const rawTier = String(item.sensitivity_tier || '').trim().toLowerCase();
     viralArticles.push({
       ...pool[idx],
       viralScore: score,
@@ -876,6 +1007,7 @@ export async function selectMostViralCandidates(
       formatReason: item.format_reason || '',
       topicKey,
       recommendedFormat: recFmt === 'reel' || recFmt === 'carousel' ? recFmt : 'reel',
+      sensitivityTier: rawTier === 'sensitive_review' ? 'sensitive_review' : 'safe_auto',
     });
   }
 
@@ -980,6 +1112,12 @@ export async function formatEditorialWithGemini(article) {
 
   return {
     category_tag: lastResult.category_tag,
+    series_franchise: lastResult.series_franchise,
+    series_label: lastResult.series_label,
+    hook_archetype: lastResult.hook_archetype,
+    dm_send_prompt: lastResult.dm_send_prompt,
+    has_actionable_checklist: lastResult.has_actionable_checklist,
+    caption_pointer: lastResult.caption_pointer,
     headline: clampedHeadline,
     highlight_words: clampedHighlights,
     subheadline: smartTruncate(lastResult.subheadline, 76),

@@ -381,7 +381,7 @@ async function enrichFromArticlePage(articleUrl) {
  * Downloads and verifies a high-resolution image, returning its cached buffer & dataUri
  * so downstream Vision QA and Playwright rendering never need a second fragile HTTP fetch.
  */
-async function downloadAndVerifyHighResImage(imageUrl) {
+async function downloadAndVerifyHighResImage(imageUrl, { minWidth = 800, minHeight = 450 } = {}) {
   if (!isValidCandidateImageUrl(imageUrl)) return null;
 
   const controller = new AbortController();
@@ -404,7 +404,7 @@ async function downloadAndVerifyHighResImage(imageUrl) {
     if (buf.length < 12_000) return null;
 
     const meta = await sharp(buf).metadata();
-    if (!meta.width || !meta.height || meta.width < 520 || meta.height < 320) {
+    if (!meta.width || !meta.height || meta.width < minWidth || meta.height < minHeight) {
       return null;
     }
 
@@ -539,21 +539,26 @@ export async function hydrateArticleMedia(article, { maxImages = 3 } = {}) {
 
   const uniqueUrls = [...new Set(candidateUrls)].slice(0, 7);
   const selectedImages = [];
+  const fallbackCandidates = [];
   const seenByteSizes = new Set();
 
   for (const imgUrl of uniqueUrls) {
     if (selectedImages.length >= maxImages) break;
 
-    const downloaded = await downloadAndVerifyHighResImage(imgUrl);
+    // Fetch down to 720x405 so we can strictly prefer >=800x450 HD shots and only fall back to 720x405 if zero HD exist
+    const downloaded = await downloadAndVerifyHighResImage(imgUrl, { minWidth: 720, minHeight: 405 });
     if (!downloaded) continue;
-
-    // Require razor-sharp resolution for secondary Reel B-roll cuts so they never look soft when zoomed 9:16
-    if (selectedImages.length > 0 && (downloaded.width < 750 || downloaded.height < 420)) {
-      continue;
-    }
 
     // Skip near-identical duplicate re-crops/mirrors
     if (seenByteSizes.has(downloaded.byteSize)) continue;
+
+    const meetsHdBar = downloaded.width >= 800 && downloaded.height >= 450;
+    if (!meetsHdBar) {
+      if (fallbackCandidates.length < 2) {
+        fallbackCandidates.push({ imgUrl, downloaded });
+      }
+      continue;
+    }
 
     if (config.enableVisionQa) {
       const qa = await assessImageCleanliness(downloaded.buffer, downloaded.mimeType);
@@ -566,6 +571,21 @@ export async function hydrateArticleMedia(article, { maxImages = 3 } = {}) {
 
     seenByteSizes.add(downloaded.byteSize);
     selectedImages.push(downloaded);
+  }
+
+  // Graceful fallback to 720x405 only if no >=800x450 HD image passed for this story
+  if (selectedImages.length === 0 && fallbackCandidates.length > 0) {
+    for (const { imgUrl, downloaded } of fallbackCandidates) {
+      if (config.enableVisionQa) {
+        const qa = await assessImageCleanliness(downloaded.buffer, downloaded.mimeType);
+        if (!qa.clean) {
+          console.log(`[newsFetcher] Rejected fallback image (${qa.reason}): ${imgUrl.slice(0, 90)}`);
+          continue;
+        }
+      }
+      selectedImages.push(downloaded);
+      break;
+    }
   }
 
   if (selectedImages.length === 0) {

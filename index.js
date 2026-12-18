@@ -45,10 +45,20 @@ function parseArgs(argv) {
   return flags;
 }
 
+async function loadAccountFollowers() {
+  try {
+    const raw = await fs.readFile(config.performanceSummaryFile, 'utf8');
+    const parsed = JSON.parse(raw);
+    return typeof parsed?.accountFollowers === 'number' ? parsed.accountFollowers : 0;
+  } catch {
+    return 0;
+  }
+}
+
 /**
  * Reel-first smart format selection driven by Gemini's recommended_format,
- * with asymmetric streak guardrails (default: max 1 consecutive carousel, max 4 consecutive reels)
- * so Reels carry organic discovery without ever starving format testing.
+ * locked to 100% Reels during cold-start (accountFollowers < carouselUnlockFollowers)
+ * so zero-follower feed formats never kill high-potential stories.
  */
 export function resolvePostFormat(
   requestedFormat,
@@ -57,6 +67,8 @@ export function resolvePostFormat(
   {
     maxConsecutiveCarousels = config.maxConsecutiveCarousels,
     maxConsecutiveReels = config.maxConsecutiveReels,
+    accountFollowers = null,
+    carouselUnlockFollowers = config.carouselUnlockFollowers,
   } = {}
 ) {
   if (requestedFormat && requestedFormat !== 'auto') {
@@ -64,6 +76,19 @@ export function resolvePostFormat(
       format: requestedFormat,
       overriddenByGuardrail: false,
       formatReason: `Explicit format override (${requestedFormat}).`,
+    };
+  }
+
+  // Cold-start protection: keep auto mode 100% Reels until follower base crosses unlock threshold
+  if (
+    carouselUnlockFollowers > 0 &&
+    typeof accountFollowers === 'number' &&
+    accountFollowers < carouselUnlockFollowers
+  ) {
+    return {
+      format: 'reel',
+      overriddenByGuardrail: false,
+      formatReason: `Cold-start Reels lock (followers=${accountFollowers} < ${carouselUnlockFollowers}).`,
     };
   }
 
@@ -116,6 +141,12 @@ async function runDryRun(flags) {
 
   const sampleEditorial = {
     category_tag: 'POLICY',
+    series_franchise: 'RULE_CHANGE_ALERT',
+    series_label: 'RULE CHANGE',
+    hook_archetype: 'entity_stakes',
+    dm_send_prompt: 'SEND TO A FRIEND IN TECH',
+    has_actionable_checklist: true,
+    caption_pointer: 'FULL STEPS IN CAPTION ↓ • SAVE THIS',
     headline: 'INDIA BETS BIG: NEW CHIP PLANTS CLEARED',
     highlight_words: ['BIG:', 'CHIP PLANTS'],
     subheadline: 'Cabinet expands semiconductor incentives to build chips at home',
@@ -155,10 +186,10 @@ async function runDryRun(flags) {
       },
     ],
     reel_voiceover: {
-      hook: 'India just made its boldest bet yet to build chips at home.',
-      what_happened: 'Under Phase 2 of the Semiconductor Mission, the Cabinet cleared fresh incentives for domestic chip fabrication plants.',
-      impact: 'Right now India imports almost all advanced chips, so domestic fabs protect phones, EVs, and create top tech jobs.',
-      cta: 'Can India become a global chip hub in five years? Comment yes or no.',
+      hook: 'India just approved ₹76,000 crore for domestic chip plants.',
+      what_happened: 'The Cabinet cleared Phase 2 incentives to build fabs across India.',
+      impact: 'India imports over 90% of advanced chips, so local fabs protect phones and create tech jobs.',
+      cta: 'Can India become a chip hub in 5 years? Comment below.',
     },
     instagram_caption: [
       'India just cleared the next big push to manufacture its own semiconductor chips at home.',
@@ -381,7 +412,10 @@ async function runPipeline(flags) {
 
       const guardrailWindow = Math.max(config.maxConsecutiveCarousels, config.maxConsecutiveReels);
       const recentFormats = getRecentPublishedFormats(store, guardrailWindow);
-      const formatDecision = resolvePostFormat(flags.format, recentFormats, article);
+      const accountFollowers = await loadAccountFollowers();
+      const formatDecision = resolvePostFormat(flags.format, recentFormats, article, {
+        accountFollowers,
+      });
       const targetFormat = formatDecision.format;
       if (formatDecision.overriddenByGuardrail) {
         console.log(
@@ -395,6 +429,7 @@ async function runPipeline(flags) {
 
       let renderResult = null;
       let previewImagePath = null;
+      let reelTelemetry = {};
 
       if (targetFormat === 'reel') {
         console.log(
@@ -412,6 +447,12 @@ async function runPipeline(flags) {
           format: 'reel',
           videoPath: reel.videoPath,
           coverImagePath: reel.coverPath,
+        };
+        reelTelemetry = {
+          reelDurationSec: reel.durationSec,
+          distinctPhotoCount: reel.distinctPhotoCount,
+          voiceoverProvider: reel.voiceoverProvider,
+          voiceoverVoice: reel.voiceoverVoice,
         };
         previewImagePath = reel.coverPath;
         const voSummary = reel.voiceoverProvider
@@ -468,6 +509,7 @@ async function runPipeline(flags) {
       if (!flags.auto) {
         const decision = await requestTelegramApproval({
           imagePath: previewImagePath,
+          videoPath: renderResult.format === 'reel' ? renderResult.videoPath : null,
           editorial: {
             ...editorial,
             category_tag: `${editorial.category_tag} · ${renderResult.format.toUpperCase()}`,
@@ -510,9 +552,14 @@ async function runPipeline(flags) {
           headline: editorial.headline,
           source: article.source,
           format: renderResult.format,
+          engineVersion: 'v2',
           genre: article.genre,
+          seriesFranchise: editorial.series_franchise,
+          hookArchetype: editorial.hook_archetype,
+          hasActionableChecklist: editorial.has_actionable_checklist,
           triggerType: article.triggerType,
           viralScore: article.viralScore,
+          ...reelTelemetry,
           formatReason: formatDecision.formatReason,
           topicKey: article.topicKey,
           status: 'published',

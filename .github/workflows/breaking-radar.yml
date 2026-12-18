@@ -5,13 +5,13 @@ on:
   workflow_dispatch:
     inputs:
       breaking_format:
-        description: 'Format for breaking post (image = fastest 4:5 Story-share card)'
+        description: 'Format for breaking post (reel = 100x non-follower Reels discovery)'
         required: false
         type: choice
-        default: 'image'
+        default: 'reel'
         options:
-          - image
           - reel
+          - image
           - carousel
       min_outlets:
         description: 'Minimum independent outlets covering the same story (default 4)'
@@ -62,6 +62,7 @@ jobs:
           MAX_BREAKING_PER_DAY: ${{ vars.MAX_BREAKING_PER_DAY || '2' }}
           MIN_BREAKING_INTERVAL_MINUTES: ${{ vars.MIN_BREAKING_INTERVAL_MINUTES || '180' }}
           MIN_ANY_POST_BEFORE_BREAKING_MINUTES: ${{ vars.MIN_ANY_POST_BEFORE_BREAKING_MINUTES || '25' }}
+          TOPIC_COOLDOWN_HOURS: ${{ vars.TOPIC_COOLDOWN_HOURS || '120' }}
           FORCE_BREAKING: ${{ github.event.inputs.force_breaking == true || github.event.inputs.force_breaking == 'true' }}
         run: node breaking.js --scan-only
 
@@ -97,8 +98,11 @@ jobs:
           CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
-          BREAKING_POST_FORMAT: ${{ github.event.inputs.breaking_format || vars.BREAKING_POST_FORMAT || 'image' }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          BREAKING_POST_FORMAT: ${{ github.event.inputs.breaking_format || vars.BREAKING_POST_FORMAT || 'reel' }}
           BREAKING_MIN_VIRAL_SCORE: ${{ vars.BREAKING_MIN_VIRAL_SCORE || '8' }}
+          TOPIC_COOLDOWN_HOURS: ${{ vars.TOPIC_COOLDOWN_HOURS || '120' }}
           ENABLE_REEL_VOICEOVER: ${{ vars.ENABLE_REEL_VOICEOVER || 'true' }}
           REEL_VOICE_PROVIDER: ${{ vars.REEL_VOICE_PROVIDER || 'auto' }}
         run: node breaking.js --publish-cached

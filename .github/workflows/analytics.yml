@@ -35,6 +35,7 @@ jobs:
 
       - name: Fetch Meta Graph API insights & generate performance summary
         env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_GRAPH_VERSION: ${{ vars.IG_GRAPH_VERSION || 'v21.0' }}
         run: node analytics.js

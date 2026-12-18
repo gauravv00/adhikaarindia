@@ -1,53 +1,44 @@
 {
-  "generatedAt": "2026-12-18T06:57:36.052Z",
-  "totalPublished": 63,
+  "generatedAt": "2026-12-18T14:10:41.715Z",
+  "accountFollowers": null,
+  "accountMediaCount": null,
+  "totalPublished": 65,
   "analyzedPosts": 51,
+  "v2ReelsAnalyzed": 0,
   "minQualifiedReach": 25,
   "minReliableReach": 50,
-  "scoringFormula": "rate = ((shares*4 + saved*3 + comments*2 + likes) / max(reach, 50) * 100) * min(1, reach/50); score = rate + (reach >= 25 ? log10(reach/10) : 0)",
-  "formatInsight": "Reels strongly dominate discovery (237.61 avg reach, ~129.84x vs Carousels at 1.83 avg reach; score 1.9 vs 0). Default to \"reel\" and reserve \"carousel\" only for rare high-save multi-point explainers.",
+  "scoringFormula": "rate = ((shares*4 + saved*3 + comments*2 + likes) / max(reach, 50) * 100) * min(1, reach/50); score = rate + (reach >= 25 ? log10(reach/10) + reelRetentionBonus : 0)",
+  "formatInsight": "Reels strongly dominate discovery (237.61 avg reach, ~129.84x vs Carousels at 1.83 avg reach; score 2.45 vs 0). Default to \"reel\" and reserve \"carousel\" only for rare high-save multi-point explainers.",
   "topGenres": [
     {
-      "genre": "sports_strategy",
-      "posts": 3,
-      "qualifiedPosts": 3,
-      "avgEngagementScore": 2.87,
-      "avgEngagementRate": 1.82,
-      "avgReach": 111,
+      "genre": "india_sports_pride",
+      "posts": 4,
+      "qualifiedPosts": 4,
+      "avgEngagementScore": 3,
+      "avgEngagementRate": 1.36,
+      "avgReach": 110.75,
       "avgShares": 0,
       "avgSaved": 0,
-      "avgLikes": 2,
-      "avgComments": 0
-    },
-    {
-      "genre": "government_governance",
-      "posts": 5,
-      "qualifiedPosts": 4,
-      "avgEngagementScore": 1.48,
-      "avgEngagementRate": 0.5,
-      "avgReach": 269.2,
-      "avgShares": 0,
-      "avgSaved": 0.2,
-      "avgLikes": 1.8,
+      "avgLikes": 1.5,
       "avgComments": 0
     },
     {
       "genre": "wallet_policy",
-      "posts": 1,
-      "qualifiedPosts": 1,
-      "avgEngagementScore": 1.36,
-      "avgEngagementRate": 0,
-      "avgReach": 231,
+      "posts": 6,
+      "qualifiedPosts": 5,
+      "avgEngagementScore": 1.9,
+      "avgEngagementRate": 0.42,
+      "avgReach": 262.83,
       "avgShares": 0,
-      "avgSaved": 0,
-      "avgLikes": 0,
+      "avgSaved": 0.17,
+      "avgLikes": 1.5,
       "avgComments": 0
     },
     {
       "genre": "motorsport",
       "posts": 7,
       "qualifiedPosts": 5,
-      "avgEngagementScore": 1.28,
+      "avgEngagementScore": 1.74,
       "avgEngagementRate": 0.3,
       "avgReach": 269.14,
       "avgShares": 0.14,
@@ -56,34 +47,10 @@
       "avgComments": 0
     },
     {
-      "genre": "india_sports_pride",
-      "posts": 1,
-      "qualifiedPosts": 1,
-      "avgEngagementScore": 1.04,
-      "avgEngagementRate": 0,
-      "avgReach": 110,
-      "avgShares": 0,
-      "avgSaved": 0,
-      "avgLikes": 0,
-      "avgComments": 0
-    },
-    {
-      "genre": "science_innovation",
-      "posts": 3,
-      "qualifiedPosts": 1,
-      "avgEngagementScore": 0.83,
-      "avgEngagementRate": 0.57,
-      "avgReach": 20,
-      "avgShares": 0,
-      "avgSaved": 0,
-      "avgLikes": 0.33,
-      "avgComments": 0
-    },
-    {
-      "genre": "cinema_film",
+      "genre": "culture_cinema_creators",
       "posts": 2,
       "qualifiedPosts": 1,
-      "avgEngagementScore": 0.78,
+      "avgEngagementScore": 0.98,
       "avgEngagementRate": 0,
       "avgReach": 180.5,
       "avgShares": 0,
@@ -92,27 +59,27 @@
       "avgComments": 0
     },
     {
-      "genre": "law_judiciary",
-      "posts": 2,
+      "genre": "tech_isro_future",
+      "posts": 3,
       "qualifiedPosts": 1,
-      "avgEngagementScore": 0.54,
-      "avgEngagementRate": 0,
-      "avgReach": 60.5,
+      "avgEngagementScore": 0.96,
+      "avgEngagementRate": 0.57,
+      "avgReach": 20,
       "avgShares": 0,
       "avgSaved": 0,
-      "avgLikes": 0,
+      "avgLikes": 0.33,
       "avgComments": 0
     },
     {
       "genre": "law_civic_outrage",
-      "posts": 1,
-      "qualifiedPosts": 0,
-      "avgEngagementScore": 0.2,
-      "avgEngagementRate": 0.2,
-      "avgReach": 5,
+      "posts": 3,
+      "qualifiedPosts": 1,
+      "avgEngagementScore": 0.57,
+      "avgEngagementRate": 0.07,
+      "avgReach": 42,
       "avgShares": 0,
       "avgSaved": 0,
-      "avgLikes": 1,
+      "avgLikes": 0.33,
       "avgComments": 0
     },
     {
@@ -133,7 +100,7 @@
       "trigger_type": "controversy",
       "posts": 11,
       "qualifiedPosts": 9,
-      "avgEngagementScore": 1.61,
+      "avgEngagementScore": 2.1,
       "avgEngagementRate": 0.58,
       "avgReach": 229.91,
       "avgShares": 0.09,
@@ -145,9 +112,21 @@
       "trigger_type": "wallet_shock",
       "posts": 1,
       "qualifiedPosts": 1,
-      "avgEngagementScore": 1.36,
+      "avgEngagementScore": 2.07,
       "avgEngagementRate": 0,
       "avgReach": 231,
+      "avgShares": 0,
+      "avgSaved": 0,
+      "avgLikes": 0,
+      "avgComments": 0
+    },
+    {
+      "trigger_type": "national_pride",
+      "posts": 1,
+      "qualifiedPosts": 1,
+      "avgEngagementScore": 1.66,
+      "avgEngagementRate": 0,
+      "avgReach": 110,
       "avgShares": 0,
       "avgSaved": 0,
       "avgLikes": 0,
@@ -157,7 +136,7 @@
       "trigger_type": "achievement",
       "posts": 3,
       "qualifiedPosts": 1,
-      "avgEngagementScore": 1.3,
+      "avgEngagementScore": 1.45,
       "avgEngagementRate": 0.96,
       "avgReach": 36,
       "avgShares": 0,
@@ -169,24 +148,12 @@
       "trigger_type": "policy_impact",
       "posts": 8,
       "qualifiedPosts": 5,
-      "avgEngagementScore": 1.06,
+      "avgEngagementScore": 1.35,
       "avgEngagementRate": 0.31,
       "avgReach": 183.5,
       "avgShares": 0,
       "avgSaved": 0.13,
       "avgLikes": 1.13,
-      "avgComments": 0
-    },
-    {
-      "trigger_type": "national_pride",
-      "posts": 1,
-      "qualifiedPosts": 1,
-      "avgEngagementScore": 1.04,
-      "avgEngagementRate": 0,
-      "avgReach": 110,
-      "avgShares": 0,
-      "avgSaved": 0,
-      "avgLikes": 0,
       "avgComments": 0
     },
     {
@@ -214,6 +181,8 @@
       "avgComments": 0
     }
   ],
+  "topSeriesFranchises": [],
+  "topHookArchetypes": [],
   "formatComparison": {
     "reel": {
       "posts": 23,
@@ -224,9 +193,11 @@
       "avgLikes": 1.43,
       "avgComments": 0,
       "avgEngagementRate": 0.71,
-      "avgEngagementScore": 1.9,
+      "avgEngagementScore": 2.45,
       "avgPlays": 279.43,
-      "avgWatchTimeMs": 5412.04
+      "avgWatchTimeMs": 5412.04,
+      "avgCompletionPct": 36.08,
+      "avgRewatchRatio": 1.19
     },
     "carousel": {
       "posts": 12,
@@ -254,14 +225,14 @@
   "viralScoreCalibration": {
     "calibratedPosts": 17,
     "excludedLowReachPosts": 9,
-    "pearsonCorrelation": 0.25,
-    "highScoreAvgEngagement": 2.29,
-    "midScoreAvgEngagement": 1.64,
+    "pearsonCorrelation": 0.24,
+    "highScoreAvgEngagement": 2.86,
+    "midScoreAvgEngagement": 2.19,
     "byPredictedScore": [
       {
         "viralScore": 9,
         "posts": 7,
-        "avgEngagementScore": 2.29,
+        "avgEngagementScore": 2.86,
         "avgEngagementRate": 1.06,
         "avgReach": 203.14,
         "avgShares": 0.14,
@@ -270,7 +241,7 @@
       {
         "viralScore": 8,
         "posts": 7,
-        "avgEngagementScore": 1.57,
+        "avgEngagementScore": 2.1,
         "avgEngagementRate": 0.5,
         "avgReach": 224.86,
         "avgShares": 0,
@@ -279,14 +250,14 @@
       {
         "viralScore": 7,
         "posts": 3,
-        "avgEngagementScore": 1.8,
+        "avgEngagementScore": 2.39,
         "avgEngagementRate": 0.27,
         "avgReach": 480.33,
         "avgShares": 0,
         "avgSaved": 0.33
       }
     ],
-    "insight": "Well-calibrated on reach-qualified posts: 9-10 picks average 2.29 score vs 1.64 for 7-8 picks (r=0.25) (9 low-reach post(s) excluded)."
+    "insight": "Well-calibrated on reach-qualified posts: 9-10 picks average 2.86 score vs 2.19 for 7-8 picks (r=0.24) (9 low-reach post(s) excluded)."
   },
   "topPosts": [
     {
@@ -301,23 +272,8 @@
       "likes": 3,
       "comments": 0,
       "engagement_rate": 2.83,
-      "engagement_score": 3.86,
+      "engagement_score": 4.3,
       "postedAt": "2026-12-10T08:03:25.222Z"
-    },
-    {
-      "headline": "INDIA AND CANADA UNLOCK NEW TRADE DEAL",
-      "format": "reel",
-      "genre": "government_governance",
-      "triggerType": "policy_impact",
-      "viralScore": 9,
-      "reach": 236,
-      "saved": 0,
-      "shares": 0,
-      "likes": 4,
-      "comments": 0,
-      "engagement_rate": 1.69,
-      "engagement_score": 3.06,
-      "postedAt": "2026-12-13T03:02:49.322Z"
     },
     {
       "headline": "VERSTAPPEN'S EX-ENGINEER LANDS AT MCLAREN EARLY",
@@ -331,23 +287,38 @@
       "likes": 6,
       "comments": 0,
       "engagement_rate": 0.87,
-      "engagement_score": 2.88,
+      "engagement_score": 3.78,
       "postedAt": "2026-12-15T18:09:23.047Z"
     },
     {
-      "headline": "FREDERIC VASSEUR QUITS AS FERRARI TEAM PRINCIPAL",
+      "headline": "CHESS COMMENTATOR APOLOGISES FOR INDIAN ACCENT",
       "format": "reel",
-      "genre": "motorsport",
+      "genre": "sports_strategy",
       "triggerType": "controversy",
       "viralScore": 9,
-      "reach": 518,
+      "reach": 115,
       "saved": 0,
-      "shares": 1,
+      "shares": 0,
       "likes": 2,
       "comments": 0,
-      "engagement_rate": 1.16,
-      "engagement_score": 2.87,
-      "postedAt": "2026-12-14T15:04:00.926Z"
+      "engagement_rate": 1.74,
+      "engagement_score": 3.64,
+      "postedAt": "2026-12-09T08:03:29.943Z"
+    },
+    {
+      "headline": "INDIA AND CANADA UNLOCK NEW TRADE DEAL",
+      "format": "reel",
+      "genre": "government_governance",
+      "triggerType": "policy_impact",
+      "viralScore": 9,
+      "reach": 236,
+      "saved": 0,
+      "shares": 0,
+      "likes": 4,
+      "comments": 0,
+      "engagement_rate": 1.69,
+      "engagement_score": 3.59,
+      "postedAt": "2026-12-13T03:02:49.322Z"
     },
     {
       "headline": "FIVE-STAR MEALS COMING TO VANDE BHARAT TRAINS",
@@ -361,7 +332,7 @@
       "likes": 2,
       "comments": 0,
       "engagement_rate": 1.79,
-      "engagement_score": 2.84,
+      "engagement_score": 3.44,
       "postedAt": "2026-12-07T18:52:12.543Z"
     }
   ]

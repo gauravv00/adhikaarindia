@@ -284,6 +284,7 @@ export async function renderReelOverlays({
   imageUrl,
   outputDir,
   prefix = `reel_${Date.now()}`,
+  fastBreakingMode = false,
 }) {
   await fs.mkdir(outputDir, { recursive: true });
 
@@ -294,17 +295,18 @@ export async function renderReelOverlays({
 
   const rawBeats = Array.isArray(editorial.reel_beats) ? editorial.reel_beats : [];
   const slides = Array.isArray(editorial.carousel_slides) ? editorial.carousel_slides : [];
-  const defaultTags = ['WHAT HAPPENED', 'THE CONTEXT', 'WHY IT MATTERS'];
+  const defaultTags = ['WHAT HAPPENED', 'WHY IT MATTERS'];
+  const maxBeats = fastBreakingMode ? 1 : 2;
 
   const beats =
     rawBeats.length > 0
-      ? rawBeats.slice(0, 3).map((b, i) => ({
+      ? rawBeats.slice(0, maxBeats).map((b, i) => ({
           tag: b.tag || defaultTags[i] || 'KEY FACT',
           stat: b.stat || '',
           text: b.text || editorial.subheadline || editorial.headline,
           detail: b.detail || slides[i]?.body || '',
         }))
-      : slides.slice(0, 3).map((s, i) => ({
+      : slides.slice(0, maxBeats).map((s, i) => ({
           tag: s.eyebrow || defaultTags[i] || 'KEY FACT',
           stat: s.stat || '',
           text: s.title || editorial.subheadline || editorial.headline,
@@ -320,8 +322,17 @@ export async function renderReelOverlays({
     });
   }
 
-  // Total visual phases: 1 (Hook) + beats.length (typically 3 explainer cards) + 1 (Debate CTA)
+  // Total visual phases: 1 (Hook) + beats.length (typically 2 explainer cards) + 1 (Debate CTA)
   const totalSteps = beats.length + 2;
+  const seriesFranchise = editorial.series_franchise || '';
+  const seriesLabel =
+    String(editorial.category_tag || '').toUpperCase() === 'BREAKING'
+      ? 'BREAKING'
+      : editorial.series_label || editorial.category_tag;
+  const dmSendPrompt = editorial.dm_send_prompt || 'SEND THIS TO SOMEONE AFFECTED';
+  const captionPointer = editorial.has_actionable_checklist
+    ? editorial.caption_pointer || 'FULL CHECKLIST IN CAPTION ↓ • SAVE THIS'
+    : '';
 
   const browser = await chromium.launch({
     headless: true,
@@ -346,6 +357,8 @@ export async function renderReelOverlays({
         phase: 'hook',
         showBackground: true,
         category: editorial.category_tag,
+        seriesFranchise,
+        seriesLabel,
         headline: editorial.headline,
         highlightWords: editorial.highlight_words || [],
         subheadline: editorial.subheadline,
@@ -368,6 +381,8 @@ export async function renderReelOverlays({
         phase: 'hook',
         showBackground: false,
         category: editorial.category_tag,
+        seriesFranchise,
+        seriesLabel,
         headline: editorial.headline,
         highlightWords: editorial.highlight_words || [],
         subheadline: editorial.subheadline,
@@ -393,6 +408,8 @@ export async function renderReelOverlays({
           phase: 'beat',
           showBackground: false,
           category: editorial.category_tag,
+          seriesFranchise,
+          seriesLabel,
           tag: beat.tag,
           stat: beat.stat,
           text: beat.text,
@@ -400,6 +417,7 @@ export async function renderReelOverlays({
           stepIndex,
           totalSteps,
           showCta: false,
+          captionPointer: '',
           logoUrl: logoDataUri,
         }
       );
@@ -408,7 +426,7 @@ export async function renderReelOverlays({
       overlayPaths.push(ovPath);
     }
 
-    // 4. Final Transparent Overlay (Debate CTA)
+    // 4. Final Transparent Overlay (Debate CTA + DM Send Trigger + Optional Utility Caption Pointer)
     const ctaPath = path.join(outputDir, `${prefix}_ov${totalSteps}.png`);
     await page.evaluate(
       async (payload) => {
@@ -418,6 +436,8 @@ export async function renderReelOverlays({
         phase: 'beat',
         showBackground: false,
         category: editorial.category_tag,
+        seriesFranchise,
+        seriesLabel,
         tag: 'YOUR VERDICT',
         stat: '',
         text: editorial.cta_question || 'What is your take on this development?',
@@ -425,6 +445,8 @@ export async function renderReelOverlays({
         stepIndex: totalSteps,
         totalSteps,
         showCta: true,
+        dmSendPrompt,
+        captionPointer,
         logoUrl: logoDataUri,
       }
     );

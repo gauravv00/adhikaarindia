@@ -6,8 +6,31 @@ import { loadPostedStore, savePostedStore } from './src/deduplicator.js';
 
 const GRAPH_TIMEOUT_MS = 25_000;
 const MIN_AGE_MS = 24 * 60 * 60 * 1000; // Only query posts at least 24 hours old
+const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000; // Stop re-polling posts older than 30 days to respect Meta rate limits
 export const MIN_RELIABLE_REACH = 50; // Confidence ramp reaches 1.0 at >= 50 reach
 export const MIN_QUALIFIED_REACH = 25; // Minimum organic distribution for top winners & viralScore calibration
+
+// Map pre-overhaul legacy genre slugs into current India-first pillars so historical analytics are never silently dropped
+export const LEGACY_GENRE_MAP = {
+  government_governance: 'wallet_policy',
+  business_economy: 'wallet_policy',
+  national_india: 'wallet_policy',
+  economy_markets: 'wallet_policy',
+  law_judiciary: 'law_civic_outrage',
+  civic_issues: 'law_civic_outrage',
+  science_innovation: 'tech_isro_future',
+  tech_ai: 'tech_isro_future',
+  sports_strategy: 'india_sports_pride',
+  cricket_sports: 'india_sports_pride',
+  cinema_film: 'culture_cinema_creators',
+  geopolitics_world: 'india_geopolitics',
+};
+
+export function normalizeCanonicalGenre(rawGenre) {
+  if (!rawGenre || rawGenre === 'unclassified') return null;
+  const g = String(rawGenre).trim().toLowerCase();
+  return LEGACY_GENRE_MAP[g] || g;
+}
 
 function round2(n) {
   return Number((Number(n) || 0).toFixed(2));
@@ -36,14 +59,37 @@ export function computeEngagementRate({ shares = 0, saved = 0, comments = 0, lik
 }
 
 /**
- * Composite viral performance score combining confidence-damped engagement rate
- * with a logarithmic organic reach bonus for posts reaching >= MIN_QUALIFIED_REACH accounts.
+ * Composite viral performance score combining confidence-damped engagement rate,
+ * logarithmic organic reach bonus, and (for Reels) retention completion bonus.
  */
-export function computeEngagementScore({ shares = 0, saved = 0, comments = 0, likes = 0, reach = 0 }) {
+export function computeEngagementScore({
+  shares = 0,
+  saved = 0,
+  comments = 0,
+  likes = 0,
+  reach = 0,
+  ig_reels_avg_watch_time = null,
+  reelDurationSec = null,
+  plays = null,
+}) {
   const r = Math.max(0, Number(reach) || 0);
   const rate = computeEngagementRate({ shares, saved, comments, likes, reach: r });
   const reachBonus = r >= MIN_QUALIFIED_REACH ? Math.log10(r / 10) : 0;
-  return round2(rate + reachBonus);
+
+  let retentionBonus = 0;
+  const watchMs = Number(ig_reels_avg_watch_time);
+  const durSec = Number(reelDurationSec) || 15;
+  if (r >= MIN_QUALIFIED_REACH && Number.isFinite(watchMs) && watchMs > 0 && durSec > 0) {
+    const completionRatio = Math.min(1.5, watchMs / (durSec * 1000));
+    retentionBonus += completionRatio * 1.2;
+  }
+  const p = Number(plays);
+  if (r >= MIN_QUALIFIED_REACH && Number.isFinite(p) && p > r) {
+    const rewatchLift = Math.min(0.6, (p / r - 1) * 0.6);
+    retentionBonus += rewatchLift;
+  }
+
+  return round2(rate + reachBonus + retentionBonus);
 }
 
 async function graphGet(endpoint, params = {}) {
@@ -207,7 +253,16 @@ async function fetchMediaInsights(entry, state = {}) {
   }
 
   const engagement_rate = computeEngagementRate({ shares, saved, comments, likes, reach });
-  const engagement_score = computeEngagementScore({ shares, saved, comments, likes, reach });
+  const engagement_score = computeEngagementScore({
+    shares,
+    saved,
+    comments,
+    likes,
+    reach,
+    ig_reels_avg_watch_time: isReel ? reelMetrics.ig_reels_avg_watch_time : null,
+    reelDurationSec: entry.reelDurationSec || null,
+    plays: isReel ? reelMetrics.plays : null,
+  });
 
   const insights = {
     reach,
@@ -261,12 +316,16 @@ function pearsonCorrelation(xs, ys) {
   return denom === 0 ? null : round2(num / denom);
 }
 
-function normalizeInsightsScores(ins = {}) {
+function normalizeInsightsScores(ins = {}, entry = null) {
   const reach = Number(ins.reach ?? 0);
   const saved = Number(ins.saved ?? 0);
   const shares = Number(ins.shares ?? 0);
   const likes = Number(ins.likes ?? 0);
   const comments = Number(ins.comments ?? 0);
+  const isReel =
+    entry?.format === 'reel' ||
+    String(ins.media_product_type || '').toUpperCase() === 'REELS' ||
+    typeof ins.ig_reels_avg_watch_time === 'number';
   return {
     ...ins,
     reach,
@@ -275,7 +334,16 @@ function normalizeInsightsScores(ins = {}) {
     likes,
     comments,
     engagement_rate: computeEngagementRate({ shares, saved, comments, likes, reach }),
-    engagement_score: computeEngagementScore({ shares, saved, comments, likes, reach }),
+    engagement_score: computeEngagementScore({
+      shares,
+      saved,
+      comments,
+      likes,
+      reach,
+      ig_reels_avg_watch_time: isReel ? ins.ig_reels_avg_watch_time : null,
+      reelDurationSec: entry?.reelDurationSec || null,
+      plays: isReel ? ins.plays : null,
+    }),
   };
 }
 
@@ -315,15 +383,46 @@ function summarizeGroup(entries, keyFn, keyName) {
     });
 }
 
-export function buildPerformanceSummary(store) {
+async function fetchAccountStats() {
+  if (!config.igUserId) return {};
+  try {
+    const res = await graphGet(config.igUserId, { fields: 'followers_count,media_count' });
+    return {
+      accountFollowers: typeof res.followers_count === 'number' ? res.followers_count : null,
+      accountMediaCount: typeof res.media_count === 'number' ? res.media_count : null,
+    };
+  } catch (err) {
+    console.warn(`[analytics] Could not fetch account followers_count: ${err.message}`);
+    return {};
+  }
+}
+
+async function readExistingAccountStats() {
+  try {
+    const raw = await fs.readFile(config.performanceSummaryFile, 'utf8');
+    const parsed = JSON.parse(raw);
+    return {
+      accountFollowers: typeof parsed.accountFollowers === 'number' ? parsed.accountFollowers : null,
+      accountMediaCount: typeof parsed.accountMediaCount === 'number' ? parsed.accountMediaCount : null,
+    };
+  } catch {
+    return { accountFollowers: null, accountMediaCount: null };
+  }
+}
+
+export function buildPerformanceSummary(store, accountStats = {}) {
   const allPosts = (store.posted || []).filter((e) => e.status !== 'skipped');
   const analyzed = allPosts
     .filter((e) => e.insights && typeof e.insights.reach === 'number')
-    .map((e) => ({ ...e, insights: normalizeInsightsScores(e.insights) }));
+    .map((e) => ({ ...e, insights: normalizeInsightsScores(e.insights, e) }));
+
+  const v2ReelsAnalyzed = analyzed.filter(
+    (e) => e.format === 'reel' && e.engineVersion === 'v2'
+  ).length;
 
   const topGenres = summarizeGroup(
-    analyzed.filter((e) => e.genre && e.genre !== 'unclassified'),
-    (e) => e.genre,
+    analyzed.filter((e) => Boolean(normalizeCanonicalGenre(e.genre))),
+    (e) => normalizeCanonicalGenre(e.genre),
     'genre'
   );
 
@@ -333,6 +432,18 @@ export function buildPerformanceSummary(store) {
     'trigger_type'
   );
 
+  const topSeriesFranchises = summarizeGroup(
+    analyzed.filter((e) => Boolean(e.seriesFranchise)),
+    (e) => e.seriesFranchise,
+    'series_franchise'
+  );
+
+  const topHookArchetypes = summarizeGroup(
+    analyzed.filter((e) => Boolean(e.hookArchetype)),
+    (e) => e.hookArchetype,
+    'hook_archetype'
+  );
+
   const formatGroups = {};
   for (const fmt of ['reel', 'carousel', 'image']) {
     const items = analyzed.filter((e) => (e.format || 'image') === fmt);
@@ -340,6 +451,12 @@ export function buildPerformanceSummary(store) {
     const qualified = ins.filter((x) => (x.reach || 0) >= MIN_QUALIFIED_REACH);
     const plays = ins.map((x) => x.plays).filter((v) => typeof v === 'number');
     const watchTimes = ins.map((x) => x.ig_reels_avg_watch_time).filter((v) => typeof v === 'number');
+    const completionPcts = items
+      .filter((e) => typeof e.insights.ig_reels_avg_watch_time === 'number' && e.insights.ig_reels_avg_watch_time > 0)
+      .map((e) => (e.insights.ig_reels_avg_watch_time / ((Number(e.reelDurationSec) || 15) * 1000)) * 100);
+    const rewatchRatios = items
+      .filter((e) => typeof e.insights.plays === 'number' && (e.insights.reach || 0) >= MIN_QUALIFIED_REACH)
+      .map((e) => e.insights.plays / e.insights.reach);
 
     formatGroups[fmt] = {
       posts: items.length,
@@ -353,6 +470,8 @@ export function buildPerformanceSummary(store) {
       avgEngagementScore: avg(ins.map((x) => x.engagement_score || 0)),
       ...(fmt === 'reel' && plays.length > 0 ? { avgPlays: avg(plays) } : {}),
       ...(fmt === 'reel' && watchTimes.length > 0 ? { avgWatchTimeMs: avg(watchTimes) } : {}),
+      ...(fmt === 'reel' && completionPcts.length > 0 ? { avgCompletionPct: avg(completionPcts) } : {}),
+      ...(fmt === 'reel' && rewatchRatios.length > 0 ? { avgRewatchRatio: avg(rewatchRatios) } : {}),
     };
   }
 
@@ -444,15 +563,20 @@ export function buildPerformanceSummary(store) {
 
   return {
     generatedAt: new Date().toISOString(),
+    accountFollowers: accountStats.accountFollowers ?? null,
+    accountMediaCount: accountStats.accountMediaCount ?? null,
     totalPublished: allPosts.length,
     analyzedPosts: analyzed.length,
+    v2ReelsAnalyzed,
     minQualifiedReach: MIN_QUALIFIED_REACH,
     minReliableReach: MIN_RELIABLE_REACH,
     scoringFormula:
-      'rate = ((shares*4 + saved*3 + comments*2 + likes) / max(reach, 50) * 100) * min(1, reach/50); score = rate + (reach >= 25 ? log10(reach/10) : 0)',
+      'rate = ((shares*4 + saved*3 + comments*2 + likes) / max(reach, 50) * 100) * min(1, reach/50); score = rate + (reach >= 25 ? log10(reach/10) + reelRetentionBonus : 0)',
     formatInsight,
     topGenres,
     topTriggerTypes,
+    topSeriesFranchises,
+    topHookArchetypes,
     formatComparison: formatGroups,
     viralScoreCalibration: {
       calibratedPosts: calibrated.length,
@@ -469,21 +593,22 @@ export function buildPerformanceSummary(store) {
 
 export async function runAnalytics({ recomputeOnly = false } = {}) {
   const store = await loadPostedStore();
+  const prevAccountStats = await readExistingAccountStats();
 
   if (recomputeOnly) {
     console.log('=== The Adhikar India — Offline Analytics Recompute ===');
     let recomputedCount = 0;
     for (const entry of store.posted || []) {
       if (entry.insights && typeof entry.insights.reach === 'number') {
-        entry.insights = normalizeInsightsScores(entry.insights);
+        entry.insights = normalizeInsightsScores(entry.insights, entry);
         recomputedCount++;
       }
     }
     await savePostedStore(store, config.postedFile);
-    const summary = buildPerformanceSummary(store);
+    const summary = buildPerformanceSummary(store, prevAccountStats);
     await fs.writeFile(config.performanceSummaryFile, JSON.stringify(summary, null, 2) + '\n', 'utf8');
     console.log(
-      `[analytics] Recomputed scores for ${recomputedCount} post(s) in posted.json and regenerated performance_summary.json (reelAvgScore=${summary.formatComparison.reel.avgEngagementScore}, carouselAvgScore=${summary.formatComparison.carousel.avgEngagementScore}).`
+      `[analytics] Recomputed scores for ${recomputedCount} post(s) in posted.json and regenerated performance_summary.json (reelAvgScore=${summary.formatComparison.reel.avgEngagementScore}, avgCompletion=${summary.formatComparison.reel.avgCompletionPct ?? 'n/a'}%, carouselAvgScore=${summary.formatComparison.carousel.avgEngagementScore}).`
     );
     return summary;
   }
@@ -491,17 +616,32 @@ export async function runAnalytics({ recomputeOnly = false } = {}) {
   requireEnv(['IG_ACCESS_TOKEN']);
   console.log('=== The Adhikar India — Meta Graph API Analytics Sync ===');
 
+  const liveAccountStats = await fetchAccountStats();
+  const accountStats = {
+    accountFollowers: liveAccountStats.accountFollowers ?? prevAccountStats.accountFollowers ?? null,
+    accountMediaCount: liveAccountStats.accountMediaCount ?? prevAccountStats.accountMediaCount ?? null,
+  };
+  if (accountStats.accountFollowers !== null) {
+    console.log(
+      `[analytics] Account stats: followers=${accountStats.accountFollowers}, media=${accountStats.accountMediaCount ?? 'n/a'}`
+    );
+  }
+
   const nowMs = Date.now();
 
   const eligible = (store.posted || []).filter((entry) => {
     if (!entry.instagramMediaId) return false;
     if (entry.status === 'skipped') return false;
     const ts = entry.postedAt ? Date.parse(entry.postedAt) : 0;
-    return ts > 0 && nowMs - ts >= MIN_AGE_MS;
+    if (ts <= 0) return false;
+    const ageMs = nowMs - ts;
+    if (ageMs < MIN_AGE_MS) return false;
+    // Cap active daily re-polling to 30 days (allow one-time backfill only if insights are missing)
+    return ageMs <= MAX_AGE_MS || !entry.insights;
   });
 
   console.log(
-    `[analytics] Found ${eligible.length} published post(s) >= 24h old with Instagram Media IDs (out of ${store.posted.length} total records).`
+    `[analytics] Found ${eligible.length} published post(s) in active 24h-30d window with Instagram Media IDs (out of ${store.posted.length} total records).`
   );
 
   let updatedCount = 0;
@@ -542,13 +682,13 @@ export async function runAnalytics({ recomputeOnly = false } = {}) {
   // Ensure any pre-existing analyzed records not refreshed in this pass also use the current formula
   for (const entry of store.posted || []) {
     if (entry.insights && typeof entry.insights.reach === 'number') {
-      entry.insights = normalizeInsightsScores(entry.insights);
+      entry.insights = normalizeInsightsScores(entry.insights, entry);
     }
   }
 
   await savePostedStore(store, config.postedFile);
 
-  const summary = buildPerformanceSummary(store);
+  const summary = buildPerformanceSummary(store, accountStats);
   await fs.writeFile(config.performanceSummaryFile, JSON.stringify(summary, null, 2) + '\n', 'utf8');
 
   console.log(
