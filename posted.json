@@ -1508,6 +1508,24 @@
       "status": "published",
       "instagramMediaId": "18440866870196120",
       "postedAt": "2026-12-18T03:03:01.212Z"
+    },
+    {
+      "url": "https://www.ndtv.com/india-news/pm-modi-holds-meeting-at-airport-on-asansol-bengal-mine-tragedy-after-4-nation-tour-12480987#publisher=newsstand",
+      "normalizedUrl": "ndtv.com/india-news/pm-modi-holds-meeting-at-airport-on-asansol-bengal-mine-tragedy-after-4-nation-tour-12480987",
+      "title": "PM Modi Holds Meeting At Delhi Airport On Bengal Mine Tragedy After 4-Nation Tour",
+      "headline": "36 DEAD IN BENGAL MINE TRAGEDY",
+      "source": "NDTV - India",
+      "format": "image",
+      "genre": "law_civic_outrage",
+      "triggerType": "outrage_debate",
+      "viralScore": 8,
+      "formatReason": "Tier-1 Breaking Radar (WAVE:4x outlets in 45m)",
+      "isBreaking": true,
+      "waveOutlets": 4,
+      "topicKey": "bengal-mine-tragedy",
+      "status": "published",
+      "instagramMediaId": "18128529650057749",
+      "postedAt": "2026-12-18T04:31:17.168Z"
     }
   ]
 }
