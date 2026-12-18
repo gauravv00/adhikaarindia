@@ -1614,6 +1614,31 @@
       "status": "published",
       "instagramMediaId": "18665987452045421",
       "postedAt": "2026-12-18T11:02:25.161Z"
+    },
+    {
+      "url": "https://www.ndtv.com/india-news/how-indias-barrier-free-toll-system-works-and-what-happens-if-it-fails-faqs-answered-12483362#publisher=newsstand",
+      "normalizedUrl": "ndtv.com/india-news/how-indias-barrier-free-toll-system-works-and-what-happens-if-it-fails-faqs-answered-12483362",
+      "title": "How India's Barrier-Free Toll System Works And What Happens If It Fails? FAQs Answered",
+      "headline": "4.6 LAKH APPLICATIONS IN 3 DAYS",
+      "source": "NDTV - India",
+      "format": "reel",
+      "engineVersion": "v2",
+      "genre": "wallet_policy",
+      "seriesFranchise": "RULE_CHANGE_ALERT",
+      "hookArchetype": "stat_shock",
+      "triggerType": "wallet_shock",
+      "viralScore": 8,
+      "reelDurationSec": 16.23,
+      "distinctPhotoCount": 1,
+      "voiceoverProvider": "gemini",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": true,
+      "formatReason": "Explicit format override (reel).",
+      "publishHourIst": 20,
+      "topicKey": "barrier-free-toll",
+      "status": "published",
+      "instagramMediaId": "18044572496892449",
+      "postedAt": "2026-12-18T15:04:00.245Z"
     }
   ]
 }
