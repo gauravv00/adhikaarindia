@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-17T07:34:23.057Z",
-  "totalPublished": 57,
-  "analyzedPosts": 47,
+  "generatedAt": "2026-12-18T06:57:36.052Z",
+  "totalPublished": 63,
+  "analyzedPosts": 51,
   "minQualifiedReach": 25,
   "minReliableReach": 50,
   "scoringFormula": "rate = ((shares*4 + saved*3 + comments*2 + likes) / max(reach, 50) * 100) * min(1, reach/50); score = rate + (reach >= 25 ? log10(reach/10) : 0)",
-  "formatInsight": "Reels strongly dominate discovery (244 avg reach, ~133.33x vs Carousels at 1.83 avg reach; score 1.96 vs 0). Default to \"reel\" and reserve \"carousel\" only for rare high-save multi-point explainers.",
+  "formatInsight": "Reels strongly dominate discovery (237.61 avg reach, ~129.84x vs Carousels at 1.83 avg reach; score 1.9 vs 0). Default to \"reel\" and reserve \"carousel\" only for rare high-save multi-point explainers.",
   "topGenres": [
     {
       "genre": "sports_strategy",
@@ -32,6 +32,18 @@
       "avgComments": 0
     },
     {
+      "genre": "wallet_policy",
+      "posts": 1,
+      "qualifiedPosts": 1,
+      "avgEngagementScore": 1.36,
+      "avgEngagementRate": 0,
+      "avgReach": 231,
+      "avgShares": 0,
+      "avgSaved": 0,
+      "avgLikes": 0,
+      "avgComments": 0
+    },
+    {
       "genre": "motorsport",
       "posts": 7,
       "qualifiedPosts": 5,
@@ -41,6 +53,18 @@
       "avgShares": 0.14,
       "avgSaved": 0.14,
       "avgLikes": 1.29,
+      "avgComments": 0
+    },
+    {
+      "genre": "india_sports_pride",
+      "posts": 1,
+      "qualifiedPosts": 1,
+      "avgEngagementScore": 1.04,
+      "avgEngagementRate": 0,
+      "avgReach": 110,
+      "avgShares": 0,
+      "avgSaved": 0,
+      "avgLikes": 0,
       "avgComments": 0
     },
     {
@@ -78,6 +102,30 @@
       "avgSaved": 0,
       "avgLikes": 0,
       "avgComments": 0
+    },
+    {
+      "genre": "law_civic_outrage",
+      "posts": 1,
+      "qualifiedPosts": 0,
+      "avgEngagementScore": 0.2,
+      "avgEngagementRate": 0.2,
+      "avgReach": 5,
+      "avgShares": 0,
+      "avgSaved": 0,
+      "avgLikes": 1,
+      "avgComments": 0
+    },
+    {
+      "genre": "india_geopolitics",
+      "posts": 1,
+      "qualifiedPosts": 0,
+      "avgEngagementScore": 0,
+      "avgEngagementRate": 0,
+      "avgReach": 3,
+      "avgShares": 0,
+      "avgSaved": 0,
+      "avgLikes": 0,
+      "avgComments": 0
     }
   ],
   "topTriggerTypes": [
@@ -91,6 +139,18 @@
       "avgShares": 0.09,
       "avgSaved": 0.09,
       "avgLikes": 1.09,
+      "avgComments": 0
+    },
+    {
+      "trigger_type": "wallet_shock",
+      "posts": 1,
+      "qualifiedPosts": 1,
+      "avgEngagementScore": 1.36,
+      "avgEngagementRate": 0,
+      "avgReach": 231,
+      "avgShares": 0,
+      "avgSaved": 0,
+      "avgLikes": 0,
       "avgComments": 0
     },
     {
@@ -116,21 +176,57 @@
       "avgSaved": 0.13,
       "avgLikes": 1.13,
       "avgComments": 0
+    },
+    {
+      "trigger_type": "national_pride",
+      "posts": 1,
+      "qualifiedPosts": 1,
+      "avgEngagementScore": 1.04,
+      "avgEngagementRate": 0,
+      "avgReach": 110,
+      "avgShares": 0,
+      "avgSaved": 0,
+      "avgLikes": 0,
+      "avgComments": 0
+    },
+    {
+      "trigger_type": "outrage_debate",
+      "posts": 1,
+      "qualifiedPosts": 0,
+      "avgEngagementScore": 0.2,
+      "avgEngagementRate": 0.2,
+      "avgReach": 5,
+      "avgShares": 0,
+      "avgSaved": 0,
+      "avgLikes": 1,
+      "avgComments": 0
+    },
+    {
+      "trigger_type": "power_shift",
+      "posts": 1,
+      "qualifiedPosts": 0,
+      "avgEngagementScore": 0,
+      "avgEngagementRate": 0,
+      "avgReach": 3,
+      "avgShares": 0,
+      "avgSaved": 0,
+      "avgLikes": 0,
+      "avgComments": 0
     }
   ],
   "formatComparison": {
     "reel": {
-      "posts": 21,
-      "qualifiedPosts": 21,
-      "avgReach": 244,
-      "avgSaved": 0.1,
-      "avgShares": 0.05,
-      "avgLikes": 1.57,
+      "posts": 23,
+      "qualifiedPosts": 23,
+      "avgReach": 237.61,
+      "avgSaved": 0.09,
+      "avgShares": 0.04,
+      "avgLikes": 1.43,
       "avgComments": 0,
-      "avgEngagementRate": 0.78,
-      "avgEngagementScore": 1.96,
-      "avgPlays": 287.05,
-      "avgWatchTimeMs": 5254.95
+      "avgEngagementRate": 0.71,
+      "avgEngagementScore": 1.9,
+      "avgPlays": 279.43,
+      "avgWatchTimeMs": 5412.04
     },
     "carousel": {
       "posts": 12,
@@ -144,31 +240,31 @@
       "avgEngagementScore": 0
     },
     "image": {
-      "posts": 14,
+      "posts": 16,
       "qualifiedPosts": 0,
-      "avgReach": 2,
+      "avgReach": 2.25,
       "avgSaved": 0,
       "avgShares": 0,
-      "avgLikes": 0.07,
+      "avgLikes": 0.13,
       "avgComments": 0,
-      "avgEngagementRate": 0.01,
-      "avgEngagementScore": 0.01
+      "avgEngagementRate": 0.02,
+      "avgEngagementScore": 0.02
     }
   },
   "viralScoreCalibration": {
-    "calibratedPosts": 15,
-    "excludedLowReachPosts": 7,
-    "pearsonCorrelation": 0.4,
-    "highScoreAvgEngagement": 2.72,
+    "calibratedPosts": 17,
+    "excludedLowReachPosts": 9,
+    "pearsonCorrelation": 0.25,
+    "highScoreAvgEngagement": 2.29,
     "midScoreAvgEngagement": 1.64,
     "byPredictedScore": [
       {
         "viralScore": 9,
-        "posts": 5,
-        "avgEngagementScore": 2.72,
-        "avgEngagementRate": 1.48,
-        "avgReach": 216.2,
-        "avgShares": 0.2,
+        "posts": 7,
+        "avgEngagementScore": 2.29,
+        "avgEngagementRate": 1.06,
+        "avgReach": 203.14,
+        "avgShares": 0.14,
         "avgSaved": 0
       },
       {
@@ -190,7 +286,7 @@
         "avgSaved": 0.33
       }
     ],
-    "insight": "Well-calibrated on reach-qualified posts: 9-10 picks average 2.72 score vs 1.64 for 7-8 picks (r=0.4) (7 low-reach post(s) excluded)."
+    "insight": "Well-calibrated on reach-qualified posts: 9-10 picks average 2.29 score vs 1.64 for 7-8 picks (r=0.25) (9 low-reach post(s) excluded)."
   },
   "topPosts": [
     {
