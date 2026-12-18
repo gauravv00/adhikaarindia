@@ -1598,6 +1598,22 @@
       "status": "published",
       "instagramMediaId": "18348475534273367",
       "postedAt": "2026-12-18T07:02:38.452Z"
+    },
+    {
+      "url": "https://timesofindia.indiatimes.com/india/my-heart-belongs-to-india-ex-ipl-chief-lalit-modi-now-a-british-citizen-says-he-is-dying-to-return/articleshow/136843051.cms",
+      "normalizedUrl": "timesofindia.indiatimes.com/india/my-heart-belongs-to-india-ex-ipl-chief-lalit-modi-now-a-british-citizen-says-he-is-dying-to-return/articleshow/136843051.cms",
+      "title": "'My heart belongs to India': Ex-IPL chief Lalit Modi, now a British citizen, says he is 'dying' to return",
+      "headline": "LALIT MODI IS NOW A BRITISH CITIZEN",
+      "source": "Times of India - India",
+      "format": "reel",
+      "genre": "law_civic_outrage",
+      "triggerType": "outrage_debate",
+      "viralScore": 8,
+      "formatReason": "High-curiosity personal drama and legal controversy that triggers massive comment section debates.",
+      "topicKey": "lalit-modi-return",
+      "status": "published",
+      "instagramMediaId": "18665987452045421",
+      "postedAt": "2026-12-18T11:02:25.161Z"
     }
   ]
 }
