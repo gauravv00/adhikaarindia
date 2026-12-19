@@ -1815,6 +1815,33 @@
       "status": "published",
       "instagramMediaId": "18106315745059817",
       "postedAt": "2026-12-19T08:32:19.254Z"
+    },
+    {
+      "url": "https://www.ndtv.com/india-news/sonia-gandhi-voter-list-case-delhi-court-orders-fir-against-sonia-gandhi-in-voter-list-case-12486619#publisher=newsstand",
+      "normalizedUrl": "ndtv.com/india-news/sonia-gandhi-voter-list-case-delhi-court-orders-fir-against-sonia-gandhi-in-voter-list-case-12486619",
+      "title": "Delhi Court Orders FIR Against Sonia Gandhi In Voter List Case",
+      "headline": "COURT ORDERS FIR AGAINST SONIA GANDHI",
+      "source": "NDTV - India",
+      "format": "reel",
+      "engineVersion": "v2",
+      "genre": "law_civic_outrage",
+      "seriesFranchise": "KNOW_YOUR_ADHIKAR",
+      "hookArchetype": "verdict_turn",
+      "triggerType": "outrage_debate",
+      "viralScore": 9,
+      "reelDurationSec": 11.59,
+      "distinctPhotoCount": 3,
+      "voiceoverProvider": "gemini",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": true,
+      "formatReason": "Tier-1 Breaking Radar (WAVE:5x outlets in 36m)",
+      "isBreaking": true,
+      "waveOutlets": 5,
+      "publishHourIst": 17,
+      "topicKey": "sonia-gandhi-voter-fir",
+      "status": "published",
+      "instagramMediaId": "17933543568432702",
+      "postedAt": "2026-12-19T11:51:55.876Z"
     }
   ]
 }
