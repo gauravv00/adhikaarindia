@@ -1763,6 +1763,31 @@
       "status": "published",
       "instagramMediaId": "18163409689452001",
       "postedAt": "2026-12-19T03:02:33.223Z"
+    },
+    {
+      "url": "https://www.thehindu.com/news/national/uidai-deactivates-over-3-crore-aadhaar-numbers-of-deceased-persons/article71834136.ece",
+      "normalizedUrl": "thehindu.com/news/national/uidai-deactivates-over-3-crore-aadhaar-numbers-of-deceased-persons/article71834136.ece",
+      "title": "UIDAI deactivates over 3 crore Aadhaar numbers of deceased persons",
+      "headline": "3 CRORE AADHAAR NUMBERS DEACTIVATED BY UIDAI",
+      "source": "The Hindu - National",
+      "format": "reel",
+      "engineVersion": "v2",
+      "genre": "wallet_policy",
+      "seriesFranchise": "RULE_CHANGE_ALERT",
+      "hookArchetype": "stat_shock",
+      "triggerType": "wallet_shock",
+      "viralScore": 9,
+      "reelDurationSec": 16.88,
+      "distinctPhotoCount": 1,
+      "voiceoverProvider": "gemini",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": true,
+      "formatReason": "Explicit format override (reel).",
+      "publishHourIst": 13,
+      "topicKey": "aadhaar-deceased-deactivation",
+      "status": "published",
+      "instagramMediaId": "18392061286236937",
+      "postedAt": "2026-12-19T08:02:13.142Z"
     }
   ]
 }
