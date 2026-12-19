@@ -1788,6 +1788,33 @@
       "status": "published",
       "instagramMediaId": "18392061286236937",
       "postedAt": "2026-12-19T08:02:13.142Z"
+    },
+    {
+      "url": "https://www.hindustantimes.com/india-news/massive-disenfranchisement-rahul-gandhi-kharge-write-to-pm-modi-seek-sir-debate-in-winter-session-101797662871315.html",
+      "normalizedUrl": "hindustantimes.com/india-news/massive-disenfranchisement-rahul-gandhi-kharge-write-to-pm-modi-seek-sir-debate-in-winter-session-101797662871315.html",
+      "title": "'Massive disenfranchisement': Rahul Gandhi, Kharge write to PM Modi, seek SIR debate in winter session",
+      "headline": "MASSIVE DISENFRANCHISEMENT: RAHUL & KHARGE",
+      "source": "Hindustan Times - India",
+      "format": "reel",
+      "engineVersion": "v2",
+      "genre": "law_civic_outrage",
+      "seriesFranchise": "BIG_STORY",
+      "hookArchetype": "power_clash",
+      "triggerType": "outrage_debate",
+      "viralScore": 8,
+      "reelDurationSec": 11.1,
+      "distinctPhotoCount": 3,
+      "voiceoverProvider": "gemini",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": false,
+      "formatReason": "Tier-1 Breaking Radar (WAVE:4x outlets in 83m)",
+      "isBreaking": true,
+      "waveOutlets": 4,
+      "publishHourIst": 14,
+      "topicKey": "sir-parliament-debate",
+      "status": "published",
+      "instagramMediaId": "18106315745059817",
+      "postedAt": "2026-12-19T08:32:19.254Z"
     }
   ]
 }
