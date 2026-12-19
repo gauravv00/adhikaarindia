@@ -1842,6 +1842,31 @@
       "status": "published",
       "instagramMediaId": "17933543568432702",
       "postedAt": "2026-12-19T11:51:55.876Z"
+    },
+    {
+      "url": "https://www.hindustantimes.com/india-news/regulation-not-ban-needed-to-safeguard-children-on-social-media-says-ncpcr-101797687221139.html",
+      "normalizedUrl": "hindustantimes.com/india-news/regulation-not-ban-needed-to-safeguard-children-on-social-media-says-ncpcr-101797687221139.html",
+      "title": "Regulation, not ban, needed to safeguard children on social media, says NCPCR",
+      "headline": "NCPCR TO REGULATE SOCIAL MEDIA FOR CHILDREN",
+      "source": "Hindustan Times - India",
+      "format": "reel",
+      "engineVersion": "v2",
+      "genre": "tech_isro_future",
+      "seriesFranchise": "BIG_STORY",
+      "hookArchetype": "citizen_warning",
+      "triggerType": "outrage_debate",
+      "viralScore": 9,
+      "reelDurationSec": 13.73,
+      "distinctPhotoCount": 1,
+      "voiceoverProvider": "gemini",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": true,
+      "formatReason": "Explicit format override (reel).",
+      "publishHourIst": 20,
+      "topicKey": "ncpcr-social-media-guidelines",
+      "status": "published",
+      "instagramMediaId": "18129741187936597",
+      "postedAt": "2026-12-19T15:02:57.265Z"
     }
   ]
 }
