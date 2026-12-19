@@ -1639,6 +1639,31 @@
       "status": "published",
       "instagramMediaId": "18044572496892449",
       "postedAt": "2026-12-18T15:04:00.245Z"
+    },
+    {
+      "url": "https://sports.ndtv.com/cricket/virat-kohli-offered-usd-50-million-contract-by-psl-franchise-lalit-modi-responds-12485527#publisher=newsstand",
+      "normalizedUrl": "sports.ndtv.com/cricket/virat-kohli-offered-usd-50-million-contract-by-psl-franchise-lalit-modi-responds-12485527",
+      "title": "Virat Kohli Offered USD 50 Million Contract By PSL Franchise, Lalit Modi Reacts",
+      "headline": "VIRAT KOHLI OFFERED $50 MILLION BY PSL TEAM",
+      "source": "NDTV - Sports",
+      "format": "reel",
+      "engineVersion": "v2",
+      "genre": "india_sports_pride",
+      "seriesFranchise": "SPORTS_PRIDE",
+      "hookArchetype": "stat_shock",
+      "triggerType": "outrage_debate",
+      "viralScore": 8,
+      "reelDurationSec": 16.22,
+      "distinctPhotoCount": 1,
+      "voiceoverProvider": "gemini",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": false,
+      "formatReason": "Explicit format override (reel).",
+      "publishHourIst": 8,
+      "topicKey": "virat-kohli-psl-offer",
+      "status": "published",
+      "instagramMediaId": "18163409689452001",
+      "postedAt": "2026-12-19T03:02:33.223Z"
     }
   ]
 }
