@@ -1937,6 +1937,31 @@
       "status": "published",
       "instagramMediaId": "18124855180989753",
       "postedAt": "2026-12-20T03:02:22.823Z"
+    },
+    {
+      "url": "https://www.ndtv.com/world-news/bangladesh-arrests-4-for-spying-1-linked-to-sheikh-hasinas-awami-league-party-12489419#publisher=newsstand",
+      "normalizedUrl": "ndtv.com/world-news/bangladesh-arrests-4-for-spying-1-linked-to-sheikh-hasinas-awami-league-party-12489419",
+      "title": "Bangladesh Arrests 4 For Spying, 1 Linked To Sheikh Hasina's Party",
+      "headline": "7 DEAD IN BANGLADESH CLASHES OVER HASINA RETURN",
+      "source": "NDTV - World",
+      "format": "reel",
+      "engineVersion": "v2",
+      "genre": "india_geopolitics",
+      "seriesFranchise": "INDIA_POWER_PLAY",
+      "hookArchetype": "power_clash",
+      "triggerType": "power_shift",
+      "viralScore": 8,
+      "reelDurationSec": 15.71,
+      "distinctPhotoCount": 3,
+      "voiceoverProvider": "gemini",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": false,
+      "formatReason": "Explicit format override (reel).",
+      "publishHourIst": 13,
+      "topicKey": "bangladesh-hasina-unrest",
+      "status": "published",
+      "instagramMediaId": "17961015834317712",
+      "postedAt": "2026-12-20T08:02:24.667Z"
     }
   ]
 }
