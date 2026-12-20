@@ -1962,6 +1962,33 @@
       "status": "published",
       "instagramMediaId": "17961015834317712",
       "postedAt": "2026-12-20T08:02:24.667Z"
+    },
+    {
+      "url": "https://www.ndtv.com/india-news/how-bank-of-maharashtra-lost-rs-92-crore-otp-maker-checker-1-113-transactions-57-accounts-12489852#publisher=newsstand",
+      "normalizedUrl": "ndtv.com/india-news/how-bank-of-maharashtra-lost-rs-92-crore-otp-maker-checker-1-113-transactions-57-accounts-12489852",
+      "title": "1,113 Transactions, 57 Accounts: How Bank Of Maharashtra Lost Rs 92-Crore",
+      "headline": "NEW RBI SMS RULE: NO TEXTS FOR UNDER ₹500?",
+      "source": "NDTV - India",
+      "format": "reel",
+      "engineVersion": "v2",
+      "genre": "law_civic_outrage",
+      "seriesFranchise": "RULE_CHANGE_ALERT",
+      "hookArchetype": "citizen_warning",
+      "triggerType": "wallet_shock",
+      "viralScore": 9,
+      "reelDurationSec": 11.58,
+      "distinctPhotoCount": 1,
+      "voiceoverProvider": "gemini",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": true,
+      "formatReason": "Tier-1 Breaking Radar (WAVE:4x outlets in 40m)",
+      "isBreaking": true,
+      "waveOutlets": 4,
+      "publishHourIst": 14,
+      "topicKey": "bank-of-maharashtra-scam",
+      "status": "published",
+      "instagramMediaId": "17999051802068005",
+      "postedAt": "2026-12-20T08:53:07.395Z"
     }
   ]
 }
