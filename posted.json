@@ -2014,6 +2014,33 @@
       "status": "published",
       "instagramMediaId": "17893309557689885",
       "postedAt": "2026-12-20T15:02:29.281Z"
+    },
+    {
+      "url": "https://www.hindustantimes.com/india-news/returned-home-after-unlocking-markets-worth-rs-1-500-lakh-crore-pm-modi-on-three-trade-agreements-101797781214540.html",
+      "normalizedUrl": "hindustantimes.com/india-news/returned-home-after-unlocking-markets-worth-rs-1-500-lakh-crore-pm-modi-on-three-trade-agreements-101797781214540.html",
+      "title": "'Returned home after unlocking markets worth ₹1,500 lakh crore': PM Modi on three trade agreements",
+      "headline": "INDIA UNLOCKS ₹1,500 LAKH CRORE IN MARKETS",
+      "source": "Hindustan Times - India",
+      "format": "reel",
+      "engineVersion": "v2",
+      "genre": "india_geopolitics",
+      "seriesFranchise": "INDIA_POWER_PLAY",
+      "hookArchetype": "pride_milestone",
+      "triggerType": "national_pride",
+      "viralScore": 8,
+      "reelDurationSec": 12.47,
+      "distinctPhotoCount": 1,
+      "voiceoverProvider": "gemini",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": false,
+      "formatReason": "Tier-1 Breaking Radar (WAVE:4x outlets in 14m)",
+      "isBreaking": true,
+      "waveOutlets": 4,
+      "publishHourIst": 21,
+      "topicKey": "modi-trade-agreements",
+      "status": "published",
+      "instagramMediaId": "17918948766487291",
+      "postedAt": "2026-12-20T16:11:59.900Z"
     }
   ]
 }
