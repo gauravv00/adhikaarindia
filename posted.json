@@ -1867,6 +1867,31 @@
       "status": "published",
       "instagramMediaId": "18129741187936597",
       "postedAt": "2026-12-19T15:02:57.265Z"
+    },
+    {
+      "url": "https://indianexpress.com/article/sports/cricket/shubman-gill-virat-kohli-tons-india-defeat-sri-lanka-9-wickets-11013061/",
+      "normalizedUrl": "indianexpress.com/article/sports/cricket/shubman-gill-virat-kohli-tons-india-defeat-sri-lanka-9-wickets-11013061",
+      "title": "Gill, Kohli tons help India defeat Sri Lanka by 9 wickets, clinch series 2-1",
+      "headline": "KOHLI & GILL TONS CRUSH SRI LANKA IN 3RD ODI",
+      "source": "Indian Express - Sports",
+      "format": "reel",
+      "engineVersion": "v2",
+      "genre": "india_sports_pride",
+      "seriesFranchise": "SPORTS_PRIDE",
+      "hookArchetype": "pride_milestone",
+      "triggerType": "national_pride",
+      "viralScore": 8,
+      "reelDurationSec": 16.33,
+      "distinctPhotoCount": 3,
+      "voiceoverProvider": "gemini",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": false,
+      "formatReason": "Explicit format override (reel).",
+      "publishHourIst": 8,
+      "topicKey": "kohli-gill-srilanka-win",
+      "status": "published",
+      "instagramMediaId": "18124855180989753",
+      "postedAt": "2026-12-20T03:02:22.823Z"
     }
   ]
 }
