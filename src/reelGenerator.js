@@ -88,54 +88,72 @@ function selectMusicBedPath(editorial = {}) {
 }
 
 /**
- * Prepares Studio Framed Editorial media plates:
- *  - 1 full-bleed 1080x1920 heavily blurred, darkened ambient studio backdrop
- *  - N crisp 1152x648 (1.2x oversampled 16:9) hero photo plates (zero 7.2x blurry vertical upscaling!)
+ * Prepares Edge-to-Edge Upper-Stage Hero media plates (replaces the dark 960x540 boxed cave):
+ *  - Portrait source photos: full-bleed 1296x2304 (animated to 1080x1920)
+ *  - Landscape/square news photos: crisp edge-to-edge 1296x1344 (animated to 1080x1120 full-width
+ *    top-anchored hero, feathered smoothly into the dark lower editorial stage — zero horizontal bars,
+ *    zero 2.85x face-slicing stretch!)
  */
-async function prepareStudioMediaPlates(imageSources, numPhases, outputDir, prefix) {
+async function prepareHeroMediaPlates(imageSources, numPhases, outputDir, prefix) {
   const validSources = (Array.isArray(imageSources) ? imageSources : []).filter(Boolean);
   if (validSources.length === 0) {
     throw new Error('At least one image source is required to generate a Reel.');
   }
 
-  const buffers = await Promise.all(validSources.map((src) => resolveBufferFromSource(src)));
-  const studioBackdropPath = path.join(outputDir, `${prefix}_studio_bg.jpg`);
+  const resolvedItems = await Promise.all(
+    validSources.map(async (src) => {
+      const hasFace = Boolean(!Buffer.isBuffer(src) && src?.hasFace);
+      const raw = Buffer.isBuffer(src) ? src : src?.buffer || src?.dataUri || src?.url || src;
+      const buf = await resolveBufferFromSource(raw);
+      const meta = await sharp(buf).metadata();
+      const isPortrait = Boolean(meta.width && meta.height && meta.height > meta.width * 1.1);
+      return { buf, hasFace, isPortrait };
+    })
+  );
 
-  await sharp(buffers[0])
-    .rotate()
-    .resize(1080, 1920, { fit: 'cover', position: 'centre' })
-    .blur(26)
-    .modulate({ brightness: 0.30, saturation: 1.12 })
-    .jpeg({ quality: 88, mozjpeg: true })
-    .toFile(studioBackdropPath);
-
-  const cropPositions = ['attention', 'centre', 'north', 'entropy'];
-  const cardPlatePaths = [];
+  const heroPlates = [];
 
   for (let i = 0; i < numPhases; i++) {
-    const buf = buffers[i % buffers.length];
-    const position = cropPositions[i % cropPositions.length];
-    const platePath = path.join(outputDir, `${prefix}_card_plate_${i + 1}.jpg`);
+    const item = resolvedItems[i % resolvedItems.length];
+    // Preserve faces/heads with 'north' crop when a face is present or on primary Phase 0
+    const position = item.hasFace || i === 0 ? 'north' : i % 2 === 1 ? 'attention' : 'centre';
+    const platePath = path.join(outputDir, `${prefix}_hero_plate_${i + 1}.jpg`);
+    const targetW = 1296;
+    const targetH = item.isPortrait ? 2304 : 1344;
 
-    await sharp(buf)
+    await sharp(item.buf)
       .rotate()
-      .resize(1152, 648, { fit: 'cover', position })
+      .resize(targetW, targetH, { fit: 'cover', position })
+      .sharpen({ sigma: 0.8 })
       .jpeg({ quality: 92, mozjpeg: true })
       .toFile(platePath);
 
-    cardPlatePaths.push(platePath);
+    heroPlates.push({ path: platePath, isPortrait: item.isPortrait });
   }
 
   return {
-    studioBackdropPath,
-    cardPlatePaths,
-    distinctPhotoCount: buffers.length,
+    heroPlates,
+    distinctPhotoCount: resolvedItems.length,
   };
 }
 
 function estimateWordWeight(word) {
-  const expanded = String(word || '')
+  const raw = String(word || '').trim();
+  let pauseWeight = 0;
+  if (/[,;:]$/.test(raw)) pauseWeight = 0.85;
+  else if (/[.?!]$/.test(raw)) pauseWeight = 1.4;
+
+  // Spelled-out uppercase acronyms (RBI, UPI, GST, BCCI, NCPCR, FIR, SMS, PSL, UIDAI, EU, US)
+  // take ~1 syllable per letter rather than 1 vowel group — prevents 0.5-1.2s caption sprint-ahead on Gemini TTS!
+  const alphaOnly = raw.replace(/[^a-zA-Z]/g, '');
+  if (/^[A-Z]{2,6}s?$/.test(alphaOnly) && !/^(IN|ON|AT|TO|OF|OR|IS|BY|AS|IT|NO|UP|SO|IF|AN|WE|HE|MY|DO|GO)$/.test(alphaOnly)) {
+    const coreLen = alphaOnly.endsWith('s') ? alphaOnly.length - 1 : alphaOnly.length;
+    return coreLen * 1.15 + pauseWeight;
+  }
+
+  const expanded = raw
     .replace(/₹\s*([\d,]+)/g, '$1 rupees')
+    .replace(/\$\s*([\d,]+)/g, '$1 dollars')
     .replace(/%/g, ' percent');
   const clean = expanded.replace(/[^a-zA-Z0-9\s]/g, '');
   const vowelGroups = (clean.toLowerCase().match(/[aeiouy]+/g) || []).length;
@@ -143,9 +161,6 @@ function estimateWordWeight(word) {
   const numTokens = clean.match(/\d+/g) || [];
   const digitSyllables = numTokens.reduce((sum, n) => sum + Math.max(1, Math.min(6, n.length * 1.15)), 0);
   const syllables = Math.max(1, vowelGroups + digitSyllables);
-  let pauseWeight = 0;
-  if (/[,;:]$/.test(word)) pauseWeight = 0.85;
-  else if (/[.?!]$/.test(word)) pauseWeight = 1.4;
   return syllables + pauseWeight;
 }
 
@@ -234,9 +249,10 @@ function groupWordsIntoChunks(words, maxWords = 3, maxChars = 22) {
 }
 
 /**
- * Generates per-beat .ass kinetic word-pop captions across ALL phases (Hook -> Beats -> CTA).
- * Uses millisecond-exact Edge TTS WordBoundary timestamps when available (falling back to spoken-syllable
- * timing for Gemini TTS), centered cleanly at y=1028 between the framed photo (y=948) and lower card (y>=1150).
+ * Generates per-beat .ass kinetic word-pop captions on Explainer Beats & Final CTA (i >= 1).
+ * Intentionally skips Phase 0 (Hook) to eliminate double-text collision with the Frame-0 hook headline!
+ * Uses millisecond-exact Edge TTS WordBoundary timestamps when available (falling back to acronym-aware
+ * spoken-syllable timing for Gemini TTS), centered cleanly at y=1060 right above the lower-third card.
  */
 async function buildKineticAssSubtitles({ phaseWindows, speechWindows, displayLines, segments, outputPath }) {
   const header = [
@@ -249,8 +265,8 @@ async function buildKineticAssSubtitles({ phaseWindows, speechWindows, displayLi
     '',
     '[V4+ Styles]',
     'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding',
-    // Alignment=8 (top-center), MarginL=72, MarginR=72, MarginV=1028 -> dead-center in the open gap below framed photo
-    'Style: Kinetic,Inter Black,52,&H00FFFFFF,&H0000D4FF,&H0008080A,&H78000000,-1,0,0,0,100,100,0,0,1,5,2,8,72,72,1028,1',
+    // Alignment=8 (top-center), MarginL=72, MarginR=72, MarginV=1060 -> crisp band above lower-third card
+    'Style: Kinetic,Inter Black,56,&H00FFFFFF,&H0000D4FF,&H0008080A,&H78000000,-1,0,0,0,100,100,0,0,1,5.5,2,8,72,72,1060,1',
     '',
     '[Events]',
     'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text',
@@ -258,7 +274,8 @@ async function buildKineticAssSubtitles({ phaseWindows, speechWindows, displayLi
 
   const events = [];
 
-  for (let i = 0; i < phaseWindows.length; i++) {
+  // Start at i = 1 (skip Phase 0 Hook so Frame 0 has one clean, uncontested focal headline)
+  for (let i = 1; i < phaseWindows.length; i++) {
     const segStart = speechWindows?.[i]?.start ?? phaseWindows[i].start + 0.04;
     const segEnd = speechWindows?.[i]?.end ?? phaseWindows[i].end - 0.04;
     const segDur = Math.max(0.4, segEnd - segStart);
@@ -363,8 +380,9 @@ export async function generateReel({
   const bgSources = [];
   if (Array.isArray(images) && images.length > 0) {
     for (const img of images) {
-      const src = img?.buffer || img?.dataUri || img?.url || (Buffer.isBuffer(img) ? img : null);
-      if (src) bgSources.push(src);
+      if (img && (img.buffer || img.dataUri || img.url || Buffer.isBuffer(img))) {
+        bgSources.push(img);
+      }
     }
   }
   if (bgSources.length === 0) {
@@ -377,7 +395,7 @@ export async function generateReel({
   ]);
 
   const numPhases = overlayPaths.length;
-  const { studioBackdropPath, cardPlatePaths, distinctPhotoCount } = await prepareStudioMediaPlates(
+  const { heroPlates, distinctPhotoCount } = await prepareHeroMediaPlates(
     bgSources,
     numPhases,
     outputDir,
@@ -394,7 +412,7 @@ export async function generateReel({
   let voTimings = null;
 
   if (hasMatchingVo) {
-    const leadIn = 0.06;
+    const leadIn = 0.10;
     const gap = 0.07;
     const tail = 0.20;
     let cursor = 0;
@@ -450,23 +468,22 @@ export async function generateReel({
   const hasImpact = await fileExists(impactPath);
 
   // Input index map:
-  //   0                      = studioBackdropPath (1080x1920 blurred dark backdrop)
-  //   1 .. numPhases         = cardPlatePaths (1152x648 crisp hero plates)
-  //   numPhases+1 .. 2*numPhases = overlayPaths (Playwright transparent overlays)
-  //   bedInputIdx            = broadcast MP3 bed (or fallback lavfi)
-  //   sfx inputs (optional)  = impact + whoosh
-  //   voBaseIdx ..           = per-beat WAV segments
-  const ffmpegInputs = ['-loop', '1', '-t', String(duration), '-i', studioBackdropPath];
-  for (const cardPath of cardPlatePaths) {
-    ffmpegInputs.push('-i', cardPath);
+  //   0 .. numPhases-1           = heroPlates (edge-to-edge upper hero / full-bleed portrait plates)
+  //   numPhases .. 2*numPhases-1 = overlayPaths (Playwright transparent overlays)
+  //   bedInputIdx                = broadcast MP3 bed (or fallback lavfi)
+  //   sfx inputs (optional)      = impact + whoosh
+  //   voBaseIdx ..               = per-beat WAV segments
+  const ffmpegInputs = [];
+  for (const plate of heroPlates) {
+    ffmpegInputs.push('-i', plate.path);
   }
   for (const ovPath of overlayPaths) {
     ffmpegInputs.push('-loop', '1', '-t', String(duration), '-i', ovPath);
   }
 
-  const cardBaseIdx = 1;
-  const overlayBaseIdx = 1 + numPhases;
-  const bedInputIdx = 1 + numPhases * 2;
+  const heroBaseIdx = 0;
+  const overlayBaseIdx = numPhases;
+  const bedInputIdx = numPhases * 2;
 
   if (hasBedMp3) {
     ffmpegInputs.push('-stream_loop', '-1', '-t', String(duration), '-i', preferredBedPath);
@@ -503,36 +520,44 @@ export async function generateReel({
 
   // --- VIDEO FILTERGRAPH ---
   const videoFilters = [];
-  const cardConcatInputs = [];
+  const heroConcatInputs = [];
 
   for (let i = 0; i < numPhases; i++) {
     const { start, end } = phaseWindows[i];
     const phaseFrames = Math.max(12, Math.round((end - start) * fps));
-    const step = (0.07 / phaseFrames).toFixed(6);
+    const step = (0.06 / phaseFrames).toFixed(6);
+    const isPortrait = heroPlates[i].isPortrait;
+    const zoomExpr =
+      i % 2 === 0
+        ? `min(zoom+${step},1.07)`
+        : `if(eq(on,1),1.07,max(zoom-${step},1.01))`;
 
-    let zoomExpr;
-    if (i % 2 === 0) {
-      zoomExpr = `min(zoom+${step},1.08)`;
+    if (isPortrait) {
+      videoFilters.push(
+        `[${heroBaseIdx + i}:v]zoompan=z='${zoomExpr}':x='iw/2-(iw/zoom/2)':y='ih*0.38-(ih/zoom/2)':d=${phaseFrames}:s=1080x1920:fps=${fps},setsar=1,format=rgba[hero${i + 1}]`
+      );
     } else {
-      zoomExpr = `if(eq(on,1),1.08,max(zoom-${step},1.01))`;
+      // Edge-to-edge full-width 1080x1120 upper hero padded onto clean #08090d 1080x1920 stage
+      videoFilters.push(
+        `[${heroBaseIdx + i}:v]zoompan=z='${zoomExpr}':x='iw/2-(iw/zoom/2)':y='ih*0.36-(ih/zoom/2)':d=${phaseFrames}:s=1080x1120:fps=${fps},setsar=1,pad=1080:1920:0:0:color=#08090d,format=rgba[hero${i + 1}]`
+      );
     }
-
-    videoFilters.push(
-      `[${cardBaseIdx + i}:v]zoompan=z='${zoomExpr}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${phaseFrames}:s=960x540:fps=${fps},setsar=1,pad=964:544:2:2:color=white@0.26,format=rgba[card${i + 1}]`
-    );
-    cardConcatInputs.push(`[card${i + 1}]`);
+    heroConcatInputs.push(`[hero${i + 1}]`);
   }
 
-  videoFilters.push(`${cardConcatInputs.join('')}concat=n=${numPhases}:v=1:a=0,format=rgba[cards]`);
-  videoFilters.push(`[0:v]format=rgba[studio_bg]`);
-  videoFilters.push(`[studio_bg][cards]overlay=58:404:shortest=1[base_frame]`);
+  videoFilters.push(`${heroConcatInputs.join('')}concat=n=${numPhases}:v=1:a=0,format=rgba[base_frame]`);
 
+  // Zero-Delay Frame 0: NO fade-in on i===0 so Frame 0 headline+badge is 100% opaque at t=0.000s!
+  // Crisp 0.06s fade-in on beats (i>0) with NO fade-out ghost overlap.
   for (let i = 0; i < numPhases; i++) {
-    const { start, end } = phaseWindows[i];
-    const fadeOutStart = Number(Math.max(start + 0.2, end - fadeDur).toFixed(3));
-    videoFilters.push(
-      `[${overlayBaseIdx + i}:v]format=rgba,fade=t=in:st=${start}:d=${fadeDur}:alpha=1,fade=t=out:st=${fadeOutStart}:d=${fadeDur}:alpha=1[o${i + 1}]`
-    );
+    const { start } = phaseWindows[i];
+    if (i === 0) {
+      videoFilters.push(`[${overlayBaseIdx + i}:v]format=rgba[o${i + 1}]`);
+    } else {
+      videoFilters.push(
+        `[${overlayBaseIdx + i}:v]format=rgba,fade=t=in:st=${start}:d=0.06:alpha=1[o${i + 1}]`
+      );
+    }
   }
 
   for (let i = 0; i < numPhases; i++) {
@@ -578,22 +603,22 @@ export async function generateReel({
     audioFilters.push(
       `${concatParts.join('')}concat=n=${concatParts.length}:v=0:a=1[vo_concat]`,
       `[vo_concat]highpass=f=85,equalizer=f=220:t=q:w=1.0:g=1.8,equalizer=f=3000:t=q:w=1.4:g=1.5,equalizer=f=7500:t=q:w=1.5:g=-1.8,acompressor=threshold=-18dB:ratio=2.5:attack=12:release=130:makeup=3.5dB,aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,asplit=2[vo_mix][vo_sc]`,
-      `[${bedInputIdx}:a]aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,afade=t=in:st=0:d=0.25,afade=t=out:st=${Math.max(0.4, duration - 0.5)}:d=0.5,volume=0.26[bed_pre]`,
-      `[bed_pre][vo_sc]sidechaincompress=threshold=0.03:ratio=6:attack=15:release=250[bed_ducked]`
+      `[${bedInputIdx}:a]aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,lowpass=f=1100,afade=t=in:st=0:d=0.25,afade=t=out:st=${Math.max(0.4, duration - 0.5)}:d=0.5,volume=0.14[bed_pre]`,
+      `[bed_pre][vo_sc]sidechaincompress=threshold=0.025:ratio=6:attack=12:release=180[bed_ducked]`
     );
     mixInputs.push('[vo_mix]', '[bed_ducked]');
   } else {
     audioFilters.push(
-      `[${bedInputIdx}:a]aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,afade=t=in:st=0:d=0.25,afade=t=out:st=${Math.max(0.4, duration - 0.5)}:d=0.5,volume=0.65[bed_only]`
+      `[${bedInputIdx}:a]aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,lowpass=f=1800,afade=t=in:st=0:d=0.25,afade=t=out:st=${Math.max(0.4, duration - 0.5)}:d=0.5,volume=0.55[bed_only]`
     );
     mixInputs.push('[bed_only]');
   }
 
-  // Mix subtle broadcast impact SFX at t=0 and whoosh SFX at each beat transition
+  // Mix subtle broadcast impact SFX at t=0 (trimmed to 0.18s so voice onset stays crisp) and whoosh SFX at beat cuts
   const sfxLabels = [];
   if (impactIdx !== null) {
     audioFilters.push(
-      `[${impactIdx}:a]aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,volume=0.26[sfx_imp]`
+      `[${impactIdx}:a]aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,atrim=0:0.18,afade=t=out:st=0.08:d=0.10,volume=0.15[sfx_imp]`
     );
     sfxLabels.push('[sfx_imp]');
   }
@@ -602,7 +627,7 @@ export async function generateReel({
     if (cutCount === 1) {
       const ms = Math.max(0, Math.round(phaseWindows[1].start * 1000));
       audioFilters.push(
-        `[${whooshIdx}:a]aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,adelay=${ms}|${ms},volume=0.22[sfx_w1]`
+        `[${whooshIdx}:a]aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,adelay=${ms}|${ms},volume=0.14[sfx_w1]`
       );
       sfxLabels.push('[sfx_w1]');
     } else if (cutCount > 1) {
@@ -612,7 +637,7 @@ export async function generateReel({
       );
       for (let k = 0; k < cutCount; k++) {
         const ms = Math.max(0, Math.round(phaseWindows[k + 1].start * 1000));
-        audioFilters.push(`[wsrc${k + 1}]adelay=${ms}|${ms},volume=0.20[sfx_w${k + 1}]`);
+        audioFilters.push(`[wsrc${k + 1}]adelay=${ms}|${ms},volume=0.14[sfx_w${k + 1}]`);
         sfxLabels.push(`[sfx_w${k + 1}]`);
       }
     }
@@ -621,10 +646,10 @@ export async function generateReel({
   const allAudioInputs = [...mixInputs, ...sfxLabels];
   if (allAudioInputs.length > 1) {
     audioFilters.push(
-      `${allAudioInputs.join('')}amix=inputs=${allAudioInputs.length}:duration=first:normalize=0,alimiter=limit=0.94:attack=5:release=50[aout]`
+      `${allAudioInputs.join('')}amix=inputs=${allAudioInputs.length}:duration=first:normalize=0,alimiter=limit=0.89:attack=5:release=50[aout]`
     );
   } else {
-    audioFilters.push(`${allAudioInputs[0]}alimiter=limit=0.94:attack=5:release=50[aout]`);
+    audioFilters.push(`${allAudioInputs[0]}alimiter=limit=0.89:attack=5:release=50[aout]`);
   }
 
   const filterComplex = [...videoFilters, ...audioFilters].join(';');
@@ -664,8 +689,7 @@ export async function generateReel({
   ];
 
   const tempFiles = [
-    studioBackdropPath,
-    ...cardPlatePaths,
+    ...heroPlates.map((p) => p.path),
     ...overlayPaths,
     ...voTempFiles,
     ...(generatedAssPath ? [generatedAssPath] : []),
@@ -680,6 +704,7 @@ export async function generateReel({
       phaseCount: numPhases,
       distinctPhotoCount,
       voiceoverProvider: voiceover?.provider || null,
+      voiceoverModel: voiceover?.model || null,
       voiceoverVoice: voiceover?.voice || null,
       musicBed: hasBedMp3 ? path.basename(preferredBedPath) : 'fallback',
       hasKineticCaptions: Boolean(generatedAssPath),

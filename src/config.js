@@ -214,13 +214,20 @@ export const RSS_FEEDS = [
     photoQualityPriority: 1,
   },
 
-  // --- Pillar 6: Cinema, OTT, Creators & Cultural Debates (high-bar national debates only) ---
+  // --- Pillar 6: Cinema, OTT, Creators & Cultural Debates (high-bar national debates & box-office/fandom waves) ---
   {
     name: 'Indian Express - Entertainment',
     categoryHint: 'CINEMA',
     genreHint: 'culture_cinema_creators',
     url: 'https://indianexpress.com/section/entertainment/feed/',
     photoQualityPriority: 1,
+  },
+  {
+    name: 'Bollywood Hungama',
+    categoryHint: 'CINEMA',
+    genreHint: 'culture_cinema_creators',
+    url: 'https://www.bollywoodhungama.com/rss/news.xml',
+    photoQualityPriority: 2,
   },
 ];
 
@@ -258,15 +265,16 @@ export const config = {
   minViralScore: Number(process.env.MIN_VIRAL_SCORE || 7),
   topicCooldownHours: Number(process.env.TOPIC_COOLDOWN_HOURS || 120),
   minPostIntervalMinutes: Number(process.env.MIN_POST_INTERVAL_MINUTES || 110),
-  minBreakingBeforeScheduledMinutes: Number(process.env.MIN_BREAKING_BEFORE_SCHEDULED_MINUTES || 25),
+  minBreakingBeforeScheduledMinutes: Number(process.env.MIN_BREAKING_BEFORE_SCHEDULED_MINUTES || 90),
+  maxTotalPostsPerDay: Math.max(1, Number(process.env.MAX_TOTAL_POSTS_PER_DAY) || 4),
   maxConsecutiveSameGenre: Math.max(1, Number(process.env.MAX_CONSECUTIVE_SAME_GENRE) || 2),
   // Breaking News Radar settings (zero-Gemini-cost fast watcher)
   breakingMaxAgeMinutes: Number(process.env.BREAKING_MAX_AGE_MINUTES || 90),
   breakingMinOutlets: Math.max(2, Number(process.env.BREAKING_MIN_OUTLETS) || 4),
   breakingMinTrendTraffic: Number(process.env.BREAKING_MIN_TREND_TRAFFIC || 20000),
-  maxBreakingPerDay: Math.max(1, Number(process.env.MAX_BREAKING_PER_DAY) || 2),
+  maxBreakingPerDay: Math.max(1, Number(process.env.MAX_BREAKING_PER_DAY) || 1),
   minBreakingIntervalMinutes: Number(process.env.MIN_BREAKING_INTERVAL_MINUTES || 180),
-  minAnyPostBeforeBreakingMinutes: Number(process.env.MIN_ANY_POST_BEFORE_BREAKING_MINUTES || 25),
+  minAnyPostBeforeBreakingMinutes: Number(process.env.MIN_ANY_POST_BEFORE_BREAKING_MINUTES || 90),
   breakingMinViralScore: Number(process.env.BREAKING_MIN_VIRAL_SCORE || 8),
   breakingPostFormat: (process.env.BREAKING_POST_FORMAT || 'reel').toLowerCase(), // reel | image | carousel
   breakingRequireSensitiveReview: process.env.BREAKING_REQUIRE_SENSITIVE_REVIEW === 'true',

@@ -69,14 +69,14 @@ function cleanDisplayCaption(text) {
     .trim();
 }
 
-function extractVoiceoverRawLines(editorial = {}, { fastBreakingMode = false } = {}) {
+function extractVoiceoverRawLines(editorial = {}) {
   const vo =
     editorial.reel_voiceover && typeof editorial.reel_voiceover === 'object'
       ? editorial.reel_voiceover
       : {};
   const rawBeats = Array.isArray(editorial.reel_beats) ? editorial.reel_beats : [];
   const slides = Array.isArray(editorial.carousel_slides) ? editorial.carousel_slides : [];
-  const maxBeats = fastBreakingMode ? 1 : 2;
+  const maxBeats = 2;
 
   const beats =
     rawBeats.length > 0
@@ -213,7 +213,9 @@ async function normalizeClipToWav(rawPath, outWavPath, rawInputArgs = []) {
 }
 
 /**
- * Synthesizes 3 segments using Gemini Native TTS (English female anchor via Kore/Aoede).
+ * Synthesizes voiceover segments using Gemini Native TTS (human broadcast inflection).
+ * Caches completed segment WAVs across model fallbacks so a 429 on segment 3 resumes cleanly
+ * on the next model instead of deleting and re-burning quota for segments 1-2.
  */
 async function synthesizeWithGemini(lines, outputDir, prefix) {
   if (!config.geminiApiKey) {
@@ -226,14 +228,16 @@ async function synthesizeWithGemini(lines, outputDir, prefix) {
     (m, i, arr) => m && arr.indexOf(m) === i
   );
 
+  const completedSegments = new Array(lines.length).fill(null);
+  const usedModels = [];
   let lastErr = null;
 
   for (const model of modelCandidates) {
     const rawFiles = [];
-    const wavFiles = [];
     try {
-      const segments = [];
       for (let i = 0; i < lines.length; i++) {
+        if (completedSegments[i]) continue; // Reuse already-synthesized segment WAV across 429 fallback!
+
         // Send ONLY the clean spoken text so dedicated TTS models never read instructions aloud
         const response = await ai.models.generateContent({
           model,
@@ -269,28 +273,35 @@ async function synthesizeWithGemini(lines, outputDir, prefix) {
         const rawPath = path.join(outputDir, `${prefix}_vo_raw_${i + 1}.${isRawPcm ? 'pcm' : 'wav'}`);
         const wavPath = path.join(outputDir, `${prefix}_vo_${i + 1}.wav`);
         rawFiles.push(rawPath);
-        wavFiles.push(wavPath);
 
         await fs.writeFile(rawPath, audioBuf);
         const rawInputArgs = isRawPcm ? ['-f', 's16le', '-ar', pcmRate, '-ac', '1'] : [];
         const durationSec = await normalizeClipToWav(rawPath, wavPath, rawInputArgs);
-        segments.push({ path: wavPath, durationSec, text: lines[i] });
+        completedSegments[i] = { path: wavPath, durationSec, text: lines[i] };
+        if (!usedModels.includes(model)) usedModels.push(model);
       }
 
       await Promise.allSettled(rawFiles.map((f) => fs.unlink(f)));
       return {
         provider: 'gemini',
-        model,
+        model: usedModels.join('+') || model,
         voice: voiceName,
-        segments,
+        segments: completedSegments,
       };
     } catch (err) {
       lastErr = err;
-      await Promise.allSettled([...rawFiles, ...wavFiles].map((f) => fs.unlink(f)));
-      console.warn(`[voiceover] Gemini TTS (${model}) failed: ${err.message}`);
+      await Promise.allSettled(rawFiles.map((f) => fs.unlink(f)));
+      const doneCount = completedSegments.filter(Boolean).length;
+      console.warn(
+        `[voiceover] Gemini TTS (${model}) failed (${doneCount}/${lines.length} segs cached): ${err.message}`
+      );
     }
   }
 
+  // Clean up any partial WAVs only if ALL Gemini models failed
+  await Promise.allSettled(
+    completedSegments.filter(Boolean).map((seg) => fs.unlink(seg.path))
+  );
   throw lastErr || new Error('All Gemini TTS models failed');
 }
 

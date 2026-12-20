@@ -89,7 +89,8 @@ jobs:
           CAROUSEL_UNLOCK_FOLLOWERS: ${{ vars.CAROUSEL_UNLOCK_FOLLOWERS || '3000' }}
           FORCE_PUBLISH: ${{ github.event.inputs.force_publish == true || github.event.inputs.force_publish == 'true' }}
           MIN_POST_INTERVAL_MINUTES: ${{ vars.MIN_POST_INTERVAL_MINUTES || '110' }}
-          MIN_BREAKING_BEFORE_SCHEDULED_MINUTES: ${{ vars.MIN_BREAKING_BEFORE_SCHEDULED_MINUTES || '25' }}
+          MIN_BREAKING_BEFORE_SCHEDULED_MINUTES: ${{ vars.MIN_BREAKING_BEFORE_SCHEDULED_MINUTES || '90' }}
+          MAX_TOTAL_POSTS_PER_DAY: ${{ vars.MAX_TOTAL_POSTS_PER_DAY || '4' }}
           MAX_CONSECUTIVE_REELS: ${{ vars.MAX_CONSECUTIVE_REELS || '999' }}
           MAX_CONSECUTIVE_CAROUSELS: ${{ vars.MAX_CONSECUTIVE_CAROUSELS || '1' }}
           MAX_CONSECUTIVE_SAME_GENRE: ${{ vars.MAX_CONSECUTIVE_SAME_GENRE || '2' }}

@@ -51,15 +51,15 @@
       background: transparent;
     }
 
-    /* Static Cover Studio Backdrop (blurred dark mood matching FFmpeg studio video frame) */
+    /* Edge-to-Edge Upper-Stage Hero for static cover PNG (matches live FFmpeg 1080x1120 full-width bleed) */
     .bg-image {
       position: absolute;
-      inset: -40px;
-      width: calc(100% + 80px);
-      height: calc(100% + 80px);
+      top: 0;
+      left: 0;
+      width: 1080px;
+      height: 1120px;
       object-fit: cover;
-      object-position: center;
-      filter: blur(28px) brightness(0.32) saturate(1.1);
+      object-position: center 20%;
       display: none;
       z-index: 1;
     }
@@ -68,34 +68,12 @@
       display: block;
     }
 
-    /* Studio Framed 16:9 Hero Photo Card for static cover PNG (matches live FFmpeg card x=60, y=406, 960x540) */
-    .hero-frame {
-      position: absolute;
-      left: 60px;
-      top: 406px;
-      width: 960px;
-      height: 540px;
-      z-index: 3;
-      border: 2px solid rgba(255, 255, 255, 0.24);
-      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
-      overflow: hidden;
-      background: #0d1016;
-      display: none;
+    .canvas.has-cover {
+      background: #08090d;
     }
 
-    .hero-frame.visible {
-      display: block;
-    }
-
-    .hero-frame img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center 25%;
-      display: block;
-    }
-
-    /* Subtle dark studio scrim for top/bottom text legibility without dimming the framed hero photo */
+    /* Clean broadcast scrim: protects top header + smoothly feathers upper hero into dark lower editorial stage
+       while keeping the center hero subject (y=180..920) 100% bright and unobstructed */
     .gradient-overlay {
       position: absolute;
       inset: 0;
@@ -103,16 +81,16 @@
       background:
         linear-gradient(
           to bottom,
-          rgba(6, 7, 11, 0.68) 0%,
-          rgba(6, 7, 11, 0.25) 20%,
-          rgba(6, 7, 11, 0) 32%
+          rgba(6, 7, 11, 0.72) 0%,
+          rgba(6, 7, 11, 0.24) 17%,
+          rgba(6, 7, 11, 0) 26%
         ),
         linear-gradient(
           to top,
-          rgba(6, 7, 11, 0.92) 0%,
-          rgba(6, 7, 11, 0.68) 32%,
-          rgba(6, 7, 11, 0.14) 50%,
-          rgba(6, 7, 11, 0) 60%
+          rgba(8, 9, 13, 0.99) 0%,
+          rgba(8, 9, 13, 0.97) 41%,
+          rgba(8, 9, 13, 0.62) 50%,
+          rgba(8, 9, 13, 0) 59%
         );
     }
 
@@ -208,30 +186,30 @@
       position: absolute;
       left: 64px;
       right: 168px;
-      bottom: 500px;
+      bottom: 470px;
       z-index: 4;
       display: flex;
       flex-direction: column;
       align-items: flex-start;
     }
 
-    /* Safe-zone utility checklist pointer (sits above beat-card -> bottom >= 760px, zero UI collision) */
+    /* Safe-zone utility checklist pointer (sits above beat-card -> bottom >= 720px, zero UI collision) */
     .caption-pointer {
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       display: inline-flex;
       align-items: center;
       gap: 8px;
       background-color: #FFD400;
       color: #111111;
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 900;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      padding: 11px 20px;
+      padding: 10px 18px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     }
 
-    /* Phase 1: Scroll-stopping broadcast headline sitting cleanly below the 960x540 framed photo */
+    /* Phase 1: Scroll-stopping broadcast headline sitting cleanly in the feathered dark lower stage */
     .accent-rule {
       width: 68px;
       height: 6px;
@@ -241,13 +219,13 @@
 
     .hook-headline {
       color: #FFFFFF;
-      font-size: 62px;
+      font-size: 66px;
       font-weight: 900;
-      line-height: 1.07;
+      line-height: 1.06;
       letter-spacing: -0.01em;
       text-transform: uppercase;
-      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.75);
-      margin-bottom: 18px;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.78);
+      margin-bottom: 16px;
     }
 
     .hook-headline .hl {
@@ -331,6 +309,15 @@
       border-radius: 0;
     }
 
+    .cta-follow-cue {
+      margin-top: 10px;
+      color: rgba(20, 20, 20, 0.72);
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
     .hidden {
       display: none !important;
     }
@@ -339,9 +326,6 @@
 <body>
   <div class="canvas" id="canvas">
     <img id="bg-image" class="bg-image" alt="" />
-    <div id="hero-frame" class="hero-frame">
-      <img id="hero-frame-img" alt="" />
-    </div>
     <div class="gradient-overlay"></div>
 
     <div class="top-header">
@@ -370,6 +354,7 @@
         <div id="beat-text" class="beat-text">Nearly half are the sole earners for their households.</div>
         <div id="beat-detail" class="beat-detail hidden"></div>
         <div id="cta-banner" class="cta-banner hidden">SEND THIS TO SOMEONE AFFECTED</div>
+        <div id="cta-follow-cue" class="cta-follow-cue hidden">FOLLOW @THEADHIKARINDIA FOR DAILY 15S INDIA BRIEFS</div>
       </div>
     </div>
   </div>
@@ -413,14 +398,13 @@
     window.setReelFrameData = async function setReelFrameData(data = {}) {
       const canvasEl = document.getElementById('canvas');
       const bgImg = document.getElementById('bg-image');
-      const heroFrameEl = document.getElementById('hero-frame');
-      const heroFrameImg = document.getElementById('hero-frame-img');
       const logoEl = document.getElementById('brand-logo');
       const catEl = document.getElementById('cat-label');
       const topProgressEl = document.getElementById('top-progress');
       const hookEl = document.getElementById('phase-hook');
       const beatEl = document.getElementById('phase-beat');
       const ctaBanner = document.getElementById('cta-banner');
+      const ctaFollowCue = document.getElementById('cta-follow-cue');
       const captionPointerEl = document.getElementById('caption-pointer');
 
       const seriesKey = String(data.seriesFranchise || '').trim().toUpperCase();
@@ -448,10 +432,10 @@
 
       if (data.showBackground && data.imageUrl) {
         bgImg.classList.add('visible');
-        heroFrameEl.classList.add('visible');
+        canvasEl.classList.add('has-cover');
       } else {
         bgImg.classList.remove('visible');
-        heroFrameEl.classList.remove('visible');
+        canvasEl.classList.remove('has-cover');
       }
 
       if (data.phase === 'hook') {
@@ -459,10 +443,17 @@
         beatEl.classList.add('hidden');
         const h1 = document.getElementById('hook-headline');
         const sub = document.getElementById('hook-sub');
-        h1.style.fontSize = '62px';
+        h1.style.fontSize = '66px';
         h1.innerHTML = renderHighlightedHeadline(data.headline, data.highlightWords);
-        fitElementHeight(h1, 260, 42);
-        sub.textContent = String(data.subheadline || '');
+        fitElementHeight(h1, 290, 44);
+        if (data.isVideoOverlay) {
+          // Single-focal-point Frame 0: hide subheadline on video overlay to eliminate text clutter
+          sub.classList.add('hidden');
+          sub.textContent = '';
+        } else {
+          sub.classList.remove('hidden');
+          sub.textContent = String(data.subheadline || '');
+        }
       } else {
         hookEl.classList.add('hidden');
         beatEl.classList.remove('hidden');
@@ -504,8 +495,10 @@
         if (data.showCta) {
           ctaBanner.textContent = String(data.dmSendPrompt || 'SEND THIS TO SOMEONE AFFECTED').toUpperCase();
           ctaBanner.classList.remove('hidden');
+          ctaFollowCue.classList.remove('hidden');
         } else {
           ctaBanner.classList.add('hidden');
+          ctaFollowCue.classList.add('hidden');
         }
       }
 
@@ -518,10 +511,7 @@
         });
 
       if (data.showBackground && data.imageUrl) {
-        await Promise.all([
-          loadImage(bgImg, data.imageUrl),
-          loadImage(heroFrameImg, data.imageUrl),
-        ]);
+        await loadImage(bgImg, data.imageUrl);
       }
       if (data.logoUrl) await loadImage(logoEl, data.logoUrl);
 

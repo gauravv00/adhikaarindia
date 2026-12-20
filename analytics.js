@@ -5,7 +5,7 @@ import { config, requireEnv } from './src/config.js';
 import { loadPostedStore, savePostedStore } from './src/deduplicator.js';
 
 const GRAPH_TIMEOUT_MS = 25_000;
-const MIN_AGE_MS = 24 * 60 * 60 * 1000; // Only query posts at least 24 hours old
+const MIN_AGE_MS = 6 * 60 * 60 * 1000; // Poll posts >= 6h old so new Reels get fresh insights on the next run
 const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000; // Stop re-polling posts older than 30 days to respect Meta rate limits
 export const MIN_RELIABLE_REACH = 50; // Confidence ramp reaches 1.0 at >= 50 reach
 export const MIN_QUALIFIED_REACH = 25; // Minimum organic distribution for top winners & viralScore calibration
@@ -42,9 +42,9 @@ function avg(values) {
 }
 
 /**
- * Confidence-damped weighted engagement rate (%):
- * Shares (4x) > Saves (3x) > Comments (2x) > Likes (1x), normalized by reach with a
- * confidence floor (MIN_RELIABLE_REACH=50) so a 1-reach/1-like outlier cannot score 100%.
+ * Bayesian-smoothed weighted engagement rate (%):
+ * Shares (4x) > Saves (3x) > Comments (2x) > Likes (1x), smoothed with +200 reach prior
+ * so a 106-reach/3-like post cannot artificially outrank a 1,261-reach/8-like/1-share breakout.
  */
 export function computeEngagementRate({ shares = 0, saved = 0, comments = 0, likes = 0, reach = 0 }) {
   const r = Math.max(0, Number(reach) || 0);
@@ -54,13 +54,12 @@ export function computeEngagementRate({ shares = 0, saved = 0, comments = 0, lik
     (Number(saved) || 0) * 3 +
     (Number(comments) || 0) * 2 +
     (Number(likes) || 0);
-  const confidence = Math.min(1, r / MIN_RELIABLE_REACH);
-  return round2((weighted / Math.max(r, MIN_RELIABLE_REACH)) * 100 * confidence);
+  return round2((weighted / (r + 200)) * 100);
 }
 
 /**
- * Composite viral performance score combining confidence-damped engagement rate,
- * logarithmic organic reach bonus, and (for Reels) retention completion bonus.
+ * Composite viral performance score combining Bayesian-smoothed engagement rate,
+ * logarithmic organic reach scaling (1.5 * log10(reach/10)), and bounded Reel retention bonus.
  */
 export function computeEngagementScore({
   shares = 0,
@@ -74,18 +73,18 @@ export function computeEngagementScore({
 }) {
   const r = Math.max(0, Number(reach) || 0);
   const rate = computeEngagementRate({ shares, saved, comments, likes, reach: r });
-  const reachBonus = r >= MIN_QUALIFIED_REACH ? Math.log10(r / 10) : 0;
+  const reachBonus = r >= MIN_QUALIFIED_REACH ? 1.5 * Math.log10(r / 10) : 0;
 
   let retentionBonus = 0;
   const watchMs = Number(ig_reels_avg_watch_time);
   const durSec = Number(reelDurationSec) || 15;
   if (r >= MIN_QUALIFIED_REACH && Number.isFinite(watchMs) && watchMs > 0 && durSec > 0) {
     const completionRatio = Math.min(1.5, watchMs / (durSec * 1000));
-    retentionBonus += completionRatio * 1.2;
+    retentionBonus += completionRatio * 1.0;
   }
   const p = Number(plays);
   if (r >= MIN_QUALIFIED_REACH && Number.isFinite(p) && p > r) {
-    const rewatchLift = Math.min(0.6, (p / r - 1) * 0.6);
+    const rewatchLift = Math.min(0.4, (p / r - 1) * 0.4);
     retentionBonus += rewatchLift;
   }
 
@@ -209,8 +208,8 @@ async function fetchMediaInsights(entry, state = {}) {
   } catch (err) {
     if (err.code === 190) throw err;
     console.warn(`[analytics] Base metadata fetch failed for ${mediaId}: ${err.message}`);
-    if (/does not exist|cannot be loaded/i.test(err.message || '')) {
-      return null;
+    if ((err.code === 100 && err.subcode === 33) || /does not exist|cannot be loaded/i.test(err.message || '')) {
+      return { deleted: true };
     }
   }
 
@@ -225,14 +224,17 @@ async function fetchMediaInsights(entry, state = {}) {
     state
   );
 
-  // 3. For Reels, also fetch watch time & plays (with graceful fallback to views if plays is deprecated)
+  // 3. For Reels, fetch watch time + views (replaces deprecated `plays` on v21.0) + live `reels_skip_rate`
   let reelMetrics = {};
   if (isReel && !state.insightsPermissionDenied) {
-    reelMetrics = await fetchMetricsSafely(mediaId, ['ig_reels_avg_watch_time', 'plays'], state);
-    if (reelMetrics.plays === undefined && !state.insightsPermissionDenied) {
-      const viewsFallback = await fetchMetricsSafely(mediaId, ['views'], state);
-      if (viewsFallback.views !== undefined) {
-        reelMetrics.plays = viewsFallback.views;
+    reelMetrics = await fetchMetricsSafely(mediaId, ['ig_reels_avg_watch_time', 'views'], state);
+    if (reelMetrics.views !== undefined) {
+      reelMetrics.plays = reelMetrics.views;
+    }
+    if (!state.insightsPermissionDenied) {
+      const skipRes = await fetchMetricsSafely(mediaId, ['reels_skip_rate'], state);
+      if (skipRes.reels_skip_rate !== undefined) {
+        reelMetrics.reels_skip_rate = skipRes.reels_skip_rate;
       }
     }
   }
@@ -275,6 +277,9 @@ async function fetchMediaInsights(entry, state = {}) {
     ...(isReel && reelMetrics.plays !== undefined ? { plays: Number(reelMetrics.plays) } : {}),
     ...(isReel && reelMetrics.ig_reels_avg_watch_time !== undefined
       ? { ig_reels_avg_watch_time: Number(reelMetrics.ig_reels_avg_watch_time) }
+      : {}),
+    ...(isReel && reelMetrics.reels_skip_rate !== undefined
+      ? { reels_skip_rate: Number(reelMetrics.reels_skip_rate) }
       : {}),
     ...(baseMeta.media_type ? { media_type: baseMeta.media_type } : {}),
     ...(baseMeta.media_product_type ? { media_product_type: baseMeta.media_product_type } : {}),
@@ -451,6 +456,7 @@ export function buildPerformanceSummary(store, accountStats = {}) {
     const qualified = ins.filter((x) => (x.reach || 0) >= MIN_QUALIFIED_REACH);
     const plays = ins.map((x) => x.plays).filter((v) => typeof v === 'number');
     const watchTimes = ins.map((x) => x.ig_reels_avg_watch_time).filter((v) => typeof v === 'number');
+    const skipRates = ins.map((x) => x.reels_skip_rate).filter((v) => typeof v === 'number');
     const completionPcts = items
       .filter((e) => typeof e.insights.ig_reels_avg_watch_time === 'number' && e.insights.ig_reels_avg_watch_time > 0)
       .map((e) => (e.insights.ig_reels_avg_watch_time / ((Number(e.reelDurationSec) || 15) * 1000)) * 100);
@@ -470,6 +476,7 @@ export function buildPerformanceSummary(store, accountStats = {}) {
       avgEngagementScore: avg(ins.map((x) => x.engagement_score || 0)),
       ...(fmt === 'reel' && plays.length > 0 ? { avgPlays: avg(plays) } : {}),
       ...(fmt === 'reel' && watchTimes.length > 0 ? { avgWatchTimeMs: avg(watchTimes) } : {}),
+      ...(fmt === 'reel' && skipRates.length > 0 ? { avgSkipRatePct: avg(skipRates) } : {}),
       ...(fmt === 'reel' && completionPcts.length > 0 ? { avgCompletionPct: avg(completionPcts) } : {}),
       ...(fmt === 'reel' && rewatchRatios.length > 0 ? { avgRewatchRatio: avg(rewatchRatios) } : {}),
     };
@@ -571,7 +578,7 @@ export function buildPerformanceSummary(store, accountStats = {}) {
     minQualifiedReach: MIN_QUALIFIED_REACH,
     minReliableReach: MIN_RELIABLE_REACH,
     scoringFormula:
-      'rate = ((shares*4 + saved*3 + comments*2 + likes) / max(reach, 50) * 100) * min(1, reach/50); score = rate + (reach >= 25 ? log10(reach/10) + reelRetentionBonus : 0)',
+      'rate = ((shares*4 + saved*3 + comments*2 + likes) / (reach + 200)) * 100; score = rate + (reach >= 25 ? 1.5*log10(reach/10) + reelRetentionBonus : 0)',
     formatInsight,
     topGenres,
     topTriggerTypes,
@@ -631,7 +638,7 @@ export async function runAnalytics({ recomputeOnly = false } = {}) {
 
   const eligible = (store.posted || []).filter((entry) => {
     if (!entry.instagramMediaId) return false;
-    if (entry.status === 'skipped') return false;
+    if (entry.status === 'skipped' || entry.deleted) return false;
     const ts = entry.postedAt ? Date.parse(entry.postedAt) : 0;
     if (ts <= 0) return false;
     const ageMs = nowMs - ts;
@@ -641,7 +648,7 @@ export async function runAnalytics({ recomputeOnly = false } = {}) {
   });
 
   console.log(
-    `[analytics] Found ${eligible.length} published post(s) in active 24h-30d window with Instagram Media IDs (out of ${store.posted.length} total records).`
+    `[analytics] Found ${eligible.length} published post(s) in active 6h-30d window with Instagram Media IDs (out of ${store.posted.length} total records).`
   );
 
   let updatedCount = 0;
@@ -651,6 +658,13 @@ export async function runAnalytics({ recomputeOnly = false } = {}) {
   for (const entry of eligible) {
     try {
       const result = await fetchMediaInsights(entry, runState);
+      if (result?.deleted) {
+        entry.deleted = true;
+        console.log(
+          `  • [DELETED] Marked media ${entry.instagramMediaId} ("${(entry.headline || entry.title || '').slice(0, 42)}") as deleted — will skip future polls.`
+        );
+        continue;
+      }
       if (result?.insights) {
         entry.insights = result.insights;
         if (!entry.format && result.detectedFormat) {
@@ -660,7 +674,7 @@ export async function runAnalytics({ recomputeOnly = false } = {}) {
         const r = result.insights;
         const reelExtra =
           r.plays !== undefined || r.ig_reels_avg_watch_time !== undefined
-            ? ` | plays=${r.plays ?? '-'} avgWatch=${r.ig_reels_avg_watch_time ? `${(r.ig_reels_avg_watch_time / 1000).toFixed(1)}s` : '-'}`
+            ? ` | views=${r.plays ?? '-'} avgWatch=${r.ig_reels_avg_watch_time ? `${(r.ig_reels_avg_watch_time / 1000).toFixed(1)}s` : '-'}${r.reels_skip_rate !== undefined ? ` skip=${r.reels_skip_rate}%` : ''}`
             : '';
         console.log(
           `  • [${entry.format || 'image'}] "${(entry.headline || entry.title || '').slice(0, 48)}" -> reach=${r.reach} shares=${r.shares} saved=${r.saved} likes=${r.likes} comments=${r.comments} rate=${r.engagement_rate} score=${r.engagement_score}${reelExtra}`

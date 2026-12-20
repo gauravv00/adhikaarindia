@@ -349,27 +349,56 @@ async function enrichFromArticlePage(articleUrl) {
         ''
     );
 
+    const pageTitle = cleanText(
+      $('meta[property="og:title"]').attr('content') ||
+        $('article h1, main h1, h1').first().text() ||
+        $('title').text() ||
+        ''
+    );
+
+    // Remove navigation, sidebars, related-story widgets, and trending carousels before reading body <p> tags
+    // (fixes NDTV/portal bug where bare `, p` scraped unrelated trending stories ahead of the actual article)
+    $(
+      'nav, header, footer, aside, script, style, noscript, ' +
+        '[class*="sidebar"], [class*="related"], [class*="trending"], [class*="most-read"], ' +
+        '[class*="also-read"], [class*="recommended"], [class*="widget"], [class*="ticker"], [class*="footer"]'
+    ).remove();
+
     const paragraphs = [];
     const seenParagraphs = new Set();
     const boilerplateRe =
-      /^(subscribe|sign up|read more|also read|published\s*-|updated\s*-|follow us|download the|click here|advertisement|copyright|catch all the)/i;
+      /^(subscribe|sign up|read more|also read|published\s*-|updated\s*-|follow us|download the|click here|advertisement|copyright|catch all the|disclaimer)/i;
 
-    $('article p, main p, .articlebodycontent p, .story-element-text p, p').each((_, el) => {
-      const text = cleanText($(el).text());
-      if (
-        text.length >= 55 &&
-        !boilerplateRe.test(text) &&
-        !seenParagraphs.has(text) &&
-        paragraphs.length < 10
-      ) {
-        seenParagraphs.add(text);
-        paragraphs.push(text);
-      }
-    });
+    const scopedSelectors = [
+      '[itemprop="articleBody"] p',
+      '.ins_storybody p',
+      '.sp-cn p',
+      '.articlebodycontent p',
+      '.story-element-text p',
+      '.full-details p',
+      'article p',
+      'main p',
+    ];
+
+    for (const sel of scopedSelectors) {
+      if (paragraphs.length >= 4) break;
+      $(sel).each((_, el) => {
+        const text = cleanText($(el).text());
+        if (
+          text.length >= 55 &&
+          !boilerplateRe.test(text) &&
+          !seenParagraphs.has(text) &&
+          paragraphs.length < 10
+        ) {
+          seenParagraphs.add(text);
+          paragraphs.push(text);
+        }
+      });
+    }
 
     const excerpt = [ogDescription, ...paragraphs].filter(Boolean).join('\n\n').slice(0, 4200);
 
-    return { resolvedUrl: finalUrl, imageCandidates, excerpt };
+    return { resolvedUrl: finalUrl, pageTitle, imageCandidates, excerpt };
   } catch {
     return { resolvedUrl: articleUrl, imageCandidates: [], excerpt: '' };
   } finally {
@@ -518,20 +547,42 @@ export async function hydrateArticleMedia(article, { maxImages = 3 } = {}) {
     article.rssImage,
   ].filter(Boolean);
 
-  // If this story is a multi-source wave, also harvest clean hero photos from up to 2 sibling outlets
-  // so fast-cut Reels can switch between genuinely different real editorial photos of the same event.
+  // If this story is a multi-source wave, harvest clean hero photos from up to 2 sibling outlets
+  // ONLY append sibling text if the sibling's headline shares >= 2 distinctive tokens with the primary article
   const siblingExcerpts = [];
+  const primaryTokens = new Set(
+    String(article.title || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .split(/\s+/)
+      .filter((w) => w.length >= 4 && !['india', 'indian', 'news', 'says', 'after', 'over', 'with', 'from', 'that', 'this', 'will'].includes(w))
+  );
+
   if (Array.isArray(article.corroboratingLinks) && article.corroboratingLinks.length > 0) {
     const siblingResults = await Promise.allSettled(
       article.corroboratingLinks.slice(0, 2).map((u) => enrichFromArticlePage(u))
     );
     for (const res of siblingResults) {
       if (res.status === 'fulfilled' && res.value) {
+        const sibTokens = new Set(
+          String(res.value.pageTitle || '')
+            .toLowerCase()
+            .replace(/[^a-z0-9\s]/g, ' ')
+            .split(/\s+/)
+            .filter((w) => w.length >= 4)
+        );
+        let sharedCount = 0;
+        for (const t of primaryTokens) {
+          if (sibTokens.has(t)) sharedCount++;
+        }
+        if (sharedCount < 2 && primaryTokens.size >= 2) {
+          continue;
+        }
         if (res.value.imageCandidates?.length > 0) {
           candidateUrls.push(res.value.imageCandidates[0]);
         }
         if (res.value.excerpt && res.value.excerpt.length > 140) {
-          siblingExcerpts.push(res.value.excerpt.slice(0, 700));
+          siblingExcerpts.push(res.value.excerpt.slice(0, 600));
         }
       }
     }
@@ -561,12 +612,17 @@ export async function hydrateArticleMedia(article, { maxImages = 3 } = {}) {
     }
 
     if (config.enableVisionQa) {
-      const qa = await assessImageCleanliness(downloaded.buffer, downloaded.mimeType);
+      const qa = await assessImageCleanliness(downloaded.buffer, downloaded.mimeType, {
+        title: article.title,
+      });
       if (!qa.clean) {
-        console.log(`[newsFetcher] Rejected cluttered/text-overlay image (${qa.reason}): ${imgUrl.slice(0, 90)}`);
+        console.log(`[newsFetcher] Rejected image (${qa.reason}): ${imgUrl.slice(0, 90)}`);
         continue;
       }
-      console.log(`[newsFetcher] Vision QA passed #${selectedImages.length + 1} (${qa.reason || 'clean photo'}).`);
+      console.log(
+        `[newsFetcher] Vision QA passed #${selectedImages.length + 1} (face=${qa.has_face ?? '?'}, ${qa.reason || 'clean photo'}).`
+      );
+      downloaded.hasFace = Boolean(qa.has_face);
     }
 
     seenByteSizes.add(downloaded.byteSize);
@@ -577,14 +633,29 @@ export async function hydrateArticleMedia(article, { maxImages = 3 } = {}) {
   if (selectedImages.length === 0 && fallbackCandidates.length > 0) {
     for (const { imgUrl, downloaded } of fallbackCandidates) {
       if (config.enableVisionQa) {
-        const qa = await assessImageCleanliness(downloaded.buffer, downloaded.mimeType);
+        const qa = await assessImageCleanliness(downloaded.buffer, downloaded.mimeType, {
+          title: article.title,
+        });
         if (!qa.clean) {
           console.log(`[newsFetcher] Rejected fallback image (${qa.reason}): ${imgUrl.slice(0, 90)}`);
           continue;
         }
+        downloaded.hasFace = Boolean(qa.has_face);
       }
+      console.log(
+        `[newsFetcher] Using 720x405 fallback photo (${downloaded.width}x${downloaded.height}): ${imgUrl.slice(0, 80)}`
+      );
       selectedImages.push(downloaded);
       break;
+    }
+  }
+
+  // Prioritize face-present photo as primary hero image (Video Forensics: face in Frame 0 cuts <3s swipes)
+  if (selectedImages.length > 1 && !selectedImages[0].hasFace) {
+    const faceIdx = selectedImages.findIndex((img) => img.hasFace);
+    if (faceIdx > 0) {
+      const [faceImg] = selectedImages.splice(faceIdx, 1);
+      selectedImages.unshift(faceImg);
     }
   }
 

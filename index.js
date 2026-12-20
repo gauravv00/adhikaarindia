@@ -11,6 +11,7 @@ import {
   getRecentPublishedFormats,
   getRecentPublishedGenres,
   getMinutesSinceLastPublish,
+  getPublishCountInWindow,
 } from './src/deduplicator.js';
 import { formatEditorialWithGemini, selectMostViralCandidates } from './src/aiFormatter.js';
 import { renderPost, renderCarousel } from './src/renderer.js';
@@ -318,6 +319,13 @@ async function runPipeline(flags) {
   // Prevent accidental double-posting on regular scheduled slots while ensuring a
   // Breaking Radar card only pauses regular posts for a short buffer (default 25m, not 110m).
   if (flags.auto && !flags.renderOnly && !flags.force) {
+    const publishedLast24h = getPublishCountInWindow(store, 24);
+    if (publishedLast24h >= config.maxTotalPostsPerDay) {
+      console.log(
+        `[pipeline] Skipping auto run: daily total cap reached (${publishedLast24h}/${config.maxTotalPostsPerDay} posts in last 24h). Pass --force to override.`
+      );
+      return;
+    }
     if (config.minPostIntervalMinutes > 0) {
       const minsSinceRegular = getMinutesSinceLastPublish(store, { excludeBreaking: true });
       if (minsSinceRegular < config.minPostIntervalMinutes) {
@@ -452,6 +460,7 @@ async function runPipeline(flags) {
           reelDurationSec: reel.durationSec,
           distinctPhotoCount: reel.distinctPhotoCount,
           voiceoverProvider: reel.voiceoverProvider,
+          voiceoverModel: reel.voiceoverModel,
           voiceoverVoice: reel.voiceoverVoice,
         };
         previewImagePath = reel.coverPath;

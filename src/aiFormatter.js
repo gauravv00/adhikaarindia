@@ -175,8 +175,13 @@ BREAKING WAVE & TREND SIGNALS:
 - Candidates tagged [TRENDING IN INDIA: ...] match live Google Trends India spikes — prioritize them when they pass the India-first relevance bar.
 
 MANDATORY GATES:
-- HARD REJECT (genre: "irrelevant", trigger_type: "routine_noise", score <= 4) any story with NO clear Indian angle or stakes (e.g., US-only local crime, WWE, random foreign sports, stock brokerage buy/sell tips).
-- STRICT GATE for [india_sports_pride, culture_cinema_creators]: ONLY score >= 7 if trigger_type is "national_pride" or "outrage_debate" AND the story clearly affects India or Indian audiences.
+- HARD REJECT (genre: "irrelevant", trigger_type: "routine_noise", score <= 4):
+  1) Any story with NO clear Indian angle or stakes (US-only local crime, WWE, random foreign sports, stock brokerage buy/sell tips).
+  2) Dry macro/regulator filler with no human tension (routine inflation/GDP/repo commentary, "minister says/seeks/urges", generic regulatory draft opinions with no actual binding ban/rule).
+  3) Unverified rumors, speculative transfer/contract offers, or third-party reactions to rumors (e.g. "X reacts to Y offer").
+  4) Routine bilateral match previews/recaps or minor celebrity gossip/airport looks.
+- PREFER STORIES WITH A CLEAR NAMED PERSON, BRAND, FILM, OR CONCRETE HUMAN FACE/ENTITY (named-person stories outperform faceless institutional topics by >2x).
+- STRICT GATE for [india_sports_pride, culture_cinema_creators]: ONLY score >= 7 if trigger_type is "national_pride" or "outrage_debate" AND the story clearly affects India or huge Indian fandoms (box-office records, major Bollywood/South cinema controversies, historic cricket/chess/Olympics wins).
 - SMART FORMAT MIX:
   • Choose "reel" (~70%) for high-emotion hooks, geopolitics clashes, scams, national pride, viral controversies, and urgent breaking updates.
   • Choose "carousel" (~30%) for dense multi-point wallet/policy explainers, court verdicts, data reports (e.g. NITI Aayog / RBI / SC guidelines), or checklist stories that reward Saves and Story shares.
@@ -193,18 +198,26 @@ const VISION_QA_SCHEMA = {
   properties: {
     clean: {
       type: Type.BOOLEAN,
-      description: 'true if this image is a clean editorial photo suitable as a full-bleed Instagram news background; false if it has baked-in headline text, promotional banners, heavy watermarks, or garbled AI text.',
+      description: 'true if this image is a clean editorial photo suitable as an Instagram news hero; false if it has baked-in headline text, publisher logo watermarks (TOI, LiveLaw, NDTV, ANI, PTI, HT), promotional banners, garbled AI text, or does not match the story.',
     },
     has_baked_text: {
       type: Type.BOOLEAN,
-      description: 'true if large graphic headline text, news tickers, or garbled AI-generated text overlays are baked onto the image.',
+      description: 'true if graphic headline text, news tickers, prominent publisher logo bugs/watermarks (TOI/LiveLaw/NDTV/ANI), or garbled AI text overlays are baked onto the image.',
+    },
+    has_face: {
+      type: Type.BOOLEAN,
+      description: 'true if a clear human face/person is visible in the photo (strongly improves 0-3s Reels retention).',
+    },
+    matches_topic: {
+      type: Type.BOOLEAN,
+      description: 'true if the photo plausibly relates to the provided story headline (false if completely mismatched, e.g. random bank building for an unrelated telecom/RBI story).',
     },
     reason: {
       type: Type.STRING,
       description: 'Brief 5-10 word visual assessment.',
     },
   },
-  required: ['clean', 'has_baked_text', 'reason'],
+  required: ['clean', 'has_baked_text', 'has_face', 'matches_topic', 'reason'],
 };
 
 const EDITORIAL_SCHEMA = {
@@ -291,7 +304,7 @@ const EDITORIAL_SCHEMA = {
     reel_beats: {
       type: Type.ARRAY,
       description:
-        'Exactly 2 razor-sharp visual explainer cards for a high-retention 14-17 second Instagram Reel (displayed between the Hook and the Verdict CTA): Beat 1 = THE SHOCK / WHAT HAPPENED (core verified fact + number), Beat 2 = WHY IT HITS INDIA / THE TWIST (real-world stakes, backstory, or what changes next).',
+        'Exactly 2 razor-sharp visual explainer cards for a high-retention 12-15 second Instagram Reel (displayed between the Hook and the Verdict CTA): Beat 1 = THE SHOCK / WHAT HAPPENED (core verified fact + number), Beat 2 = WHY IT HITS INDIA / THE TWIST (real-world stakes, backstory, or what changes next).',
       items: {
         type: Type.OBJECT,
         properties: {
@@ -372,9 +385,10 @@ const SYSTEM_INSTRUCTION = `You are the Lead Editorial & Growth Director for "Th
 STRICT FACTUAL GROUNDING RULES (NON-NEGOTIABLE):
 1. Use ONLY facts, names, figures, places, quotes, and developments explicitly present in the provided source article.
 2. NEVER invent statistics, fake quotes, unverified claims, dates, or outside context.
-3. Keep the journalism sharp, fearless, balanced, and 100% credible — create viral pull through human stakes, contrast, and clarity, NEVER clickbait lies or defamatory labels (never call named banks, companies, or people "SCAM" or "ILLEGAL" unless explicitly convicted/ruled so in the source).
+3. Keep the journalism sharp, fearless, balanced, and 100% credible — create viral pull through human stakes, contrast, and clarity, NEVER clickbait lies or defamatory labels (never call named banks, companies, or people "SCAM" or "ILLEGAL" unless explicitly convicted/ruled so in the source). On any crime, FIR, arrest, or accusation story, ALWAYS use explicit attribution verbs ("FIR filed", "police said", "allegedly", "court directed") rather than stating allegations as proven guilt.
 4. MANDATORY COURT & REGULATOR JURISDICTION GROUNDING (especially for KNOW_YOUR_ADHIKAR & RULE_CHANGE_ALERT): Always state the EXACT court, regulator, or scope named in the source (e.g., "Bombay HC ruled...", "Supreme Court observed...", "RBI circular mandates..."). NEVER generalize a single-state High Court ruling or interim judicial observation (obiter dicta) into a blanket pan-India law, and never give personal legal advice.
-5. COMPLETELY REPHRASE everything in a crisp, modern Indian digital-news voice. Never copy-paste dry newspaper phrasing verbatim.
+5. HEADLINE GROUNDING: Your headline MUST match the exact core event in Raw Title — NEVER pull a headline from secondary/unrelated excerpt context, NEVER start with a bare number without a concrete subject (e.g. "4.6 LAKH APPLICATIONS IN 3 DAYS"), NEVER hide famous names behind generic words like "STARS", and AVOID weak Yes/No opening questions ("IS...", "CAN...").
+6. COMPLETELY REPHRASE everything in a crisp, modern Indian digital-news voice. Never copy-paste dry newspaper phrasing verbatim.
 
 BRANDED NEWS DESKS (series_franchise):
 - RULE_CHANGE_ALERT: RBI, UPI, SIM/telecom, tax, railway/airline rules, consumer deadlines hitting everyday wallets.
@@ -410,12 +424,12 @@ TATVA-BEATING EDITORIAL CRAFT:
   • Keep title <= 46 chars and body <= 138 chars. Zero walls of text.
 - cta_question (STRICTLY <= 86 CHARS):
   • Sharp, polarizing 2-sided A vs B question people can answer in 1 word or debate fiercely in comments.
-- reel_beats (EXACTLY 2 punchy visual beats for a 14–17s fast-cut Reel):
+- reel_beats (EXACTLY 2 punchy visual beats for a 12–15s fast-cut Reel):
   • Beat 1 (WHAT HAPPENED / THE SHOCK): Core verified action, ruling, or jaw-dropping figure (text <= 62 chars + detail <= 116 chars).
   • Beat 2 (WHY IT MATTERS / THE TWIST): The real consequence for everyday Indians, India globally, or the surprising backstory (text <= 62 chars + detail <= 116 chars).
   • Never repeat the headline verbatim in detail — every card must add fresh value so even muted viewers watch to the end.
 - reel_voiceover (4 ultra-tight spoken English segments, PURE ENGLISH ONLY — no Hindi/Hinglish):
-  • Written like a charismatic, crisp modern Indian digital news anchor (high energy, zero robotic filler) delivering the ENTIRE story in **11 to 13 seconds (30 to 40 words TOTAL; up to 46 words ONLY when has_actionable_checklist is true)** so Reel completion hits 75–110%+.
+  • Written like a charismatic, crisp modern Indian digital news anchor (high energy, zero robotic filler) delivering the ENTIRE story in **12 to 15 seconds (32 to 42 words TOTAL; up to 46 words ONLY when has_actionable_checklist is true)** so Reel completion hits 75–110%+.
   • Tight, natural contractions and punchy transitions ("Here is the catch:", "What changes for you?", "And here is why:").
   • Keep concise visual numbers/symbols ("₹80 crore", "84%", "RBI") because kinetic captions display this text while our TTS engine automatically speaks "80 crore rupees" and "84 percent". Zero hashtags, emojis, or bullets.
   • hook (6–9 words): Concrete entity + immediate India/YOU stakes at 0.0s.
@@ -735,9 +749,9 @@ async function generateWithFallback(
  * or cluttered with baked-in headline text, banners, or garbled AI text.
  * Fails open (returns clean: true) on API/network errors so publishing never stalls.
  */
-export async function assessImageCleanliness(imageBuffer, mimeType = 'image/jpeg') {
+export async function assessImageCleanliness(imageBuffer, mimeType = 'image/jpeg', { title = '' } = {}) {
   if (!config.enableVisionQa || !config.geminiApiKey) {
-    return { clean: true, has_baked_text: false, reason: 'vision QA disabled' };
+    return { clean: true, has_baked_text: false, has_face: false, matches_topic: true, reason: 'vision QA disabled' };
   }
 
   try {
@@ -747,11 +761,12 @@ export async function assessImageCleanliness(imageBuffer, mimeType = 'image/jpeg
       .toBuffer();
 
     const ai = new GoogleGenAI({ apiKey: config.geminiApiKey });
+    const titleCtx = title ? ` Story headline: "${title}".` : '';
     const response = await generateWithFallback(
       ai,
       [
         {
-          text: 'Inspect this news article image. Is it a clean editorial photograph (or clean chart/portrait) suitable as a full-bleed Instagram news background? Return clean=false ONLY if it has large baked-in graphic headline text, breaking-news lower-third tickers, promotional social-card banners, heavy diagonal stock watermarks, or garbled AI-generated text. Small natural photo elements (street signs, jerseys, podium mics, tiny corner publication bug) are completely fine (clean=true).',
+          text: `Inspect this news article image.${titleCtx} Return strict JSON: (1) clean=false if it has baked-in graphic headline text, news lower-third tickers, promotional banners, garbled AI text, prominent corner outlet watermarks/logos (like red TOI box, LiveLaw, NDTV, ANI, PTI, HT bugs), or is obviously unrelated to the story headline. Natural real-world photo elements (street signs, jerseys, podium mics) are fine. (2) has_face=true if a clear human face is visible. (3) matches_topic=true if the photo plausibly fits the story headline (or if no headline provided).`,
         },
         {
           inlineData: {
@@ -762,7 +777,7 @@ export async function assessImageCleanliness(imageBuffer, mimeType = 'image/jpeg
       ],
       {
         systemInstruction:
-          'You are a strict visual photo editor checking news images for baked-in graphic text overlays or broken AI text. Return strict JSON.',
+          'You are a strict visual photo editor checking news images for outlet watermarks, baked-in text overlays, human faces, and headline relevance. Return strict JSON.',
         responseSchema: VISION_QA_SCHEMA,
         temperature: 0.1,
         timeoutMs: 14000,
@@ -771,26 +786,30 @@ export async function assessImageCleanliness(imageBuffer, mimeType = 'image/jpeg
     );
 
     const parsed = parseJsonLenient(response.text);
+    const matchesTopic = parsed.matches_topic !== false;
     return {
-      clean: Boolean(parsed.clean) && !Boolean(parsed.has_baked_text),
+      clean: Boolean(parsed.clean) && !Boolean(parsed.has_baked_text) && matchesTopic,
       has_baked_text: Boolean(parsed.has_baked_text),
+      has_face: Boolean(parsed.has_face),
+      matches_topic: matchesTopic,
       reason: String(parsed.reason || '').trim(),
     };
   } catch (err) {
     console.warn(`[aiFormatter] Vision QA skipped (${err.message}); accepting verified image.`);
-    return { clean: true, has_baked_text: false, reason: 'vision QA unavailable' };
+    return { clean: true, has_baked_text: false, has_face: false, matches_topic: true, reason: 'vision QA unavailable' };
   }
 }
 
 /**
  * Loads historical Instagram performance summary (generated by analytics.js)
- * so the Viral Selector learns from actual audience reach, saves, shares & format wins.
+ * ONLY once >= 15 clean v2 Reels are analyzed (prevents poisoned legacy genre/score history
+ * from biasing Gemini toward low-reach stories).
  */
 async function loadHistoricalPerformanceBlock() {
   try {
     const raw = await fs.readFile(config.performanceSummaryFile, 'utf8');
     const summary = JSON.parse(raw);
-    if (!summary || !summary.analyzedPosts) return '';
+    if (!summary || (Number(summary.v2ReelsAnalyzed) || 0) < 15) return '';
 
     const lines = [
       `HISTORICAL INSTAGRAM PERFORMANCE DATA (from ${summary.analyzedPosts} real @theadhikarindia posts — use this to bias toward what actually gets Reach, Shares & Saves):`,
@@ -1062,8 +1081,10 @@ export async function formatEditorialWithGemini(article) {
     ? `Google Trends India Spike: "${article.trendingTopic}"${article.trendTraffic ? ` (${article.trendTraffic})` : ''}`
     : '';
 
+  const cleanSourceName = String(article.source || 'Indian News Wire').split(' - ')[0].trim();
+
   const basePrompt = [
-    `Source Publication: ${article.source}`,
+    `Source Publication: ${cleanSourceName}`,
     `Pillar / Emotional Trigger: ${article.genre || article.genreHint || 'india'} / ${article.triggerType || 'power_shift'}`,
     `Category Hint: ${article.categoryHint || 'INDIA'}`,
     waveNote,
@@ -1072,7 +1093,7 @@ export async function formatEditorialWithGemini(article) {
     `Raw Title: ${article.title}`,
     `Source Summary / Excerpt: ${article.summary || '(No additional summary provided; rely strictly on the raw title.)'}`,
     '',
-    'Generate the strict JSON viral editorial package (Story-shareable cover headline <= 48 chars with highlight_words, subheadline <= 76 chars, 3-4 carousel_slides, 2 punchy reel_beats, tight 4-segment 14-17s English reel_voiceover [hook, what_happened, impact, cta], binary cta_question, and viral SEO instagram_caption) following every factual grounding rule.',
+    'Generate the strict JSON viral editorial package (headline <= 48 chars strictly matching Raw Title with highlight_words, subheadline <= 76 chars, 3-4 carousel_slides, 2 punchy reel_beats, tight 4-segment 12-15s English reel_voiceover [32-42 words total: hook, what_happened, impact, cta], binary cta_question, and viral SEO instagram_caption using the clean Source Publication name) following every factual grounding rule.',
   ]
     .filter(Boolean)
     .join('\n');

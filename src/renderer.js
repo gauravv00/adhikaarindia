@@ -296,7 +296,7 @@ export async function renderReelOverlays({
   const rawBeats = Array.isArray(editorial.reel_beats) ? editorial.reel_beats : [];
   const slides = Array.isArray(editorial.carousel_slides) ? editorial.carousel_slides : [];
   const defaultTags = ['WHAT HAPPENED', 'WHY IT MATTERS'];
-  const maxBeats = fastBreakingMode ? 1 : 2;
+  const maxBeats = 2;
 
   const beats =
     rawBeats.length > 0
@@ -371,7 +371,7 @@ export async function renderReelOverlays({
 
     const overlayPaths = [];
 
-    // 2. Transparent Overlay 1 (Hook)
+    // 2. Transparent Overlay 1 (Hook — crisp headline only, no subheadline clutter on Frame 0)
     const overlay1Path = path.join(outputDir, `${prefix}_ov1.png`);
     await page.evaluate(
       async (payload) => {
@@ -380,6 +380,7 @@ export async function renderReelOverlays({
       {
         phase: 'hook',
         showBackground: false,
+        isVideoOverlay: true,
         category: editorial.category_tag,
         seriesFranchise,
         seriesLabel,
@@ -417,7 +418,7 @@ export async function renderReelOverlays({
           stepIndex,
           totalSteps,
           showCta: false,
-          captionPointer: '',
+          captionPointer: i === 0 ? captionPointer : '',
           logoUrl: logoDataUri,
         }
       );

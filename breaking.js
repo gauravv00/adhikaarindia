@@ -11,6 +11,7 @@ import {
   getRecentPublishedGenres,
   getMinutesSinceLastPublish,
   getBreakingPublishStats,
+  getPublishCountInWindow,
 } from './src/deduplicator.js';
 import { formatEditorialWithGemini, selectMostViralCandidates } from './src/aiFormatter.js';
 import { renderPost, renderCarousel } from './src/renderer.js';
@@ -141,6 +142,13 @@ function pickDistinctBreakingWaves(candidates) {
  */
 async function runRadarScan(store, flags) {
   if (!flags.force && !flags.renderOnly) {
+    const publishedLast24h = getPublishCountInWindow(store, 24);
+    if (publishedLast24h >= config.maxTotalPostsPerDay) {
+      console.log(
+        `[breaking] Total daily post cap reached (${publishedLast24h}/${config.maxTotalPostsPerDay} in last 24h). Exiting silently.`
+      );
+      return { triggered: false, candidates: [] };
+    }
     const breakingStats = getBreakingPublishStats(store, 24);
     if (breakingStats.countInWindow >= config.maxBreakingPerDay) {
       console.log(
@@ -312,6 +320,7 @@ async function publishBreakingCandidates(candidates, store, flags) {
           reelDurationSec: reel.durationSec,
           distinctPhotoCount: reel.distinctPhotoCount,
           voiceoverProvider: reel.voiceoverProvider,
+          voiceoverModel: reel.voiceoverModel,
           voiceoverVoice: reel.voiceoverVoice,
         };
         console.log(

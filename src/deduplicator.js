@@ -217,6 +217,21 @@ export function getMinutesSinceLastPublish(store, { excludeBreaking = false } = 
 }
 
 /**
+ * Returns total published posts (scheduled + breaking) within the last `windowHours` (default 24h)
+ * so total daily output never exceeds MAX_TOTAL_POSTS_PER_DAY.
+ */
+export function getPublishCountInWindow(store, windowHours = 24) {
+  const cutoffMs = Date.now() - windowHours * 60 * 60 * 1000;
+  let count = 0;
+  for (const entry of store?.posted || []) {
+    if (entry.status && entry.status !== 'published') continue;
+    const ts = entry.postedAt ? Date.parse(entry.postedAt) : 0;
+    if (ts >= cutoffMs) count++;
+  }
+  return count;
+}
+
+/**
  * Returns stats on recent breaking news posts (count in last 24h & minutes since last breaking post)
  * so the automated Breaking Radar stays ultra-high-signal and never spams followers.
  */
@@ -339,6 +354,7 @@ export async function recordArticle(store, record, filePath = config.postedFile)
       ? { distinctPhotoCount: Number(record.distinctPhotoCount) }
       : {}),
     ...(record.voiceoverProvider ? { voiceoverProvider: record.voiceoverProvider } : {}),
+    ...(record.voiceoverModel ? { voiceoverModel: record.voiceoverModel } : {}),
     ...(record.voiceoverVoice ? { voiceoverVoice: record.voiceoverVoice } : {}),
     ...(typeof record.hasActionableChecklist === 'boolean'
       ? { hasActionableChecklist: record.hasActionableChecklist }

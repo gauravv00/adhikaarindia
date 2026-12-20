@@ -59,9 +59,10 @@ jobs:
           BREAKING_MIN_OUTLETS: ${{ github.event.inputs.min_outlets || vars.BREAKING_MIN_OUTLETS || '4' }}
           BREAKING_MAX_AGE_MINUTES: ${{ vars.BREAKING_MAX_AGE_MINUTES || '90' }}
           BREAKING_MIN_TREND_TRAFFIC: ${{ vars.BREAKING_MIN_TREND_TRAFFIC || '20000' }}
-          MAX_BREAKING_PER_DAY: ${{ vars.MAX_BREAKING_PER_DAY || '2' }}
+          MAX_BREAKING_PER_DAY: ${{ vars.MAX_BREAKING_PER_DAY || '1' }}
+          MAX_TOTAL_POSTS_PER_DAY: ${{ vars.MAX_TOTAL_POSTS_PER_DAY || '4' }}
           MIN_BREAKING_INTERVAL_MINUTES: ${{ vars.MIN_BREAKING_INTERVAL_MINUTES || '180' }}
-          MIN_ANY_POST_BEFORE_BREAKING_MINUTES: ${{ vars.MIN_ANY_POST_BEFORE_BREAKING_MINUTES || '25' }}
+          MIN_ANY_POST_BEFORE_BREAKING_MINUTES: ${{ vars.MIN_ANY_POST_BEFORE_BREAKING_MINUTES || '90' }}
           TOPIC_COOLDOWN_HOURS: ${{ vars.TOPIC_COOLDOWN_HOURS || '120' }}
           FORCE_BREAKING: ${{ github.event.inputs.force_breaking == true || github.event.inputs.force_breaking == 'true' }}
         run: node breaking.js --scan-only
