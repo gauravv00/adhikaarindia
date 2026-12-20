@@ -1,25 +1,37 @@
 {
-  "generatedAt": "2026-12-19T06:43:12.287Z",
+  "generatedAt": "2026-12-20T06:52:19.514Z",
   "accountFollowers": 11,
-  "accountMediaCount": 112,
-  "totalPublished": 67,
-  "analyzedPosts": 58,
-  "v2ReelsAnalyzed": 0,
+  "accountMediaCount": 116,
+  "totalPublished": 72,
+  "analyzedPosts": 61,
+  "v2ReelsAnalyzed": 1,
   "minQualifiedReach": 25,
   "minReliableReach": 50,
   "scoringFormula": "rate = ((shares*4 + saved*3 + comments*2 + likes) / max(reach, 50) * 100) * min(1, reach/50); score = rate + (reach >= 25 ? log10(reach/10) + reelRetentionBonus : 0)",
-  "formatInsight": "Reels strongly dominate discovery (236.37 avg reach, ~133.54x vs Carousels at 1.77 avg reach; score 2.42 vs 0.01). Default to \"reel\" and reserve \"carousel\" only for rare high-save multi-point explainers.",
+  "formatInsight": "Reels strongly dominate discovery (262.7 avg reach, ~148.42x vs Carousels at 1.77 avg reach; score 2.47 vs 0.01). Default to \"reel\" and reserve \"carousel\" only for rare high-save multi-point explainers.",
   "topGenres": [
     {
       "genre": "india_sports_pride",
-      "posts": 5,
-      "qualifiedPosts": 5,
-      "avgEngagementScore": 2.8,
-      "avgEngagementRate": 1.09,
-      "avgReach": 109.4,
+      "posts": 6,
+      "qualifiedPosts": 6,
+      "avgEngagementScore": 2.85,
+      "avgEngagementRate": 1.05,
+      "avgReach": 111.5,
       "avgShares": 0,
       "avgSaved": 0,
-      "avgLikes": 1.2,
+      "avgLikes": 1.17,
+      "avgComments": 0
+    },
+    {
+      "genre": "culture_cinema_creators",
+      "posts": 3,
+      "qualifiedPosts": 2,
+      "avgEngagementScore": 1.94,
+      "avgEngagementRate": 0.32,
+      "avgReach": 540.67,
+      "avgShares": 0.33,
+      "avgSaved": 0,
+      "avgLikes": 2.67,
       "avgComments": 0
     },
     {
@@ -64,48 +76,36 @@
       "qualifiedPosts": 1,
       "avgEngagementScore": 1.06,
       "avgEngagementRate": 0.28,
-      "avgReach": 199.33,
+      "avgReach": 200,
       "avgShares": 0,
       "avgSaved": 0,
       "avgLikes": 1.67,
       "avgComments": 0
     },
     {
-      "genre": "culture_cinema_creators",
-      "posts": 2,
-      "qualifiedPosts": 1,
-      "avgEngagementScore": 0.98,
-      "avgEngagementRate": 0,
-      "avgReach": 180.5,
-      "avgShares": 0,
-      "avgSaved": 0,
-      "avgLikes": 0,
-      "avgComments": 0
-    },
-    {
       "genre": "law_civic_outrage",
-      "posts": 5,
-      "qualifiedPosts": 2,
-      "avgEngagementScore": 0.64,
-      "avgEngagementRate": 0.04,
-      "avgReach": 48.8,
+      "posts": 6,
+      "qualifiedPosts": 3,
+      "avgEngagementScore": 0.82,
+      "avgEngagementRate": 0.03,
+      "avgReach": 59.67,
       "avgShares": 0,
       "avgSaved": 0,
-      "avgLikes": 0.2,
+      "avgLikes": 0.17,
       "avgComments": 0
     }
   ],
   "topTriggerTypes": [
     {
       "trigger_type": "national_pride",
-      "posts": 3,
-      "qualifiedPosts": 3,
-      "avgEngagementScore": 2.28,
-      "avgEngagementRate": 0.28,
-      "avgReach": 269,
-      "avgShares": 0,
+      "posts": 4,
+      "qualifiedPosts": 4,
+      "avgEngagementScore": 2.67,
+      "avgEngagementRate": 0.45,
+      "avgReach": 517.5,
+      "avgShares": 0.25,
       "avgSaved": 0,
-      "avgLikes": 1.67,
+      "avgLikes": 3.25,
       "avgComments": 0
     },
     {
@@ -158,14 +158,14 @@
     },
     {
       "trigger_type": "outrage_debate",
-      "posts": 3,
-      "qualifiedPosts": 1,
-      "avgEngagementScore": 0.57,
-      "avgEngagementRate": 0.07,
-      "avgReach": 40.67,
+      "posts": 5,
+      "qualifiedPosts": 3,
+      "avgEngagementScore": 1.29,
+      "avgEngagementRate": 0.2,
+      "avgReach": 71.6,
       "avgShares": 0,
       "avgSaved": 0,
-      "avgLikes": 0.33,
+      "avgLikes": 0.4,
       "avgComments": 0
     },
     {
@@ -181,23 +181,49 @@
       "avgComments": 0
     }
   ],
-  "topSeriesFranchises": [],
-  "topHookArchetypes": [],
+  "topSeriesFranchises": [
+    {
+      "series_franchise": "SPORTS_PRIDE",
+      "posts": 1,
+      "qualifiedPosts": 1,
+      "avgEngagementScore": 3.05,
+      "avgEngagementRate": 0.82,
+      "avgReach": 122,
+      "avgShares": 0,
+      "avgSaved": 0,
+      "avgLikes": 1,
+      "avgComments": 0
+    }
+  ],
+  "topHookArchetypes": [
+    {
+      "hook_archetype": "stat_shock",
+      "posts": 1,
+      "qualifiedPosts": 1,
+      "avgEngagementScore": 3.05,
+      "avgEngagementRate": 0.82,
+      "avgReach": 122,
+      "avgShares": 0,
+      "avgSaved": 0,
+      "avgLikes": 1,
+      "avgComments": 0
+    }
+  ],
   "formatComparison": {
     "reel": {
-      "posts": 27,
-      "qualifiedPosts": 27,
-      "avgReach": 236.37,
+      "posts": 30,
+      "qualifiedPosts": 30,
+      "avgReach": 262.7,
       "avgSaved": 0.07,
-      "avgShares": 0.04,
-      "avgLikes": 1.44,
+      "avgShares": 0.07,
+      "avgLikes": 1.6,
       "avgComments": 0,
-      "avgEngagementRate": 0.68,
-      "avgEngagementScore": 2.42,
-      "avgPlays": 276.96,
-      "avgWatchTimeMs": 5590.48,
-      "avgCompletionPct": 37.27,
-      "avgRewatchRatio": 1.19
+      "avgEngagementRate": 0.67,
+      "avgEngagementScore": 2.47,
+      "avgPlays": 312.43,
+      "avgWatchTimeMs": 5909.3,
+      "avgCompletionPct": 39.21,
+      "avgRewatchRatio": 1.2
     },
     "carousel": {
       "posts": 13,
@@ -223,29 +249,29 @@
     }
   },
   "viralScoreCalibration": {
-    "calibratedPosts": 21,
+    "calibratedPosts": 24,
     "excludedLowReachPosts": 12,
-    "pearsonCorrelation": 0.25,
+    "pearsonCorrelation": 0.21,
     "highScoreAvgEngagement": 2.8,
-    "midScoreAvgEngagement": 2.15,
+    "midScoreAvgEngagement": 2.29,
     "byPredictedScore": [
       {
         "viralScore": 9,
         "posts": 9,
         "avgEngagementScore": 2.8,
         "avgEngagementRate": 0.92,
-        "avgReach": 235.44,
+        "avgReach": 235.67,
         "avgShares": 0.11,
         "avgSaved": 0
       },
       {
         "viralScore": 8,
-        "posts": 9,
-        "avgEngagementScore": 2.07,
-        "avgEngagementRate": 0.49,
-        "avgReach": 199.33,
-        "avgShares": 0,
-        "avgSaved": 0.11
+        "posts": 12,
+        "avgEngagementScore": 2.27,
+        "avgEngagementRate": 0.52,
+        "avgReach": 274.25,
+        "avgShares": 0.08,
+        "avgSaved": 0.08
       },
       {
         "viralScore": 7,
@@ -257,7 +283,7 @@
         "avgSaved": 0.33
       }
     ],
-    "insight": "Well-calibrated on reach-qualified posts: 9-10 picks average 2.8 score vs 2.15 for 7-8 picks (r=0.25) (12 low-reach post(s) excluded)."
+    "insight": "Well-calibrated on reach-qualified posts: 9-10 picks average 2.8 score vs 2.29 for 7-8 picks (r=0.21) (12 low-reach post(s) excluded)."
   },
   "topPosts": [
     {
@@ -274,6 +300,21 @@
       "engagement_rate": 2.83,
       "engagement_score": 4.3,
       "postedAt": "2026-12-10T08:03:25.222Z"
+    },
+    {
+      "headline": "KING WANTS 6 OUT OF 7 MULTIPLEX SCREENS",
+      "format": "reel",
+      "genre": "culture_cinema_creators",
+      "triggerType": "national_pride",
+      "viralScore": 8,
+      "reach": 1261,
+      "saved": 0,
+      "shares": 1,
+      "likes": 8,
+      "comments": 0,
+      "engagement_rate": 0.95,
+      "engagement_score": 3.85,
+      "postedAt": "2026-12-18T07:02:38.452Z"
     },
     {
       "headline": "VERSTAPPEN'S EX-ENGINEER LANDS AT MCLAREN EARLY",
@@ -319,21 +360,6 @@
       "engagement_rate": 1.69,
       "engagement_score": 3.59,
       "postedAt": "2026-12-13T03:02:49.322Z"
-    },
-    {
-      "headline": "FIVE-STAR MEALS COMING TO VANDE BHARAT TRAINS",
-      "format": "reel",
-      "genre": "unclassified",
-      "triggerType": "unclassified",
-      "viralScore": null,
-      "reach": 112,
-      "saved": 0,
-      "shares": 0,
-      "likes": 2,
-      "comments": 0,
-      "engagement_rate": 1.79,
-      "engagement_score": 3.44,
-      "postedAt": "2026-12-07T18:52:12.543Z"
     }
   ]
 }
