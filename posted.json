@@ -1989,6 +1989,31 @@
       "status": "published",
       "instagramMediaId": "17999051802068005",
       "postedAt": "2026-12-20T08:53:07.395Z"
+    },
+    {
+      "url": "https://sports.ndtv.com/cricket/indian-womens-u-19-cricket-team-refuses-to-accept-asia-cup-trophy-from-mohsin-naqvi-12490766#publisher=newsstand",
+      "normalizedUrl": "sports.ndtv.com/cricket/indian-womens-u-19-cricket-team-refuses-to-accept-asia-cup-trophy-from-mohsin-naqvi-12490766",
+      "title": "Indian Women's U-19 Cricket Team Refuses To Accept Asia Cup Trophy From Mohsin Naqvi",
+      "headline": "INDIA U-19 GIRLS REFUSE TROPHY FROM NAQVI",
+      "source": "NDTV - Sports",
+      "format": "reel",
+      "engineVersion": "v2",
+      "genre": "india_sports_pride",
+      "seriesFranchise": "SPORTS_PRIDE",
+      "hookArchetype": "pride_milestone",
+      "triggerType": "national_pride",
+      "viralScore": 10,
+      "reelDurationSec": 12.31,
+      "distinctPhotoCount": 2,
+      "voiceoverProvider": "gemini",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": false,
+      "formatReason": "Explicit format override (reel).",
+      "publishHourIst": 20,
+      "topicKey": "u19-women-trophy-snub",
+      "status": "published",
+      "instagramMediaId": "17893309557689885",
+      "postedAt": "2026-12-20T15:02:29.281Z"
     }
   ]
 }
