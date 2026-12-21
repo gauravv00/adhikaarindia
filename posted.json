@@ -2247,6 +2247,34 @@
       "status": "published",
       "instagramMediaId": "17922918453558767",
       "postedAt": "2026-12-21T15:03:58.911Z"
+    },
+    {
+      "url": "https://www.thehindu.com/news/cities/Delhi/speeding-dtc-runs-over-several-people-in-south-delhis-sangam-vihar/article71840505.ece",
+      "normalizedUrl": "thehindu.com/news/cities/Delhi/speeding-dtc-runs-over-several-people-in-south-delhis-sangam-vihar/article71840505.ece",
+      "title": "Eight killed, 35 injured as speeding DTC bus ploughs into vehicles, pedestrians in south Delhi’s Sangam Vihar",
+      "headline": "8 KILLED, 35 INJURED IN DELHI DTC BUS CRASH",
+      "source": "The Hindu - National",
+      "format": "reel",
+      "engineVersion": "v2",
+      "genre": "law_civic_outrage",
+      "seriesFranchise": "BIG_STORY",
+      "hookArchetype": "stat_shock",
+      "triggerType": "outrage_debate",
+      "viralScore": 9,
+      "reelDurationSec": 15.76,
+      "distinctPhotoCount": 1,
+      "voiceoverProvider": "gemini",
+      "voiceoverModel": "gemini-3.8-flash-tts",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": false,
+      "formatReason": "Tier-1 Breaking Radar (WAVE:4x outlets in 17m)",
+      "isBreaking": true,
+      "waveOutlets": 4,
+      "publishHourIst": 22,
+      "topicKey": "dtc-bus-crash-delhi",
+      "status": "published",
+      "instagramMediaId": "18027027281953519",
+      "postedAt": "2026-12-21T16:52:54.917Z"
     }
   ]
 }
