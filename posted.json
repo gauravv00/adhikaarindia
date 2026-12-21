@@ -2221,6 +2221,32 @@
         "permalink": "https://www.instagram.com/reel/DhLTWgsNuw6/",
         "lastChecked": "2026-12-21T07:38:38.608Z"
       }
+    },
+    {
+      "url": "https://www.thehindu.com/business/Economy/winter-session-of-parliament-nirmala-sitharaman-introduces-three-gst-amendment-bills-in-lok-sabha/article71840683.ece",
+      "normalizedUrl": "thehindu.com/business/Economy/winter-session-of-parliament-nirmala-sitharaman-introduces-three-gst-amendment-bills-in-lok-sabha/article71840683.ece",
+      "title": "Winter Session of Parliament: Govt introduces three GST Bills to put into effect compliance, regulatory reforms",
+      "headline": "NEW GST BILLS: ARREST POWER REMOVED",
+      "source": "The Hindu - National",
+      "format": "reel",
+      "engineVersion": "v2",
+      "genre": "wallet_policy",
+      "seriesFranchise": "RULE_CHANGE_ALERT",
+      "hookArchetype": "citizen_warning",
+      "triggerType": "wallet_shock",
+      "viralScore": 9,
+      "reelDurationSec": 15.83,
+      "distinctPhotoCount": 1,
+      "voiceoverProvider": "gemini",
+      "voiceoverModel": "gemini-3.8-flash-tts",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": true,
+      "formatReason": "Explicit format override (reel).",
+      "publishHourIst": 20,
+      "topicKey": "gst-arrest-powers-removed",
+      "status": "published",
+      "instagramMediaId": "17922918453558767",
+      "postedAt": "2026-12-21T15:03:58.911Z"
     }
   ]
 }
