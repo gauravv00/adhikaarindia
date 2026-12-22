@@ -2334,6 +2334,32 @@
       "status": "published",
       "instagramMediaId": "18348695929273700",
       "postedAt": "2026-12-22T03:03:02.400Z"
+    },
+    {
+      "url": "https://sports.ndtv.com/cricket/ishan-kishan-to-lead-india-in-zimbabwe-odis-new-vice-captain-tilak-varma-revealed-sources-12497819#publisher=newsstand",
+      "normalizedUrl": "sports.ndtv.com/cricket/ishan-kishan-to-lead-india-in-zimbabwe-odis-new-vice-captain-tilak-varma-revealed-sources-12497819",
+      "title": "Ishan Kishan To Lead India In Zimbabwe ODIs, New Vice-Captain Revealed: Sources",
+      "headline": "ISHAN KISHAN TO LEAD INDIA IN ZIMBABWE ODIS",
+      "source": "NDTV - Sports",
+      "format": "reel",
+      "engineVersion": "v2",
+      "genre": "india_sports_pride",
+      "seriesFranchise": "SPORTS_PRIDE",
+      "hookArchetype": "pride_milestone",
+      "triggerType": "national_pride",
+      "viralScore": 8,
+      "reelDurationSec": 15.6,
+      "distinctPhotoCount": 1,
+      "voiceoverProvider": "gemini",
+      "voiceoverModel": "gemini-3.8-flash-tts",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": false,
+      "formatReason": "Explicit format override (reel).",
+      "publishHourIst": 13,
+      "topicKey": "ishan-kishan-captaincy",
+      "status": "published",
+      "instagramMediaId": "18041746334887930",
+      "postedAt": "2026-12-22T08:02:32.616Z"
     }
   ]
 }
