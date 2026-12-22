@@ -3,6 +3,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { config, requireEnv } from './src/config.js';
 import { loadPostedStore, savePostedStore } from './src/deduplicator.js';
+import { fetchYoutubeVideoStats, isYoutubeConfigured } from './src/youtubePublisher.js';
 
 const GRAPH_TIMEOUT_MS = 25_000;
 const MIN_AGE_MS = 6 * 60 * 60 * 1000; // Poll posts >= 6h old so new Reels get fresh insights on the next run
@@ -449,6 +450,140 @@ export function buildPerformanceSummary(store, accountStats = {}) {
     'hook_archetype'
   );
 
+  // Per-template retention breakdown across v2 Reels (legacy v2 Reels without visualTemplate bucket as HERO_PHOTO)
+  const v2Reels = analyzed.filter((e) => e.format === 'reel' && e.engineVersion === 'v2' && !e.deleted);
+  const templateBuckets = new Map();
+  for (const e of v2Reels) {
+    const tpl = String(e.visualTemplate || 'HERO_PHOTO').toUpperCase();
+    if (!templateBuckets.has(tpl)) templateBuckets.set(tpl, []);
+    templateBuckets.get(tpl).push(e);
+  }
+  const topVisualTemplates = [...templateBuckets.entries()]
+    .map(([visual_template, items]) => {
+      const ins = items.map((i) => i.insights);
+      const qualified = ins.filter((x) => (x.reach || 0) >= MIN_QUALIFIED_REACH);
+      const skipRates = ins.map((x) => x.reels_skip_rate).filter((v) => typeof v === 'number');
+      const watchTimes = ins.map((x) => x.ig_reels_avg_watch_time).filter((v) => typeof v === 'number');
+      const completions = items
+        .filter((e) => typeof e.insights.ig_reels_avg_watch_time === 'number' && e.insights.ig_reels_avg_watch_time > 0)
+        .map((e) => (e.insights.ig_reels_avg_watch_time / ((Number(e.reelDurationSec) || 15) * 1000)) * 100);
+      return {
+        visual_template,
+        posts: items.length,
+        qualifiedPosts: qualified.length,
+        avgEngagementScore: avg(ins.map((x) => x.engagement_score || 0)),
+        avgReach: avg(ins.map((x) => x.reach || 0)),
+        avgWatchTimeMs: watchTimes.length > 0 ? avg(watchTimes) : null,
+        avgSkipRatePct: skipRates.length > 0 ? avg(skipRates) : null,
+        avgCompletionPct: completions.length > 0 ? avg(completions) : null,
+        avgShares: avg(ins.map((x) => x.shares || 0)),
+        avgSaved: avg(ins.map((x) => x.saved || 0)),
+      };
+    })
+    .sort((a, b) => {
+      // Favor lower skip rate when both have skip data, otherwise higher engagement score
+      if (typeof a.avgSkipRatePct === 'number' && typeof b.avgSkipRatePct === 'number' && a.avgSkipRatePct !== b.avgSkipRatePct) {
+        return a.avgSkipRatePct - b.avgSkipRatePct;
+      }
+      return b.avgEngagementScore - a.avgEngagementScore;
+    });
+
+  // Retention-driven coaching summary (arms automatically once v2ReelsAnalyzed >= 15)
+  const qualifiedV2Reels = v2Reels.filter((e) => (e.insights.reach || 0) >= MIN_QUALIFIED_REACH);
+  const v2SkipRates = qualifiedV2Reels
+    .map((e) => e.insights.reels_skip_rate)
+    .filter((v) => typeof v === 'number');
+  const v2WatchTimes = qualifiedV2Reels
+    .map((e) => e.insights.ig_reels_avg_watch_time)
+    .filter((v) => typeof v === 'number');
+  const v2Completions = qualifiedV2Reels
+    .filter((e) => typeof e.insights.ig_reels_avg_watch_time === 'number' && e.insights.ig_reels_avg_watch_time > 0)
+    .map((e) => (e.insights.ig_reels_avg_watch_time / ((Number(e.reelDurationSec) || 15) * 1000)) * 100);
+
+  const mapCoachEntry = (e) => ({
+    headline: e.headline || e.title,
+    seriesFranchise: e.seriesFranchise || 'BIG_STORY',
+    hookArchetype: e.hookArchetype || 'entity_stakes',
+    visualTemplate: String(e.visualTemplate || 'HERO_PHOTO').toUpperCase(),
+    reach: e.insights.reach || 0,
+    skipRatePct: typeof e.insights.reels_skip_rate === 'number' ? round2(e.insights.reels_skip_rate) : null,
+    watchTimeSec:
+      typeof e.insights.ig_reels_avg_watch_time === 'number'
+        ? round2(e.insights.ig_reels_avg_watch_time / 1000)
+        : null,
+    shares: e.insights.shares || 0,
+    saved: e.insights.saved || 0,
+    score: e.insights.engagement_score || 0,
+  });
+
+  const reelsWithSkip = qualifiedV2Reels.filter((e) => typeof e.insights.reels_skip_rate === 'number');
+  const winnerCandidates =
+    reelsWithSkip.length >= 2
+      ? [...reelsWithSkip].sort(
+          (a, b) =>
+            a.insights.reels_skip_rate - b.insights.reels_skip_rate ||
+            (b.insights.ig_reels_avg_watch_time || 0) - (a.insights.ig_reels_avg_watch_time || 0)
+        )
+      : [...qualifiedV2Reels].sort(
+          (a, b) =>
+            (b.insights.engagement_score || 0) - (a.insights.engagement_score || 0) ||
+            (b.insights.reach || 0) - (a.insights.reach || 0)
+        );
+
+  const retentionWinners = winnerCandidates.slice(0, 3).map(mapCoachEntry);
+  const winnerHeadlines = new Set(retentionWinners.map((w) => w.headline));
+  const loserCandidates =
+    reelsWithSkip.length >= 2
+      ? [...reelsWithSkip]
+          .filter((e) => !winnerHeadlines.has(e.headline || e.title))
+          .sort(
+            (a, b) =>
+              b.insights.reels_skip_rate - a.insights.reels_skip_rate ||
+              (a.insights.ig_reels_avg_watch_time || 0) - (b.insights.ig_reels_avg_watch_time || 0)
+          )
+      : [...qualifiedV2Reels]
+          .filter((e) => !winnerHeadlines.has(e.headline || e.title))
+          .sort((a, b) => (a.insights.engagement_score || 0) - (b.insights.engagement_score || 0));
+
+  const retentionLosers = loserCandidates.slice(0, 3).map(mapCoachEntry);
+
+  const retentionCoaching = {
+    active: v2ReelsAnalyzed >= 15,
+    minV2ReelsRequired: 15,
+    v2ReelsAnalyzed,
+    avgV2SkipRatePct: v2SkipRates.length > 0 ? avg(v2SkipRates) : null,
+    avgV2WatchTimeMs: v2WatchTimes.length > 0 ? avg(v2WatchTimes) : null,
+    avgV2CompletionPct: v2Completions.length > 0 ? avg(v2Completions) : null,
+    winners: retentionWinners,
+    losers: retentionLosers,
+  };
+
+  // YouTube Shorts cross-platform rollup (populated when YT Shorts stats are synced)
+  const ytTracked = allPosts.filter((e) => e.youtubeVideoId && e.youtubeInsights);
+  const ytTotalViews = ytTracked.reduce((sum, e) => sum + Number(e.youtubeInsights.views || 0), 0);
+  const ytTotalLikes = ytTracked.reduce((sum, e) => sum + Number(e.youtubeInsights.likes || 0), 0);
+  const ytTotalComments = ytTracked.reduce((sum, e) => sum + Number(e.youtubeInsights.comments || 0), 0);
+  const youtubeSummary = {
+    totalShortsTracked: ytTracked.length,
+    totalViews: ytTotalViews,
+    avgViews: ytTracked.length > 0 ? round2(ytTotalViews / ytTracked.length) : 0,
+    totalLikes: ytTotalLikes,
+    totalComments: ytTotalComments,
+    topShorts: [...ytTracked]
+      .sort((a, b) => (b.youtubeInsights.views || 0) - (a.youtubeInsights.views || 0))
+      .slice(0, 5)
+      .map((e) => ({
+        headline: e.headline || e.title,
+        youtubeVideoId: e.youtubeVideoId,
+        youtubeUrl: e.youtubeUrl || `https://www.youtube.com/shorts/${e.youtubeVideoId}`,
+        visualTemplate: String(e.visualTemplate || 'HERO_PHOTO').toUpperCase(),
+        views: Number(e.youtubeInsights.views || 0),
+        likes: Number(e.youtubeInsights.likes || 0),
+        comments: Number(e.youtubeInsights.comments || 0),
+        privacyStatus: e.youtubeInsights.privacyStatus || null,
+      })),
+  };
+
   const formatGroups = {};
   for (const fmt of ['reel', 'carousel', 'image']) {
     const items = analyzed.filter((e) => (e.format || 'image') === fmt);
@@ -584,6 +719,9 @@ export function buildPerformanceSummary(store, accountStats = {}) {
     topTriggerTypes,
     topSeriesFranchises,
     topHookArchetypes,
+    topVisualTemplates,
+    retentionCoaching,
+    youtubeSummary,
     formatComparison: formatGroups,
     viralScoreCalibration: {
       calibratedPosts: calibrated.length,
@@ -697,6 +835,26 @@ export async function runAnalytics({ recomputeOnly = false } = {}) {
   for (const entry of store.posted || []) {
     if (entry.insights && typeof entry.insights.reach === 'number') {
       entry.insights = normalizeInsightsScores(entry.insights, entry);
+    }
+  }
+
+  // Sync YouTube Shorts views/likes/comments in a single 1-unit batch API call (non-fatal)
+  if (isYoutubeConfigured()) {
+    const ytEntries = (store.posted || []).filter((e) => e.youtubeVideoId && e.status !== 'skipped' && !e.deleted);
+    if (ytEntries.length > 0) {
+      try {
+        const ytStats = await fetchYoutubeVideoStats(ytEntries.map((e) => e.youtubeVideoId));
+        let ytUpdated = 0;
+        for (const entry of ytEntries) {
+          if (ytStats[entry.youtubeVideoId]) {
+            entry.youtubeInsights = ytStats[entry.youtubeVideoId];
+            ytUpdated++;
+          }
+        }
+        console.log(`[analytics] Synced YouTube Shorts stats for ${ytUpdated}/${ytEntries.length} Short(s) (1 quota unit).`);
+      } catch (ytErr) {
+        console.warn(`[analytics] YouTube Shorts stats sync skipped (non-fatal): ${ytErr.message}`);
+      }
     }
   }
 

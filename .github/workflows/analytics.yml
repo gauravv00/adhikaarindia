@@ -33,11 +33,15 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Fetch Meta Graph API insights & generate performance summary
+      - name: Fetch Meta Graph API & YouTube Shorts insights & generate performance summary
         env:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_GRAPH_VERSION: ${{ vars.IG_GRAPH_VERSION || 'v21.0' }}
+          ENABLE_YOUTUBE_SHORTS: 'true'
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: node analytics.js
 
       - name: Commit updated posted.json and performance_summary.json back to repo

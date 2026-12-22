@@ -889,6 +889,13 @@ export async function assessImageCleanliness(imageBuffer, mimeType = 'image/jpeg
       .toBuffer();
 
     const ai = new GoogleGenAI({ apiKey: config.geminiApiKey });
+  const retentionCoachingBlock = await loadRetentionCoachingBlock();
+  if (retentionCoachingBlock) {
+    console.log('[aiFormatter] Injected live retention & template coaching brief into scriptwriter prompt.');
+  }
+  const editorialSystemInstruction = retentionCoachingBlock
+    ? `${SYSTEM_INSTRUCTION}\n\n${retentionCoachingBlock}`
+    : SYSTEM_INSTRUCTION;
     const titleCtx = title ? ` Story headline: "${title}".` : '';
     const response = await generateWithFallback(
       ai,
@@ -997,6 +1004,76 @@ async function loadHistoricalPerformanceBlock() {
 }
 
 /**
+ * Formats a compact retention & visual-template coaching block from performance_summary.json
+ * strictly once v2ReelsAnalyzed >= 15 (anti-noise gate). Exported for deterministic unit testing.
+ */
+export function buildRetentionCoachingBlock(summary) {
+  if (!summary || (Number(summary.v2ReelsAnalyzed) || 0) < 15) return '';
+  const rc = summary.retentionCoaching;
+  if (!rc || !rc.active) return '';
+
+  const lines = [
+    `LIVE RETENTION & TEMPLATE COACHING (from ${rc.v2ReelsAnalyzed} real @theadhikarindia v2 Reels; avgSkip=${rc.avgV2SkipRatePct ?? 'n/a'}%, avgWatch=${rc.avgV2WatchTimeMs ? `${(rc.avgV2WatchTimeMs / 1000).toFixed(1)}s` : 'n/a'}):`,
+  ];
+
+  if (Array.isArray(rc.winners) && rc.winners.length > 0) {
+    lines.push(
+      '- WINNING LOW-SKIP HOOKS (replicate this direct entity + stakes clarity in the first 3 seconds): ' +
+        rc.winners
+          .slice(0, 3)
+          .map(
+            (w) =>
+              `"${w.headline}" [template=${w.visualTemplate}, hook=${w.hookArchetype}, skip=${w.skipRatePct ?? 'n/a'}%, watch=${w.watchTimeSec ?? 'n/a'}s, reach=${w.reach}]`
+          )
+          .join(' | ')
+    );
+  }
+
+  if (Array.isArray(rc.losers) && rc.losers.length > 0) {
+    lines.push(
+      '- HIGH-SKIP OPENERS TO AVOID (never write vague, slow, or abstract Frame-1 hooks like these): ' +
+        rc.losers
+          .slice(0, 3)
+          .map(
+            (l) =>
+              `"${l.headline}" [template=${l.visualTemplate}, hook=${l.hookArchetype}, skip=${l.skipRatePct ?? 'n/a'}%, watch=${l.watchTimeSec ?? 'n/a'}s]`
+          )
+          .join(' | ')
+    );
+  }
+
+  if (Array.isArray(summary.topVisualTemplates) && summary.topVisualTemplates.length > 0) {
+    const tplSummary = summary.topVisualTemplates
+      .map(
+        (t) =>
+          `${t.visual_template} (n=${t.posts}, avgSkip=${t.avgSkipRatePct ?? 'n/a'}%, avgWatch=${t.avgWatchTimeMs ? `${(t.avgWatchTimeMs / 1000).toFixed(1)}s` : 'n/a'}, avgReach=${t.avgReach})`
+      )
+      .join('; ');
+    lines.push(`- VISUAL TEMPLATE RETENTION RANKING (favor lower-skip templates when they fit the story): ${tplSummary}`);
+  }
+
+  if (summary.youtubeSummary?.totalViews > 0 && Array.isArray(summary.youtubeSummary.topShorts) && summary.youtubeSummary.topShorts.length > 0) {
+    const ytTop = summary.youtubeSummary.topShorts
+      .slice(0, 2)
+      .map((s) => `"${s.headline}" [views=${s.views}, template=${s.visualTemplate}]`)
+      .join(' | ');
+    lines.push(`- YOUTUBE SHORTS WINNERS: ${ytTop}`);
+  }
+
+  return lines.join('\n');
+}
+
+async function loadRetentionCoachingBlock() {
+  try {
+    const raw = await fs.readFile(config.performanceSummaryFile, 'utf8');
+    const summary = JSON.parse(raw);
+    return buildRetentionCoachingBlock(summary);
+  } catch {
+    return '';
+  }
+}
+
+/**
  * Selects a weighted India-first candidate pool prioritized by breaking-wave heatScore
  * (multi-source consensus + Google Trends India + freshness) across our 6 core pillars,
  * replacing flat round-robin so niche categories can NEVER crowd out high-share Indian news.
@@ -1059,6 +1136,13 @@ export async function selectMostViralCandidates(
   if (pool.length === 0) return [];
 
   const ai = new GoogleGenAI({ apiKey: config.geminiApiKey });
+  const retentionCoachingBlock = await loadRetentionCoachingBlock();
+  if (retentionCoachingBlock) {
+    console.log('[aiFormatter] Injected live retention & template coaching brief into scriptwriter prompt.');
+  }
+  const editorialSystemInstruction = retentionCoachingBlock
+    ? `${SYSTEM_INSTRUCTION}\n\n${retentionCoachingBlock}`
+    : SYSTEM_INSTRUCTION;
   const historicalBlock = await loadHistoricalPerformanceBlock();
   if (historicalBlock) {
     console.log('[aiFormatter] Loaded historical performance_summary.json into Viral Selector prompt.');
@@ -1200,6 +1284,13 @@ export async function formatEditorialWithGemini(article) {
   requireEnv(['GEMINI_API_KEY']);
 
   const ai = new GoogleGenAI({ apiKey: config.geminiApiKey });
+  const retentionCoachingBlock = await loadRetentionCoachingBlock();
+  if (retentionCoachingBlock) {
+    console.log('[aiFormatter] Injected live retention & template coaching brief into scriptwriter prompt.');
+  }
+  const editorialSystemInstruction = retentionCoachingBlock
+    ? `${SYSTEM_INSTRUCTION}\n\n${retentionCoachingBlock}`
+    : SYSTEM_INSTRUCTION;
 
   const waveNote =
     article.sourceClusterCount >= 2
@@ -1234,7 +1325,9 @@ export async function formatEditorialWithGemini(article) {
         ? basePrompt
         : `${basePrompt}\n\nIMPORTANT CORRECTION: Previous output was outside target limits (headline=${lastResult.headline.length} chars, max 48; subheadline=${lastResult.subheadline.length} chars, max 76; slides=${lastResult.carousel_slides.length}, need 3-4). Tighten so headline <= 48 chars, subheadline <= 76 chars, and carousel_slides has 3-4 crisp slides.`;
 
-    const response = await generateWithFallback(ai, prompt);
+    const response = await generateWithFallback(ai, prompt, {
+      systemInstruction: editorialSystemInstruction,
+    });
     const parsed = parseJsonLenient(response.text);
     const normalized = normalizeEditorial(parsed, article);
     lastResult = normalized;
@@ -1264,6 +1357,8 @@ export async function formatEditorialWithGemini(article) {
     series_franchise: lastResult.series_franchise,
     series_label: lastResult.series_label,
     hook_archetype: lastResult.hook_archetype,
+    visual_template: lastResult.visual_template,
+    visual_card: lastResult.visual_card,
     dm_send_prompt: lastResult.dm_send_prompt,
     has_actionable_checklist: lastResult.has_actionable_checklist,
     caption_pointer: lastResult.caption_pointer,

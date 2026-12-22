@@ -386,3 +386,46 @@ export async function publishShortToYouTube({
 
   throw lastErr || new Error('YouTube Shorts upload failed.');
 }
+
+/**
+ * Fetches views, likes, comments, and live privacyStatus for up to 50 YouTube Shorts per batch
+ * using YouTube Data API v3 videos.list (costs only 1 quota unit per 50 videos).
+ * Returns an empty object when YouTube Shorts is not configured.
+ */
+export async function fetchYoutubeVideoStats(videoIds = []) {
+  if (!isYoutubeConfigured()) return {};
+  const uniqueIds = [...new Set((Array.isArray(videoIds) ? videoIds : []).map((id) => String(id || '').trim()).filter(Boolean))];
+  if (uniqueIds.length === 0) return {};
+
+  const accessToken = await refreshAccessToken();
+  const statsMap = {};
+  const checkedAt = new Date().toISOString();
+
+  for (let i = 0; i < uniqueIds.length; i += 50) {
+    const batch = uniqueIds.slice(i, i + 50);
+    const url = `https://www.googleapis.com/youtube/v3/videos?part=statistics,status&id=${encodeURIComponent(
+      batch.join(',')
+    )}`;
+    const res = await fetchWithTimeout(
+      url,
+      { headers: { Authorization: `Bearer ${accessToken}` } },
+      20_000
+    );
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(`YouTube stats fetch failed (HTTP ${res.status}): ${json?.error?.message || JSON.stringify(json).slice(0, 200)}`);
+    }
+    for (const item of json.items || []) {
+      const s = item.statistics || {};
+      statsMap[item.id] = {
+        views: Number(s.viewCount || 0),
+        likes: Number(s.likeCount || 0),
+        comments: Number(s.commentCount || 0),
+        privacyStatus: item.status?.privacyStatus || null,
+        lastChecked: checkedAt,
+      };
+    }
+  }
+
+  return statsMap;
+}
