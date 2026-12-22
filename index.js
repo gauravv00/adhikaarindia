@@ -18,6 +18,7 @@ import { renderPost, renderCarousel } from './src/renderer.js';
 import { generateReel } from './src/reelGenerator.js';
 import { requestTelegramApproval } from './src/telegramGate.js';
 import { publishToInstagram } from './src/instagramPublisher.js';
+import { publishShortToYouTube, isYoutubeConfigured } from './src/youtubePublisher.js';
 
 function parseArgs(argv) {
   const flags = {
@@ -555,6 +556,28 @@ async function runPipeline(flags) {
           caption: editorial.instagram_caption,
         });
 
+        let ytResult = null;
+        if (renderResult.format === 'reel' && renderResult.videoPath && isYoutubeConfigured()) {
+          try {
+            console.log('[pipeline] Cross-posting 9:16 Reel to YouTube Shorts via Data API v3...');
+            const yt = await publishShortToYouTube({
+              videoPath: renderResult.videoPath,
+              editorial,
+              article,
+            });
+            if (!yt.skipped && yt.videoId) {
+              ytResult = yt;
+              console.log(
+                `[pipeline] ✅ Published YouTube Short: ${yt.url} (cat=${yt.categoryId}, privacy=${yt.privacyStatus})`
+              );
+            }
+          } catch (ytErr) {
+            console.warn(
+              `[pipeline] ⚠️ YouTube Shorts cross-post failed (non-fatal, IG already published): ${ytErr.message}`
+            );
+          }
+        }
+
         await recordArticle(store, {
           url: article.link,
           title: article.title,
@@ -573,15 +596,20 @@ async function runPipeline(flags) {
           topicKey: article.topicKey,
           status: 'published',
           instagramMediaId: result.mediaId,
+          youtubeVideoId: ytResult?.videoId || null,
+          youtubeUrl: ytResult?.url || null,
         });
 
         publishedCount++;
         console.log(
-          `[pipeline] Successfully published ${renderResult.format.toUpperCase()} and logged to posted.json (IG ID: ${result.mediaId}).`
+          `[pipeline] Successfully published ${renderResult.format.toUpperCase()} and logged to posted.json (IG ID: ${result.mediaId}${ytResult?.videoId ? `, YT ID: ${ytResult.videoId}` : ''}).`
         );
 
         if (telegramNotifier) {
-          await telegramNotifier(`✅ Published ${renderResult.format.toUpperCase()} to Instagram!\nMedia ID: ${result.mediaId}`);
+          const ytLine = ytResult?.url ? `\nYouTube Short: ${ytResult.url}` : '';
+          await telegramNotifier(
+            `✅ Published ${renderResult.format.toUpperCase()} to Instagram!\nMedia ID: ${result.mediaId}${ytLine}`
+          );
         }
       } catch (pubErr) {
         if (telegramNotifier) {

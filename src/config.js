@@ -259,6 +259,13 @@ export const config = {
   igAccessToken: cleanSecret(process.env.IG_ACCESS_TOKEN),
   igGraphVersion: cleanSecret(process.env.IG_GRAPH_VERSION) || 'v21.0',
 
+  // YouTube Shorts Syndication (free YouTube Data API v3: 10,000 units/day = up to 6 Shorts/day)
+  enableYoutubeShorts: process.env.ENABLE_YOUTUBE_SHORTS !== 'false',
+  ytClientId: cleanSecret(process.env.YT_CLIENT_ID),
+  ytClientSecret: cleanSecret(process.env.YT_CLIENT_SECRET),
+  ytRefreshToken: cleanSecret(process.env.YT_REFRESH_TOKEN),
+  ytPrivacyStatus: (process.env.YT_PRIVACY_STATUS || 'public').toLowerCase(), // public | unlisted | private
+
   maxArticleAgeHours: Number(process.env.MAX_ARTICLE_AGE_HOURS || 24),
   enableGoogleTrends: process.env.ENABLE_GOOGLE_TRENDS !== 'false',
   maxPostsPerRun: Number(process.env.MAX_POSTS_PER_RUN || 1),

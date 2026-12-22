@@ -18,6 +18,7 @@ import { renderPost, renderCarousel } from './src/renderer.js';
 import { generateReel } from './src/reelGenerator.js';
 import { requestTelegramApproval } from './src/telegramGate.js';
 import { publishToInstagram } from './src/instagramPublisher.js';
+import { publishShortToYouTube, isYoutubeConfigured } from './src/youtubePublisher.js';
 
 const CACHE_FILE = path.join(config.outputDir, 'breaking_candidates.json');
 
@@ -447,6 +448,26 @@ async function publishBreakingCandidates(candidates, store, flags) {
         caption: editorial.instagram_caption,
       });
 
+      let ytResult = null;
+      if (renderResult.format === 'reel' && renderResult.videoPath && isYoutubeConfigured()) {
+        try {
+          console.log('[breaking] Cross-posting BREAKING Reel to YouTube Shorts...');
+          const yt = await publishShortToYouTube({
+            videoPath: renderResult.videoPath,
+            editorial,
+            article,
+          });
+          if (!yt.skipped && yt.videoId) {
+            ytResult = yt;
+            console.log(`[breaking] ✅ Published BREAKING YouTube Short: ${yt.url}`);
+          }
+        } catch (ytErr) {
+          console.warn(
+            `[breaking] ⚠️ YouTube Shorts cross-post failed (non-fatal, IG already published): ${ytErr.message}`
+          );
+        }
+      }
+
       await recordArticle(store, {
         url: article.link,
         title: article.title,
@@ -467,13 +488,18 @@ async function publishBreakingCandidates(candidates, store, flags) {
         topicKey: article.topicKey,
         status: 'published',
         instagramMediaId: result.mediaId,
+        youtubeVideoId: ytResult?.videoId || null,
+        youtubeUrl: ytResult?.url || null,
       });
 
       console.log(
-        `[breaking] ✅ Published BREAKING ${renderResult.format.toUpperCase()} to Instagram (IG ID: ${result.mediaId}).`
+        `[breaking] ✅ Published BREAKING ${renderResult.format.toUpperCase()} to Instagram (IG ID: ${result.mediaId}${ytResult?.videoId ? `, YT ID: ${ytResult.videoId}` : ''}).`
       );
       if (telegramNotifier) {
-        await telegramNotifier(`✅ Published BREAKING ${renderResult.format.toUpperCase()}!\nMedia ID: ${result.mediaId}`);
+        const ytLine = ytResult?.url ? `\nYouTube Short: ${ytResult.url}` : '';
+        await telegramNotifier(
+          `✅ Published BREAKING ${renderResult.format.toUpperCase()}!\nMedia ID: ${result.mediaId}${ytLine}`
+        );
       }
       return true;
     } catch (err) {

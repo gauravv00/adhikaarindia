@@ -368,6 +368,8 @@ export async function recordArticle(store, record, filePath = config.postedFile)
     topicKey: normalizeTopicKey(record.topicKey),
     status: record.status || 'published',
     instagramMediaId: record.instagramMediaId || null,
+    ...(record.youtubeVideoId ? { youtubeVideoId: record.youtubeVideoId } : {}),
+    ...(record.youtubeUrl ? { youtubeUrl: record.youtubeUrl } : {}),
     postedAt: now.toISOString(),
   });
   await savePostedStore(store, filePath);

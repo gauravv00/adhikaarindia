@@ -17,7 +17,8 @@
     "breaking:auto": "node breaking.js",
     "dry-run": "node index.js --dry-run",
     "process-logo": "node scripts/process-logo.js",
-    "verify-template": "node scripts/render-template-check.js"
+    "verify-template": "node scripts/render-template-check.js",
+    "youtube:auth": "node scripts/youtube-auth.js"
   },
   "dependencies": {
     "@google/genai": "^1.0.0",
