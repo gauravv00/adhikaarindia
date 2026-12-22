@@ -172,7 +172,7 @@ async function runDryRun(flags) {
         body: 'Officials confirmed faster approvals and academic research grants for next-generation chip design talent.',
       },
     ],
-    cta_question: 'Can India become a global chip manufacturing hub in the next 5 years — YES or NO?',
+    cta_question: 'Can India become a global chip manufacturing hub in the next 5 years, YES or NO?',
     reel_beats: [
       {
         tag: 'WHAT HAPPENED',
@@ -206,7 +206,7 @@ async function runDryRun(flags) {
       'Why it matters:',
       'Building chips domestically reduces import dependence for phones, cars, and defence tech while creating high-paying tech jobs.',
       '',
-      'Can India become a global chip hub in the next 5 years — YES or NO?',
+      'Can India become a global chip hub in the next 5 years, YES or NO?',
       'Drop your take below and send this to someone in tech.',
       '',
       `Source: ${sampleArticle.source}`,
@@ -460,6 +460,7 @@ async function runPipeline(flags) {
         reelTelemetry = {
           reelDurationSec: reel.durationSec,
           distinctPhotoCount: reel.distinctPhotoCount,
+          visualTemplate: reel.visualTemplate,
           voiceoverProvider: reel.voiceoverProvider,
           voiceoverModel: reel.voiceoverModel,
           voiceoverVoice: reel.voiceoverVoice,

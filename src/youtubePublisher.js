@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import { config } from './config.js';
+import { stripEmDashes } from './aiFormatter.js';
 
 const OAUTH_TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const YT_UPLOAD_INIT_URL =
@@ -85,7 +86,7 @@ function extractHashtags(text = '') {
  *  - Dynamic YouTube categoryId (News/Entertainment/Sports/Tech) + SEO tags
  */
 export function buildShortsMetadata(editorial = {}, article = {}) {
-  const rawHeadline = String(editorial.headline || article.title || 'India News Update').trim();
+  const rawHeadline = stripEmDashes(String(editorial.headline || article.title || 'India News Update')).trim();
   const casedTitle = toBroadcastTitleCase(rawHeadline);
   const suffix = ' #Shorts';
   const maxBaseLen = 100 - suffix.length;
@@ -101,8 +102,8 @@ export function buildShortsMetadata(editorial = {}, article = {}) {
     .split(' - ')[0]
     .trim();
 
-  // Clean Instagram caption lines for YouTube Shorts viewers
-  const rawCaption = String(editorial.instagram_caption || '').trim();
+  // Clean Instagram caption lines for YouTube Shorts viewers (strip IG-only cues & em dashes)
+  const rawCaption = stripEmDashes(String(editorial.instagram_caption || '')).trim();
   const captionLines = rawCaption
     .split(/\r?\n/)
     .map((line) => line.trim())

@@ -55,6 +55,26 @@ export const HOOK_ARCHETYPES = [
   'power_clash',
 ];
 
+export const VISUAL_TEMPLATES = [
+  'HERO_PHOTO',
+  'KINETIC_STAT',
+  'COURT_CIRCULAR_ZOOM',
+  'SPLIT_CLASH',
+];
+
+/**
+ * Strips all em dashes (—) and en dashes (–) cleanly so zero editorial/video copy contains them.
+ */
+export function stripEmDashes(text = '') {
+  return String(text || '')
+    .replace(/(\d)\s*[—–]\s*(\d)/g, '$1-$2')
+    .replace(/\s*[—–]\s*([^—–\n]{2,80}?)\s*[—–]\s*/g, ', $1, ')
+    .replace(/\s*[—–]\s*(YES\s+or\s+NO)/gi, ', $1')
+    .replace(/\s*[—–]\s*/g, ', ')
+    .replace(/,\s*,/g, ',')
+    .replace(/:\s*,/g, ':');
+}
+
 const LEGACY_GENRE_FALLBACK_MAP = {
   government_governance: 'wallet_policy',
   business_economy: 'wallet_policy',
@@ -238,6 +258,81 @@ const EDITORIAL_SCHEMA = {
       enum: HOOK_ARCHETYPES,
       description: 'Primary Frame-1 hook pattern used in headline + voiceover opening for telemetry tracking.',
     },
+    visual_template: {
+      type: Type.STRING,
+      enum: VISUAL_TEMPLATES,
+      description:
+        'Best visual Reel template (all templates include real relevant news photos): KINETIC_STAT for policy/money/RBI/GST/UPI/tax/price/number changes with clear BEFORE -> NEW contrast; COURT_CIRCULAR_ZOOM for Supreme Court/High Court rulings, MHA notifications, government orders, or official circulars with a quotable clause; SPLIT_CLASH for two-sided matchups, geopolitics clashes (India vs X), sports duos/rivalries, or A-vs-B debates; HERO_PHOTO for urgent breaking scenes or solo named-person stories.',
+    },
+    visual_card: {
+      type: Type.OBJECT,
+      description:
+        'Structured verified visual data for KINETIC_STAT, COURT_CIRCULAR_ZOOM, or SPLIT_CLASH (strictly grounded in source, zero em dashes). Leave unused fields as empty string "".',
+      properties: {
+        stat_header: {
+          type: Type.STRING,
+          description: 'For KINETIC_STAT: short uppercase header (max 28 chars, e.g. "GST COMPLIANCE REFORM").',
+        },
+        stat_before_label: {
+          type: Type.STRING,
+          description: 'For KINETIC_STAT: short uppercase left label (max 14 chars, e.g. "OLD RULE").',
+        },
+        stat_before_value: {
+          type: Type.STRING,
+          description: 'For KINETIC_STAT: short crisp left figure/status (max 16 chars, e.g. "ARREST RISK").',
+        },
+        stat_after_label: {
+          type: Type.STRING,
+          description: 'For KINETIC_STAT: short uppercase right label (max 14 chars, e.g. "NEW BILL").',
+        },
+        stat_after_value: {
+          type: Type.STRING,
+          description: 'For KINETIC_STAT: short crisp right figure/status (max 16 chars, e.g. "REMOVED").',
+        },
+        doc_authority: {
+          type: Type.STRING,
+          description: 'For COURT_CIRCULAR_ZOOM: exact court, ministry, or regulator name (max 34 chars, e.g. "SUPREME COURT OF INDIA").',
+        },
+        doc_stamp: {
+          type: Type.STRING,
+          description: 'For COURT_CIRCULAR_ZOOM: short stamp label (max 16 chars, e.g. "COURT ORDER", "OFFICIAL ORDER").',
+        },
+        doc_quote: {
+          type: Type.STRING,
+          description: 'For COURT_CIRCULAR_ZOOM: 1 short verified key ruling/order clause (max 112 chars, grounded in source, no em dashes).',
+        },
+        doc_highlight: {
+          type: Type.STRING,
+          description: 'For COURT_CIRCULAR_ZOOM: exact substring verbatim inside doc_quote (max 56 chars) to highlight in bright yellow.',
+        },
+        split_left_label: {
+          type: Type.STRING,
+          description: 'For SPLIT_CLASH: short uppercase left photo label (max 18 chars, e.g. "INDIA", "ISHAN KISHAN").',
+        },
+        split_right_label: {
+          type: Type.STRING,
+          description: 'For SPLIT_CLASH: short uppercase right photo label (max 18 chars, e.g. "ZIMBABWE", "TILAK VARMA").',
+        },
+        split_badge: {
+          type: Type.STRING,
+          description: 'For SPLIT_CLASH: short center badge (max 5 chars: "VS", "CLASH", "DUO", or "DEAL").',
+        },
+      },
+      required: [
+        'stat_header',
+        'stat_before_label',
+        'stat_before_value',
+        'stat_after_label',
+        'stat_after_value',
+        'doc_authority',
+        'doc_stamp',
+        'doc_quote',
+        'doc_highlight',
+        'split_left_label',
+        'split_right_label',
+        'split_badge',
+      ],
+    },
     dm_send_prompt: {
       type: Type.STRING,
       description:
@@ -366,6 +461,8 @@ const EDITORIAL_SCHEMA = {
     'category_tag',
     'series_franchise',
     'hook_archetype',
+    'visual_template',
+    'visual_card',
     'dm_send_prompt',
     'has_actionable_checklist',
     'caption_pointer',
@@ -389,6 +486,13 @@ STRICT FACTUAL GROUNDING RULES (NON-NEGOTIABLE):
 4. MANDATORY COURT & REGULATOR JURISDICTION GROUNDING (especially for KNOW_YOUR_ADHIKAR & RULE_CHANGE_ALERT): Always state the EXACT court, regulator, or scope named in the source (e.g., "Bombay HC ruled...", "Supreme Court observed...", "RBI circular mandates..."). NEVER generalize a single-state High Court ruling or interim judicial observation (obiter dicta) into a blanket pan-India law, and never give personal legal advice.
 5. HEADLINE GROUNDING: Your headline MUST match the exact core event in Raw Title — NEVER pull a headline from secondary/unrelated excerpt context, NEVER start with a bare number without a concrete subject (e.g. "4.6 LAKH APPLICATIONS IN 3 DAYS"), NEVER hide famous names behind generic words like "STARS", and AVOID weak Yes/No opening questions ("IS...", "CAN...").
 6. COMPLETELY REPHRASE everything in a crisp, modern Indian digital-news voice. Never copy-paste dry newspaper phrasing verbatim.
+7. ZERO EM DASHES OR EN DASHES: NEVER use "—" or "–" anywhere in ANY field (headline, subheadline, beats, voiceover, visual_card, cta_question, or instagram_caption). Use commas, colons, periods, or plain hyphens (-) instead.
+
+VISUAL TEMPLATE SELECTION (visual_template + visual_card):
+- KINETIC_STAT: Pick for wallet/policy/tax/RBI/UPI/GST/EPFO/salary/price/budget stories with a sharp BEFORE -> NEW contrast or standout number. Always fill stat_header, stat_before_label, stat_before_value, stat_after_label, stat_after_value.
+- COURT_CIRCULAR_ZOOM: Pick for Supreme Court / High Court verdicts, MHA notifications, RBI circulars, or official government orders. Always fill doc_authority, doc_stamp, doc_quote (<= 112 chars), and doc_highlight (verbatim substring of doc_quote <= 56 chars).
+- SPLIT_CLASH: Pick for two-sided geopolitical clashes (India vs US/China/EU), major cricket/sports duos or matchups, or head-to-head rivalries. Always fill split_left_label, split_right_label, and split_badge ("VS", "CLASH", "DUO", or "DEAL").
+- HERO_PHOTO: Pick for urgent breaking scenes, disasters, accidents, or solo celebrity/leader spotlight stories.
 
 BRANDED NEWS DESKS (series_franchise):
 - RULE_CHANGE_ALERT: RBI, UPI, SIM/telecom, tax, railway/airline rules, consumer deadlines hitting everyday wallets.
@@ -506,8 +610,30 @@ function normalizeEditorial(parsed, article) {
   const series_label = SERIES_LABELS[series_franchise] || category_tag;
   const rawHook = String(parsed.hook_archetype || '').trim().toLowerCase();
   const hook_archetype = HOOK_ARCHETYPES.includes(rawHook) ? rawHook : 'entity_stakes';
+  const rawTpl = String(parsed.visual_template || '').trim().toUpperCase();
+  const visual_template = VISUAL_TEMPLATES.includes(rawTpl) ? rawTpl : 'HERO_PHOTO';
+  const rawCard = parsed.visual_card && typeof parsed.visual_card === 'object' ? parsed.visual_card : {};
+  const docQuoteClean = smartTruncate(stripEmDashes(rawCard.doc_quote || ''), 115);
+  let docHighlightClean = smartTruncate(stripEmDashes(rawCard.doc_highlight || ''), 60);
+  if (docHighlightClean && !docQuoteClean.toLowerCase().includes(docHighlightClean.toLowerCase())) {
+    docHighlightClean = '';
+  }
+  const visual_card = {
+    stat_header: smartTruncate(stripEmDashes(rawCard.stat_header || '').toUpperCase(), 28),
+    stat_before_label: smartTruncate(stripEmDashes(rawCard.stat_before_label || '').toUpperCase(), 14),
+    stat_before_value: smartTruncate(stripEmDashes(rawCard.stat_before_value || '').toUpperCase(), 18),
+    stat_after_label: smartTruncate(stripEmDashes(rawCard.stat_after_label || '').toUpperCase(), 14),
+    stat_after_value: smartTruncate(stripEmDashes(rawCard.stat_after_value || '').toUpperCase(), 18),
+    doc_authority: smartTruncate(stripEmDashes(rawCard.doc_authority || '').toUpperCase(), 34),
+    doc_stamp: smartTruncate(stripEmDashes(rawCard.doc_stamp || '').toUpperCase(), 16),
+    doc_quote: docQuoteClean,
+    doc_highlight: docHighlightClean,
+    split_left_label: smartTruncate(stripEmDashes(rawCard.split_left_label || '').toUpperCase(), 18),
+    split_right_label: smartTruncate(stripEmDashes(rawCard.split_right_label || '').toUpperCase(), 18),
+    split_badge: smartTruncate(stripEmDashes(rawCard.split_badge || 'VS').toUpperCase(), 6) || 'VS',
+  };
   const dm_send_prompt = smartTruncate(
-    String(parsed.dm_send_prompt || 'SEND THIS TO SOMEONE AFFECTED')
+    stripEmDashes(String(parsed.dm_send_prompt || 'SEND THIS TO SOMEONE AFFECTED'))
       .replace(/share\s+(this\s+)?to\s+(your\s+)?story/gi, 'SEND THIS TO A FRIEND')
       .toUpperCase(),
     38
@@ -515,23 +641,23 @@ function normalizeEditorial(parsed, article) {
   const has_actionable_checklist = Boolean(parsed.has_actionable_checklist);
   const caption_pointer = has_actionable_checklist
     ? smartTruncate(
-        String(parsed.caption_pointer || 'FULL STEPS IN CAPTION ↓ • SAVE THIS').toUpperCase(),
+        stripEmDashes(String(parsed.caption_pointer || 'FULL STEPS IN CAPTION ↓ • SAVE THIS')).toUpperCase(),
         40
       )
     : '';
-  const headline = String(parsed.headline || '')
+  const headline = stripEmDashes(String(parsed.headline || ''))
     .replace(/\s+/g, ' ')
     .replace(/\.+$/, '')
     .trim()
     .toUpperCase();
-  const subheadline = String(parsed.subheadline || '')
+  const subheadline = stripEmDashes(String(parsed.subheadline || ''))
     .replace(/\s+/g, ' ')
     .trim();
-  const instagram_caption = String(parsed.instagram_caption || '').trim();
+  const instagram_caption = stripEmDashes(String(parsed.instagram_caption || '')).trim();
 
   const rawHighlights = Array.isArray(parsed.highlight_words) ? parsed.highlight_words : [];
   const candidateHighlights = rawHighlights
-    .map((w) => String(w || '').trim().toUpperCase())
+    .map((w) => stripEmDashes(String(w || '')).trim().toUpperCase())
     .filter((w) => w.length >= 2 && headline.includes(w))
     .slice(0, 2);
 
@@ -550,10 +676,10 @@ function normalizeEditorial(parsed, article) {
   const rawSlides = Array.isArray(parsed.carousel_slides) ? parsed.carousel_slides : [];
   const carousel_slides = rawSlides
     .map((s) => ({
-      eyebrow: smartTruncate(String(s?.eyebrow || 'KEY FACT').toUpperCase(), 22),
-      stat: smartTruncate(String(s?.stat || '').toUpperCase(), 18),
-      title: smartTruncate(String(s?.title || '').toUpperCase(), 50),
-      body: smartTruncate(String(s?.body || ''), 150),
+      eyebrow: smartTruncate(stripEmDashes(String(s?.eyebrow || 'KEY FACT')).toUpperCase(), 22),
+      stat: smartTruncate(stripEmDashes(String(s?.stat || '')).toUpperCase(), 18),
+      title: smartTruncate(stripEmDashes(String(s?.title || '')).toUpperCase(), 50),
+      body: smartTruncate(stripEmDashes(String(s?.body || '')), 150),
     }))
     .filter((s) => s.title && s.body)
     .slice(0, 4);
@@ -562,10 +688,10 @@ function normalizeEditorial(parsed, article) {
   const defaultBeatTags = ['WHAT HAPPENED', 'WHY IT MATTERS'];
   const reel_beats = rawBeats
     .map((b, i) => ({
-      tag: smartTruncate(String(b?.tag || defaultBeatTags[i] || 'KEY FACT').toUpperCase(), 20),
-      stat: smartTruncate(String(b?.stat || '').toUpperCase(), 18),
-      text: smartTruncate(String(b?.text || ''), 68),
-      detail: smartTruncate(String(b?.detail || carousel_slides[i]?.body || ''), 126),
+      tag: smartTruncate(stripEmDashes(String(b?.tag || defaultBeatTags[i] || 'KEY FACT')).toUpperCase(), 20),
+      stat: smartTruncate(stripEmDashes(String(b?.stat || '')).toUpperCase(), 18),
+      text: smartTruncate(stripEmDashes(String(b?.text || '')), 68),
+      detail: smartTruncate(stripEmDashes(String(b?.detail || carousel_slides[i]?.body || '')), 126),
     }))
     .filter((b) => b.text)
     .slice(0, 2);
@@ -581,7 +707,7 @@ function normalizeEditorial(parsed, article) {
   }
 
   const cta_question = smartTruncate(
-    String(parsed.cta_question || 'Where do you stand on this — YES or NO?'),
+    stripEmDashes(String(parsed.cta_question || 'Where do you stand on this, YES or NO?')),
     90
   );
 
@@ -589,7 +715,7 @@ function normalizeEditorial(parsed, article) {
   // Preserve visual symbols (₹, %) for punchy kinetic .ass captions; src/voiceover.js converts them cleanly for TTS
   const cleanReelScript = (txt, maxLen) =>
     smartTruncate(
-      String(txt || '')
+      stripEmDashes(String(txt || ''))
         .replace(/[•|*_~`#]/g, ' ')
         .replace(/\s+/g, ' ')
         .trim(),
@@ -619,6 +745,8 @@ function normalizeEditorial(parsed, article) {
     series_franchise,
     series_label,
     hook_archetype,
+    visual_template,
+    visual_card,
     dm_send_prompt,
     has_actionable_checklist,
     caption_pointer,

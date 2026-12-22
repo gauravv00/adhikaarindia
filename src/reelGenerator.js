@@ -4,6 +4,7 @@ import path from 'node:path';
 import ffmpegPath from 'ffmpeg-static';
 import sharp from 'sharp';
 import { config } from './config.js';
+import { stripEmDashes, VISUAL_TEMPLATES } from './aiFormatter.js';
 import { renderReelOverlays, resolveImageAsDataUri } from './renderer.js';
 import { buildCaptionDisplayLines, generateReelVoiceover } from './voiceover.js';
 
@@ -88,53 +89,112 @@ function selectMusicBedPath(editorial = {}) {
 }
 
 /**
- * Prepares Edge-to-Edge Upper-Stage Hero media plates (replaces the dark 960x540 boxed cave):
- *  - Portrait source photos: full-bleed 1296x2304 (animated to 1080x1920)
- *  - Landscape/square news photos: crisp edge-to-edge 1296x1344 (animated to 1080x1120 full-width
- *    top-anchored hero, feathered smoothly into the dark lower editorial stage — zero horizontal bars,
- *    zero 2.85x face-slicing stretch!)
+ * Picks the strongest safe visual template given editorial metadata + real photo count:
+ *  - SPLIT_CLASH strictly requires >= 2 distinct real photos (never renders fake placeholders!)
+ *  - KINETIC_STAT requires before/after stat values
+ *  - COURT_CIRCULAR_ZOOM requires a verified doc_quote
+ *  - Otherwise falls back cleanly to HERO_PHOTO
  */
-async function prepareHeroMediaPlates(imageSources, numPhases, outputDir, prefix) {
+export function resolveEffectiveVisualTemplate(editorial = {}, distinctPhotoCount = 1) {
+  const requested = String(editorial.visual_template || 'HERO_PHOTO').trim().toUpperCase();
+  const vc = editorial.visual_card && typeof editorial.visual_card === 'object' ? editorial.visual_card : {};
+
+  if (requested === 'SPLIT_CLASH') {
+    if (distinctPhotoCount >= 2) return 'SPLIT_CLASH';
+    if (vc.stat_before_value && vc.stat_after_value) return 'KINETIC_STAT';
+    return 'HERO_PHOTO';
+  }
+  if (requested === 'KINETIC_STAT') {
+    if (vc.stat_before_value && vc.stat_after_value) return 'KINETIC_STAT';
+    return 'HERO_PHOTO';
+  }
+  if (requested === 'COURT_CIRCULAR_ZOOM') {
+    if (vc.doc_quote) return 'COURT_CIRCULAR_ZOOM';
+    return 'HERO_PHOTO';
+  }
+  return VISUAL_TEMPLATES.includes(requested) ? requested : 'HERO_PHOTO';
+}
+
+const TEMPLATE_MEDIA_GEOMETRY = {
+  HERO_PHOTO: { mode: 'single', plateW: 1296, plateH: 792, outW: 1080, outH: 660 },
+  KINETIC_STAT: { mode: 'single', plateW: 1296, plateH: 552, outW: 1080, outH: 460 },
+  COURT_CIRCULAR_ZOOM: { mode: 'single', plateW: 1296, plateH: 456, outW: 1080, outH: 380 },
+  SPLIT_CLASH: { mode: 'split', plateW: 642, plateH: 792, outW: 535, outH: 660 },
+};
+
+async function resolveImageItems(imageSources) {
   const validSources = (Array.isArray(imageSources) ? imageSources : []).filter(Boolean);
   if (validSources.length === 0) {
     throw new Error('At least one image source is required to generate a Reel.');
   }
 
-  const resolvedItems = await Promise.all(
+  return Promise.all(
     validSources.map(async (src) => {
       const hasFace = Boolean(!Buffer.isBuffer(src) && src?.hasFace);
       const raw = Buffer.isBuffer(src) ? src : src?.buffer || src?.dataUri || src?.url || src;
       const buf = await resolveBufferFromSource(raw);
-      const meta = await sharp(buf).metadata();
-      const isPortrait = Boolean(meta.width && meta.height && meta.height > meta.width * 1.1);
-      return { buf, hasFace, isPortrait };
+      const dataUri =
+        typeof raw === 'string' && raw.startsWith('data:')
+          ? raw
+          : `data:image/jpeg;base64,${buf.toString('base64')}`;
+      return { buf, dataUri, hasFace };
     })
   );
+}
 
-  const heroPlates = [];
+/**
+ * Prepares crisp, exact-aspect media plates matching the active template's Band 2 cutout
+ * (y=386..1046 on solid #0B0D12 canvas, ZERO gradients, ZERO overlap with header or subtitles).
+ */
+async function prepareTemplateMediaPlates(resolvedItems, effectiveTemplate, numPhases, outputDir, prefix) {
+  const geom = TEMPLATE_MEDIA_GEOMETRY[effectiveTemplate] || TEMPLATE_MEDIA_GEOMETRY.HERO_PHOTO;
+  const plates = [];
+
+  if (geom.mode === 'split') {
+    const leftItem = resolvedItems[0];
+    const rightItem = resolvedItems[1] || resolvedItems[0];
+    for (let i = 0; i < numPhases; i++) {
+      const leftPos = leftItem.hasFace || i === 0 ? 'north' : 'attention';
+      const rightPos = rightItem.hasFace || i === 0 ? 'north' : 'attention';
+      const leftPath = path.join(outputDir, `${prefix}_split_l_${i + 1}.jpg`);
+      const rightPath = path.join(outputDir, `${prefix}_split_r_${i + 1}.jpg`);
+
+      await Promise.all([
+        sharp(leftItem.buf)
+          .rotate()
+          .resize(geom.plateW, geom.plateH, { fit: 'cover', position: leftPos })
+          .sharpen({ sigma: 0.8 })
+          .jpeg({ quality: 92, mozjpeg: true })
+          .toFile(leftPath),
+        sharp(rightItem.buf)
+          .rotate()
+          .resize(geom.plateW, geom.plateH, { fit: 'cover', position: rightPos })
+          .sharpen({ sigma: 0.8 })
+          .jpeg({ quality: 92, mozjpeg: true })
+          .toFile(rightPath),
+      ]);
+
+      plates.push({ mode: 'split', leftPath, rightPath, outW: geom.outW, outH: geom.outH });
+    }
+    return plates;
+  }
 
   for (let i = 0; i < numPhases; i++) {
     const item = resolvedItems[i % resolvedItems.length];
-    // Preserve faces/heads with 'north' crop when a face is present or on primary Phase 0
     const position = item.hasFace || i === 0 ? 'north' : i % 2 === 1 ? 'attention' : 'centre';
     const platePath = path.join(outputDir, `${prefix}_hero_plate_${i + 1}.jpg`);
-    const targetW = 1296;
-    const targetH = item.isPortrait ? 2304 : 1344;
 
     await sharp(item.buf)
       .rotate()
-      .resize(targetW, targetH, { fit: 'cover', position })
+      .resize(geom.plateW, geom.plateH, { fit: 'cover', position })
       .sharpen({ sigma: 0.8 })
       .jpeg({ quality: 92, mozjpeg: true })
       .toFile(platePath);
 
-    heroPlates.push({ path: platePath, isPortrait: item.isPortrait });
+    plates.push({ mode: 'single', path: platePath, outW: geom.outW, outH: geom.outH });
   }
 
-  return {
-    heroPlates,
-    distinctPhotoCount: resolvedItems.length,
-  };
+  return plates;
 }
 
 function estimateWordWeight(word) {
@@ -215,7 +275,7 @@ function formatAssTime(sec) {
 }
 
 function escapeAssText(text) {
-  return String(text || '')
+  return stripEmDashes(String(text || ''))
     .replace(/\\/g, '\\\\')
     .replace(/\{/g, '\\{')
     .replace(/\}/g, '\\}')
@@ -265,8 +325,9 @@ async function buildKineticAssSubtitles({ phaseWindows, speechWindows, displayLi
     '',
     '[V4+ Styles]',
     'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding',
-    // Alignment=8 (top-center), MarginL=72, MarginR=72, MarginV=1060 -> crisp band above lower-third card
-    'Style: Kinetic,Inter Black,56,&H00FFFFFF,&H0000D4FF,&H0008080A,&H78000000,-1,0,0,0,100,100,0,0,1,5.5,2,8,72,72,1060,1',
+    // Alignment=8 (top-center), MarginL=72, MarginR=72, MarginV=1076 -> strictly inside Band 3 (y=1076..1138),
+    // guaranteed 30px below Band 2 (y=1046) and 36px above Band 4 (y=1174) with ZERO overlap!
+    'Style: Kinetic,Inter Black,54,&H00FFFFFF,&H0000D4FF,&H0008080A,&H78000000,-1,0,0,0,100,100,0,0,1,5.0,2,8,72,72,1076,1',
     '',
     '[Events]',
     'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text',
@@ -389,14 +450,27 @@ export async function generateReel({
     bgSources.push(imageBuffer || imageUrl);
   }
 
+  const resolvedItems = await resolveImageItems(bgSources);
+  const distinctPhotoCount = resolvedItems.length;
+  const effectiveTemplate = resolveEffectiveVisualTemplate(editorial, distinctPhotoCount);
+
   const [{ coverPath, overlayPaths }, voiceover] = await Promise.all([
-    renderReelOverlays({ editorial, imageUrl, outputDir, prefix, fastBreakingMode }),
+    renderReelOverlays({
+      editorial,
+      imageUrl: resolvedItems[0]?.dataUri || imageUrl,
+      secondImageUrl: resolvedItems[1]?.dataUri || null,
+      visualTemplate: effectiveTemplate,
+      outputDir,
+      prefix,
+      fastBreakingMode,
+    }),
     generateReelVoiceover({ editorial, outputDir, prefix, provider: voiceoverProvider, fastBreakingMode }),
   ]);
 
   const numPhases = overlayPaths.length;
-  const { heroPlates, distinctPhotoCount } = await prepareHeroMediaPlates(
-    bgSources,
+  const mediaPlates = await prepareTemplateMediaPlates(
+    resolvedItems,
+    effectiveTemplate,
     numPhases,
     outputDir,
     prefix
@@ -468,22 +542,36 @@ export async function generateReel({
   const hasImpact = await fileExists(impactPath);
 
   // Input index map:
-  //   0 .. numPhases-1           = heroPlates (edge-to-edge upper hero / full-bleed portrait plates)
-  //   numPhases .. 2*numPhases-1 = overlayPaths (Playwright transparent overlays)
+  //   media inputs (1 per phase for single-photo templates, 2 per phase for SPLIT_CLASH)
+  //   overlayBaseIdx ..          = overlayPaths (Playwright transparent overlays)
   //   bedInputIdx                = broadcast MP3 bed (or fallback lavfi)
   //   sfx inputs (optional)      = impact + whoosh
   //   voBaseIdx ..               = per-beat WAV segments
   const ffmpegInputs = [];
-  for (const plate of heroPlates) {
-    ffmpegInputs.push('-i', plate.path);
-  }
-  for (const ovPath of overlayPaths) {
-    ffmpegInputs.push('-loop', '1', '-t', String(duration), '-i', ovPath);
+  const plateInputIndices = [];
+  let inputCursor = 0;
+
+  for (const plate of mediaPlates) {
+    if (plate.mode === 'split') {
+      const leftIdx = inputCursor++;
+      ffmpegInputs.push('-i', plate.leftPath);
+      const rightIdx = inputCursor++;
+      ffmpegInputs.push('-i', plate.rightPath);
+      plateInputIndices.push({ mode: 'split', leftIdx, rightIdx, outW: plate.outW, outH: plate.outH });
+    } else {
+      const idx = inputCursor++;
+      ffmpegInputs.push('-i', plate.path);
+      plateInputIndices.push({ mode: 'single', idx, outW: plate.outW, outH: plate.outH });
+    }
   }
 
-  const heroBaseIdx = 0;
-  const overlayBaseIdx = numPhases;
-  const bedInputIdx = numPhases * 2;
+  const overlayBaseIdx = inputCursor;
+  for (const ovPath of overlayPaths) {
+    ffmpegInputs.push('-loop', '1', '-t', String(duration), '-i', ovPath);
+    inputCursor++;
+  }
+
+  const bedInputIdx = inputCursor++;
 
   if (hasBedMp3) {
     ffmpegInputs.push('-stream_loop', '-1', '-t', String(duration), '-i', preferredBedPath);
@@ -526,20 +614,22 @@ export async function generateReel({
     const { start, end } = phaseWindows[i];
     const phaseFrames = Math.max(12, Math.round((end - start) * fps));
     const step = (0.06 / phaseFrames).toFixed(6);
-    const isPortrait = heroPlates[i].isPortrait;
-    const zoomExpr =
-      i % 2 === 0
-        ? `min(zoom+${step},1.07)`
-        : `if(eq(on,1),1.07,max(zoom-${step},1.01))`;
+    const zoomInExpr = `min(zoom+${step},1.07)`;
+    const zoomOutExpr = `if(eq(on,1),1.07,max(zoom-${step},1.01))`;
+    const pInfo = plateInputIndices[i];
 
-    if (isPortrait) {
+    if (pInfo.mode === 'split') {
+      // Two side-by-side real photos with opposing motion inside Band 2 (y=386..1046)
       videoFilters.push(
-        `[${heroBaseIdx + i}:v]zoompan=z='${zoomExpr}':x='iw/2-(iw/zoom/2)':y='ih*0.38-(ih/zoom/2)':d=${phaseFrames}:s=1080x1920:fps=${fps},setsar=1,format=rgba[hero${i + 1}]`
+        `[${pInfo.leftIdx}:v]zoompan=z='${i % 2 === 0 ? zoomInExpr : zoomOutExpr}':x='iw/2-(iw/zoom/2)':y='ih*0.36-(ih/zoom/2)':d=${phaseFrames}:s=${pInfo.outW}x${pInfo.outH}:fps=${fps},setsar=1,pad=${pInfo.outW + 10}:${pInfo.outH}:0:0:color=#0B0D12[sp_l${i + 1}]`,
+        `[${pInfo.rightIdx}:v]zoompan=z='${i % 2 === 0 ? zoomOutExpr : zoomInExpr}':x='iw/2-(iw/zoom/2)':y='ih*0.36-(ih/zoom/2)':d=${phaseFrames}:s=${pInfo.outW}x${pInfo.outH}:fps=${fps},setsar=1[sp_r${i + 1}]`,
+        `[sp_l${i + 1}][sp_r${i + 1}]hstack=inputs=2,pad=1080:1920:0:386:color=#0B0D12,format=rgba[hero${i + 1}]`
       );
     } else {
-      // Edge-to-edge full-width 1080x1120 upper hero padded onto clean #08090d 1080x1920 stage
+      const zoomExpr = i % 2 === 0 ? zoomInExpr : zoomOutExpr;
+      // Place real photo strictly at y=386 on solid #0B0D12 canvas (zero gradients, zero overlap)
       videoFilters.push(
-        `[${heroBaseIdx + i}:v]zoompan=z='${zoomExpr}':x='iw/2-(iw/zoom/2)':y='ih*0.36-(ih/zoom/2)':d=${phaseFrames}:s=1080x1120:fps=${fps},setsar=1,pad=1080:1920:0:0:color=#08090d,format=rgba[hero${i + 1}]`
+        `[${pInfo.idx}:v]zoompan=z='${zoomExpr}':x='iw/2-(iw/zoom/2)':y='ih*0.36-(ih/zoom/2)':d=${phaseFrames}:s=${pInfo.outW}x${pInfo.outH}:fps=${fps},setsar=1,pad=1080:1920:0:386:color=#0B0D12,format=rgba[hero${i + 1}]`
       );
     }
     heroConcatInputs.push(`[hero${i + 1}]`);
@@ -688,8 +778,11 @@ export async function generateReel({
     videoPath,
   ];
 
+  const plateTempFiles = mediaPlates.flatMap((p) =>
+    p.mode === 'split' ? [p.leftPath, p.rightPath] : [p.path]
+  );
   const tempFiles = [
-    ...heroPlates.map((p) => p.path),
+    ...plateTempFiles,
     ...overlayPaths,
     ...voTempFiles,
     ...(generatedAssPath ? [generatedAssPath] : []),
@@ -703,6 +796,7 @@ export async function generateReel({
       durationSec: duration,
       phaseCount: numPhases,
       distinctPhotoCount,
+      visualTemplate: effectiveTemplate,
       voiceoverProvider: voiceover?.provider || null,
       voiceoverModel: voiceover?.model || null,
       voiceoverVoice: voiceover?.voice || null,

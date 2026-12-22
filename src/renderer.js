@@ -282,16 +282,22 @@ export async function renderCarousel({
 export async function renderReelOverlays({
   editorial,
   imageUrl,
+  secondImageUrl = null,
+  visualTemplate = null,
   outputDir,
   prefix = `reel_${Date.now()}`,
   fastBreakingMode = false,
 }) {
   await fs.mkdir(outputDir, { recursive: true });
 
-  const [logoDataUri, bgDataUri] = await Promise.all([
+  const [logoDataUri, bgDataUri, secondBgDataUri] = await Promise.all([
     ensureCleanLogo(),
     resolveImageAsDataUri(imageUrl),
+    secondImageUrl ? resolveImageAsDataUri(secondImageUrl).catch(() => null) : Promise.resolve(null),
   ]);
+
+  const effectiveTemplate = String(visualTemplate || editorial.visual_template || 'HERO_PHOTO').toUpperCase();
+  const visualCard = editorial.visual_card || {};
 
   const rawBeats = Array.isArray(editorial.reel_beats) ? editorial.reel_beats : [];
   const slides = Array.isArray(editorial.carousel_slides) ? editorial.carousel_slides : [];
@@ -356,6 +362,8 @@ export async function renderReelOverlays({
       {
         phase: 'hook',
         showBackground: true,
+        visualTemplate: effectiveTemplate,
+        visualCard,
         category: editorial.category_tag,
         seriesFranchise,
         seriesLabel,
@@ -363,6 +371,7 @@ export async function renderReelOverlays({
         highlightWords: editorial.highlight_words || [],
         subheadline: editorial.subheadline,
         imageUrl: bgDataUri,
+        secondImageUrl: secondBgDataUri,
         logoUrl: logoDataUri,
       }
     );
@@ -381,6 +390,8 @@ export async function renderReelOverlays({
         phase: 'hook',
         showBackground: false,
         isVideoOverlay: true,
+        visualTemplate: effectiveTemplate,
+        visualCard,
         category: editorial.category_tag,
         seriesFranchise,
         seriesLabel,
@@ -408,6 +419,8 @@ export async function renderReelOverlays({
         {
           phase: 'beat',
           showBackground: false,
+          visualTemplate: effectiveTemplate,
+          visualCard,
           category: editorial.category_tag,
           seriesFranchise,
           seriesLabel,
@@ -436,6 +449,8 @@ export async function renderReelOverlays({
       {
         phase: 'beat',
         showBackground: false,
+        visualTemplate: effectiveTemplate,
+        visualCard,
         category: editorial.category_tag,
         seriesFranchise,
         seriesLabel,

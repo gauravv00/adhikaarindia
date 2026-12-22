@@ -320,6 +320,7 @@ async function publishBreakingCandidates(candidates, store, flags) {
         reelTelemetry = {
           reelDurationSec: reel.durationSec,
           distinctPhotoCount: reel.distinctPhotoCount,
+          visualTemplate: reel.visualTemplate,
           voiceoverProvider: reel.voiceoverProvider,
           voiceoverModel: reel.voiceoverModel,
           voiceoverVoice: reel.voiceoverVoice,

@@ -345,6 +345,7 @@ export async function recordArticle(store, record, filePath = config.postedFile)
     ...(record.genre ? { genre: record.genre } : {}),
     ...(record.seriesFranchise ? { seriesFranchise: record.seriesFranchise } : {}),
     ...(record.hookArchetype ? { hookArchetype: record.hookArchetype } : {}),
+    ...(record.visualTemplate ? { visualTemplate: record.visualTemplate } : {}),
     ...(record.triggerType ? { triggerType: record.triggerType } : {}),
     ...(Number.isFinite(Number(record.viralScore)) ? { viralScore: Number(record.viralScore) } : {}),
     ...(Number.isFinite(Number(record.reelDurationSec)) && Number(record.reelDurationSec) > 0
