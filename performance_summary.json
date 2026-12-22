@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-21T07:38:38.862Z",
+  "generatedAt": "2026-12-22T07:47:00.558Z",
   "accountFollowers": 11,
-  "accountMediaCount": 120,
-  "totalPublished": 76,
-  "analyzedPosts": 70,
-  "v2ReelsAnalyzed": 10,
+  "accountMediaCount": 122,
+  "totalPublished": 79,
+  "analyzedPosts": 72,
+  "v2ReelsAnalyzed": 12,
   "minQualifiedReach": 25,
   "minReliableReach": 50,
   "scoringFormula": "rate = ((shares*4 + saved*3 + comments*2 + likes) / (reach + 200)) * 100; score = rate + (reach >= 25 ? 1.5*log10(reach/10) + reelRetentionBonus : 0)",
-  "formatInsight": "Reels strongly dominate discovery (227.56 avg reach, ~128.56x vs Carousels at 1.77 avg reach; score 2.53 vs 0.08). Default to \"reel\" and reserve \"carousel\" only for rare high-save multi-point explainers.",
+  "formatInsight": "Reels strongly dominate discovery (244 avg reach, ~137.85x vs Carousels at 1.77 avg reach; score 2.59 vs 0.08). Default to \"reel\" and reserve \"carousel\" only for rare high-save multi-point explainers.",
   "topGenres": [
     {
       "genre": "india_sports_pride",
@@ -36,14 +36,14 @@
     },
     {
       "genre": "wallet_policy",
-      "posts": 7,
-      "qualifiedPosts": 6,
-      "avgEngagementScore": 2.23,
-      "avgEngagementRate": 0.32,
-      "avgReach": 240.86,
+      "posts": 8,
+      "qualifiedPosts": 7,
+      "avgEngagementScore": 2.19,
+      "avgEngagementRate": 0.28,
+      "avgReach": 223.75,
       "avgShares": 0,
-      "avgSaved": 0.14,
-      "avgLikes": 1.57,
+      "avgSaved": 0.13,
+      "avgLikes": 1.38,
       "avgComments": 0
     },
     {
@@ -59,6 +59,18 @@
       "avgComments": 0
     },
     {
+      "genre": "law_civic_outrage",
+      "posts": 10,
+      "qualifiedPosts": 7,
+      "avgEngagementScore": 1.91,
+      "avgEngagementRate": 0.34,
+      "avgReach": 177.2,
+      "avgShares": 0.4,
+      "avgSaved": 0,
+      "avgLikes": 1.4,
+      "avgComments": 0
+    },
+    {
       "genre": "india_geopolitics",
       "posts": 5,
       "qualifiedPosts": 3,
@@ -68,18 +80,6 @@
       "avgShares": 0,
       "avgSaved": 0.2,
       "avgLikes": 1,
-      "avgComments": 0
-    },
-    {
-      "genre": "law_civic_outrage",
-      "posts": 9,
-      "qualifiedPosts": 6,
-      "avgEngagementScore": 1.48,
-      "avgEngagementRate": 0.13,
-      "avgReach": 83,
-      "avgShares": 0,
-      "avgSaved": 0,
-      "avgLikes": 0.33,
       "avgComments": 0
     },
     {
@@ -110,14 +110,14 @@
     },
     {
       "trigger_type": "wallet_shock",
-      "posts": 4,
-      "qualifiedPosts": 4,
-      "avgEngagementScore": 2.36,
-      "avgEngagementRate": 0.33,
-      "avgReach": 137,
+      "posts": 5,
+      "qualifiedPosts": 5,
+      "avgEngagementScore": 2.28,
+      "avgEngagementRate": 0.26,
+      "avgReach": 130.4,
       "avgShares": 0,
       "avgSaved": 0,
-      "avgLikes": 1,
+      "avgLikes": 0.8,
       "avgComments": 0
     },
     {
@@ -134,14 +134,14 @@
     },
     {
       "trigger_type": "outrage_debate",
-      "posts": 8,
-      "qualifiedPosts": 6,
-      "avgEngagementScore": 1.69,
-      "avgEngagementRate": 0.14,
-      "avgReach": 88.25,
-      "avgShares": 0,
+      "posts": 9,
+      "qualifiedPosts": 7,
+      "avgEngagementScore": 2.15,
+      "avgEngagementRate": 0.37,
+      "avgReach": 192.33,
+      "avgShares": 0.44,
       "avgSaved": 0,
-      "avgLikes": 0.38,
+      "avgLikes": 1.56,
       "avgComments": 0
     },
     {
@@ -183,6 +183,18 @@
   ],
   "topSeriesFranchises": [
     {
+      "series_franchise": "BIG_STORY",
+      "posts": 3,
+      "qualifiedPosts": 3,
+      "avgEngagementScore": 3.21,
+      "avgEngagementRate": 0.84,
+      "avgReach": 397.67,
+      "avgShares": 1.33,
+      "avgSaved": 0,
+      "avgLikes": 4,
+      "avgComments": 0
+    },
+    {
       "series_franchise": "SPORTS_PRIDE",
       "posts": 3,
       "qualifiedPosts": 3,
@@ -220,40 +232,28 @@
     },
     {
       "series_franchise": "RULE_CHANGE_ALERT",
-      "posts": 2,
-      "qualifiedPosts": 2,
-      "avgEngagementScore": 2.3,
-      "avgEngagementRate": 0.49,
-      "avgReach": 106,
+      "posts": 3,
+      "qualifiedPosts": 3,
+      "avgEngagementScore": 2.18,
+      "avgEngagementRate": 0.33,
+      "avgReach": 105.33,
       "avgShares": 0,
       "avgSaved": 0,
-      "avgLikes": 1.5,
-      "avgComments": 0
-    },
-    {
-      "series_franchise": "BIG_STORY",
-      "posts": 2,
-      "qualifiedPosts": 2,
-      "avgEngagementScore": 1.91,
-      "avgEngagementRate": 0.17,
-      "avgReach": 84,
-      "avgShares": 0,
-      "avgSaved": 0,
-      "avgLikes": 0.5,
+      "avgLikes": 1,
       "avgComments": 0
     }
   ],
   "topHookArchetypes": [
     {
       "hook_archetype": "stat_shock",
-      "posts": 2,
-      "qualifiedPosts": 2,
-      "avgEngagementScore": 2.68,
-      "avgEngagementRate": 0.48,
-      "avgReach": 116,
-      "avgShares": 0,
+      "posts": 3,
+      "qualifiedPosts": 3,
+      "avgEngagementScore": 3.73,
+      "avgEngagementRate": 1.05,
+      "avgReach": 419.33,
+      "avgShares": 1.33,
       "avgSaved": 0,
-      "avgLikes": 1.5,
+      "avgLikes": 4.67,
       "avgComments": 0
     },
     {
@@ -294,32 +294,32 @@
     },
     {
       "hook_archetype": "citizen_warning",
-      "posts": 2,
-      "qualifiedPosts": 2,
-      "avgEngagementScore": 1.75,
-      "avgEngagementRate": 0.17,
-      "avgReach": 82,
+      "posts": 3,
+      "qualifiedPosts": 3,
+      "avgEngagementScore": 1.81,
+      "avgEngagementRate": 0.11,
+      "avgReach": 89,
       "avgShares": 0,
       "avgSaved": 0,
-      "avgLikes": 0.5,
+      "avgLikes": 0.33,
       "avgComments": 0
     }
   ],
   "formatComparison": {
     "reel": {
-      "posts": 39,
-      "qualifiedPosts": 39,
-      "avgReach": 227.56,
-      "avgSaved": 0.08,
-      "avgShares": 0.05,
-      "avgLikes": 1.38,
+      "posts": 41,
+      "qualifiedPosts": 41,
+      "avgReach": 244,
+      "avgSaved": 0.07,
+      "avgShares": 0.15,
+      "avgLikes": 1.59,
       "avgComments": 0,
-      "avgEngagementRate": 0.32,
-      "avgEngagementScore": 2.53,
-      "avgPlays": 270.69,
-      "avgWatchTimeMs": 5555.05,
-      "avgSkipRatePct": 58.68,
-      "avgCompletionPct": 37.67,
+      "avgEngagementRate": 0.35,
+      "avgEngagementScore": 2.59,
+      "avgPlays": 291.8,
+      "avgWatchTimeMs": 5594.68,
+      "avgSkipRatePct": 58.37,
+      "avgCompletionPct": 37.8,
       "avgRewatchRatio": 1.2
     },
     "carousel": {
@@ -346,10 +346,10 @@
     }
   },
   "viralScoreCalibration": {
-    "calibratedPosts": 33,
+    "calibratedPosts": 35,
     "excludedLowReachPosts": 12,
-    "pearsonCorrelation": -0.05,
-    "highScoreAvgEngagement": 2.59,
+    "pearsonCorrelation": 0.03,
+    "highScoreAvgEngagement": 2.75,
     "midScoreAvgEngagement": 2.53,
     "byPredictedScore": [
       {
@@ -363,11 +363,11 @@
       },
       {
         "viralScore": 9,
-        "posts": 13,
-        "avgEngagementScore": 2.61,
-        "avgEngagementRate": 0.38,
-        "avgReach": 197.92,
-        "avgShares": 0.08,
+        "posts": 15,
+        "avgEngagementScore": 2.78,
+        "avgEngagementRate": 0.48,
+        "avgReach": 246.8,
+        "avgShares": 0.33,
         "avgSaved": 0
       },
       {
@@ -389,9 +389,24 @@
         "avgSaved": 0.33
       }
     ],
-    "insight": "Well-calibrated on reach-qualified posts: 9-10 picks average 2.59 score vs 2.53 for 7-8 picks (r=-0.05) (12 low-reach post(s) excluded)."
+    "insight": "Well-calibrated on reach-qualified posts: 9-10 picks average 2.75 score vs 2.53 for 7-8 picks (r=0.03) (12 low-reach post(s) excluded)."
   },
   "topPosts": [
+    {
+      "headline": "8 KILLED, 35 INJURED IN DELHI DTC BUS CRASH",
+      "format": "reel",
+      "genre": "law_civic_outrage",
+      "triggerType": "outrage_debate",
+      "viralScore": 9,
+      "reach": 1025,
+      "saved": 0,
+      "shares": 4,
+      "likes": 11,
+      "comments": 0,
+      "engagement_rate": 2.2,
+      "engagement_score": 5.82,
+      "postedAt": "2026-12-21T16:52:54.917Z"
+    },
     {
       "headline": "KING WANTS 6 OUT OF 7 MULTIPLEX SCREENS",
       "format": "reel",
@@ -451,21 +466,6 @@
       "engagement_rate": 0.79,
       "engagement_score": 3.88,
       "postedAt": "2026-12-07T08:03:06.682Z"
-    },
-    {
-      "headline": "INDIA AND EU SEAL LANDMARK TRADE DEAL",
-      "format": "reel",
-      "genre": "india_geopolitics",
-      "triggerType": "national_pride",
-      "viralScore": 9,
-      "reach": 595,
-      "saved": 0,
-      "shares": 0,
-      "likes": 5,
-      "comments": 0,
-      "engagement_rate": 0.63,
-      "engagement_score": 3.74,
-      "postedAt": "2026-12-17T17:03:11.631Z"
     }
   ]
 }
