@@ -13,7 +13,8 @@ const PRESERVE_ACRONYMS = new Set([
   'ED', 'CBI', 'NIA', 'SEBI', 'TRAI', 'DRDO', 'NASA', 'G20', 'BRICS', 'SIM', 'SMS', '5G', '6G',
   'EPFO', 'ITR', 'PAN', 'KYC', 'NPS', 'EMI', 'NRI', 'NCPCR', 'NDTV', 'TOI', 'PIB', 'ANI', 'PTI',
   'CEO', 'IPO', 'FTA', 'LAC', 'LOC', 'BSF', 'IAF', 'NSG', 'CRPF', 'BNS', 'PIL', 'RTI', 'CR',
-  'U-19', 'R-DAY', 'FDA', 'WHO', 'IMF', 'NATO', 'QUAD', 'G7', 'CCTV', 'ATM', 'FASTAG',
+  'U-19', 'R-DAY', 'FDA', 'NATO', 'QUAD', 'G7', 'CCTV', 'ATM', 'FASTAG',
+  'MHA', 'OCI', 'DTC', 'SBI', 'LIC', 'UPSC', 'NEET', 'JEE', 'IIT', 'IIM',
 ]);
 
 const MINOR_TITLE_WORDS = new Set([
@@ -45,6 +46,9 @@ function toBroadcastTitleCase(raw = '') {
 
       if (PRESERVE_ACRONYMS.has(upper)) {
         return `${prefix}${upper}${suffix}`;
+      }
+      if (upper.length >= 3 && upper.endsWith('S') && PRESERVE_ACRONYMS.has(upper.slice(0, -1))) {
+        return `${prefix}${upper.slice(0, -1)}s${suffix}`;
       }
       // Keep currency / numbers with suffix intact (₹76,000, $50M, 84%, 3rd)
       if (/^[₹$]?\d/.test(core)) {
