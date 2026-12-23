@@ -1,10 +1,16 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
+import http from 'node:http';
+import https from 'node:https';
 import { config } from './config.js';
 import { stripEmDashes } from './aiFormatter.js';
 
 const OAUTH_TOKEN_URL = 'https://oauth2.googleapis.com/token';
+const YT_UPLOAD_MULTIPART_URL =
+  'https://www.googleapis.com/upload/youtube/v3/videos?uploadType=multipart&part=snippet,status';
 const YT_UPLOAD_INIT_URL =
   'https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status';
+const MULTIPART_MAX_BYTES = 10 * 1024 * 1024; // 10 MB (15s Shorts are ~1.5-3 MB)
 const YT_TIMEOUT_MS = 60_000;
 
 const PRESERVE_ACRONYMS = new Set([
@@ -251,15 +257,86 @@ async function refreshAccessToken() {
   return json.access_token;
 }
 
+function sendRawRequest(urlStr, { method = 'POST', headers = {}, body = null, timeoutMs = 90_000 } = {}) {
+  return new Promise((resolve, reject) => {
+    const parsed = new URL(urlStr);
+    const transport = parsed.protocol === 'http:' ? http : https;
+    const req = transport.request(
+      parsed,
+      {
+        method,
+        headers,
+      },
+      (res) => {
+        const chunks = [];
+        res.on('data', (chunk) => chunks.push(chunk));
+        res.on('end', () => {
+          const text = Buffer.concat(chunks).toString('utf8');
+          resolve({
+            status: res.statusCode || 0,
+            ok: (res.statusCode || 0) >= 200 && (res.statusCode || 0) < 300,
+            headers: res.headers || {},
+            text,
+          });
+        });
+      }
+    );
+
+    const timer = setTimeout(() => {
+      req.destroy(new Error(`HTTP request timed out after ${timeoutMs}ms`));
+    }, timeoutMs);
+
+    req.on('error', (err) => {
+      clearTimeout(timer);
+      reject(err);
+    });
+    req.on('close', () => clearTimeout(timer));
+
+    if (body) {
+      req.write(body);
+    }
+    req.end();
+  });
+}
+
 /**
- * Publishes an already-rendered 9:16 MP4 Reel to YouTube Shorts via the free YouTube Data API v3
- * resumable upload protocol. Zero extra npm dependencies; strictly non-fatal when wrapped by callers.
+ * Builds an RFC 2387 multipart/related payload (JSON metadata + raw MP4 bytes) for YouTube Data API v3.
+ * Single atomic HTTP POST guarantees YouTube NEVER creates a stuck 0-byte "Processing will begin shortly" shell.
+ */
+export function buildMultipartRelatedBody(payload, videoBytes, boundary = `adhikar_${crypto.randomBytes(12).toString('hex')}`) {
+  const jsonPart = Buffer.from(
+    [
+      `--${boundary}`,
+      'Content-Type: application/json; charset=UTF-8',
+      '',
+      JSON.stringify(payload),
+      `--${boundary}`,
+      'Content-Type: video/mp4',
+      'Content-Transfer-Encoding: binary',
+      '',
+      '',
+    ].join('\r\n'),
+    'utf8'
+  );
+  const closingPart = Buffer.from(`\r\n--${boundary}--\r\n`, 'utf8');
+  return {
+    boundary,
+    body: Buffer.concat([jsonPart, videoBytes, closingPart]),
+  };
+}
+
+/**
+ * Publishes an already-rendered 9:16 MP4 Reel to YouTube Shorts via the free YouTube Data API v3.
+ * Uses single-request atomic `uploadType=multipart` over native `node:https` for all Shorts <= 10 MB
+ * (eliminating Node 22 undici resumable PUT issues and 0-byte ghost videos), with authenticated
+ * resumable fallback for larger files. Strictly non-fatal when wrapped by callers.
  */
 export async function publishShortToYouTube({
   videoPath,
   editorial,
   article,
   privacyStatus = null,
+  uploadBaseUrl = null,
 }) {
   if (!isYoutubeConfigured()) {
     return { skipped: true, reason: 'YouTube Shorts credentials not configured or disabled' };
@@ -297,65 +374,127 @@ export async function publishShortToYouTube({
     },
   };
 
-  // Step 1: Initiate YouTube Data API v3 resumable upload session (costs 1,600 quota units)
-  const initRes = await fetchWithTimeout(
-    YT_UPLOAD_INIT_URL,
-    {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        'Content-Type': 'application/json; charset=UTF-8',
-        'X-Upload-Content-Length': String(videoBytes.length),
-        'X-Upload-Content-Type': 'video/mp4',
-      },
-      body: JSON.stringify(payload),
+  const multipartUrl = uploadBaseUrl
+    ? `${uploadBaseUrl}?uploadType=multipart&part=snippet,status`
+    : YT_UPLOAD_MULTIPART_URL;
+  const resumableInitUrl = uploadBaseUrl
+    ? `${uploadBaseUrl}?uploadType=resumable&part=snippet,status`
+    : YT_UPLOAD_INIT_URL;
+
+  // Fast atomic path for all Shorts <= 10 MB: single multipart/related POST (zero ghost videos possible)
+  if (videoBytes.length <= MULTIPART_MAX_BYTES) {
+    const { boundary, body } = buildMultipartRelatedBody(payload, videoBytes);
+    let lastErr = null;
+
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const res = await sendRawRequest(multipartUrl, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            'Content-Type': `multipart/related; boundary=${boundary}`,
+            'Content-Length': String(body.length),
+          },
+          body,
+          timeoutMs: 90_000,
+        });
+
+        let json = {};
+        try {
+          json = res.text ? JSON.parse(res.text) : {};
+        } catch {
+          json = { raw: res.text.slice(0, 300) };
+        }
+
+        if (!res.ok || !json.id) {
+          const isQuota = /quotaExceeded/i.test(res.text);
+          const err = new Error(
+            `YouTube multipart upload failed (HTTP ${res.status}${isQuota ? ', daily 10,000-unit quota exceeded' : ''}): ${json?.error?.message || res.text.slice(0, 300)}`
+          );
+          err.isQuotaError = isQuota;
+          if (res.status >= 500 && attempt < 2) {
+            lastErr = err;
+            await new Promise((r) => setTimeout(r, 3000));
+            continue;
+          }
+          throw err;
+        }
+
+        return {
+          skipped: false,
+          videoId: json.id,
+          url: `https://www.youtube.com/shorts/${json.id}`,
+          title: meta.title,
+          categoryId: meta.categoryId,
+          privacyStatus: meta.privacyStatus,
+        };
+      } catch (err) {
+        lastErr = err;
+        if (attempt < 2 && /timed out|ECONNRESET|ETIMEDOUT|socket hang up/i.test(err.message || '')) {
+          await new Promise((r) => setTimeout(r, 3000));
+          continue;
+        }
+        throw err;
+      }
+    }
+
+    throw lastErr || new Error('YouTube Shorts multipart upload failed.');
+  }
+
+  // Fallback for large files (> 10 MB): authenticated resumable upload with explicit Content-Range
+  const jsonBuf = Buffer.from(JSON.stringify(payload), 'utf8');
+  const initRes = await sendRawRequest(resumableInitUrl, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json; charset=UTF-8',
+      'Content-Length': String(jsonBuf.length),
+      'X-Upload-Content-Length': String(videoBytes.length),
+      'X-Upload-Content-Type': 'video/mp4',
     },
-    25_000
-  );
+    body: jsonBuf,
+    timeoutMs: 25_000,
+  });
 
   if (!initRes.ok) {
-    const errText = await initRes.text().catch(() => '');
-    const isQuota = /quotaExceeded/i.test(errText);
+    const isQuota = /quotaExceeded/i.test(initRes.text);
     const err = new Error(
-      `YouTube upload init failed (HTTP ${initRes.status}${isQuota ? ' — daily 10,000-unit quota exceeded' : ''}): ${errText.slice(0, 400)}`
+      `YouTube upload init failed (HTTP ${initRes.status}${isQuota ? ', daily 10,000-unit quota exceeded' : ''}): ${initRes.text.slice(0, 400)}`
     );
     err.isQuotaError = isQuota;
     throw err;
   }
 
-  const uploadUrl = initRes.headers.get('location');
+  const uploadUrl = initRes.headers.location;
   if (!uploadUrl) {
     throw new Error('YouTube upload init succeeded but returned no resumable Location header.');
   }
 
-  // Step 2: Upload MP4 bytes with 1 automatic retry on transient 5xx
   let lastErr = null;
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
-      const uploadRes = await fetchWithTimeout(
-        uploadUrl,
-        {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'video/mp4',
-            'Content-Length': String(videoBytes.length),
-          },
-          body: videoBytes,
+      const uploadRes = await sendRawRequest(uploadUrl, {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'video/mp4',
+          'Content-Length': String(videoBytes.length),
+          'Content-Range': `bytes 0-${videoBytes.length - 1}/${videoBytes.length}`,
         },
-        90_000
-      );
+        body: videoBytes,
+        timeoutMs: 90_000,
+      });
 
-      const uploadText = await uploadRes.text();
       let uploadJson = {};
       try {
-        uploadJson = uploadText ? JSON.parse(uploadText) : {};
+        uploadJson = uploadRes.text ? JSON.parse(uploadRes.text) : {};
       } catch {
-        uploadJson = { raw: uploadText.slice(0, 300) };
+        uploadJson = { raw: uploadRes.text.slice(0, 300) };
       }
 
       if (!uploadRes.ok || !uploadJson.id) {
         const err = new Error(
-          `YouTube binary upload failed (HTTP ${uploadRes.status}): ${uploadJson?.error?.message || uploadText.slice(0, 300)}`
+          `YouTube binary upload failed (HTTP ${uploadRes.status}): ${uploadJson?.error?.message || uploadRes.text.slice(0, 300)}`
         );
         if (uploadRes.status >= 500 && attempt < 2) {
           lastErr = err;
@@ -365,18 +504,17 @@ export async function publishShortToYouTube({
         throw err;
       }
 
-      const videoId = uploadJson.id;
       return {
         skipped: false,
-        videoId,
-        url: `https://www.youtube.com/shorts/${videoId}`,
+        videoId: uploadJson.id,
+        url: `https://www.youtube.com/shorts/${uploadJson.id}`,
         title: meta.title,
         categoryId: meta.categoryId,
         privacyStatus: meta.privacyStatus,
       };
     } catch (err) {
       lastErr = err;
-      if (attempt < 2 && /abort|timeout|ECONNRESET|ETIMEDOUT/i.test(err.message || '')) {
+      if (attempt < 2 && /timed out|ECONNRESET|ETIMEDOUT|socket hang up/i.test(err.message || '')) {
         await new Promise((r) => setTimeout(r, 3000));
         continue;
       }
