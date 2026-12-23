@@ -2486,6 +2486,35 @@
       "youtubeVideoId": "mhGL3HEOQ8Q",
       "youtubeUrl": "https://www.youtube.com/shorts/mhGL3HEOQ8Q",
       "postedAt": "2026-12-23T08:02:11.685Z"
+    },
+    {
+      "url": "https://www.ndtv.com/india-news/punjab-polls-bhagwant-manns-aide-facing-central-agency-probe-part-of-aaps-final-list-12504569#publisher=newsstand",
+      "normalizedUrl": "ndtv.com/india-news/punjab-polls-bhagwant-manns-aide-facing-central-agency-probe-part-of-aaps-final-list-12504569",
+      "title": "AAP Drops 40% Of Its MLAs As It Declares All Punjab Poll Candidates",
+      "headline": "AAP DROPS 40% OF ITS MLAS IN PUNJAB",
+      "source": "NDTV - India",
+      "format": "reel",
+      "engineVersion": "v2",
+      "genre": "law_civic_outrage",
+      "seriesFranchise": "BIG_STORY",
+      "hookArchetype": "stat_shock",
+      "visualTemplate": "KINETIC_STAT",
+      "triggerType": "power_shift",
+      "viralScore": 7,
+      "reelDurationSec": 13.31,
+      "distinctPhotoCount": 1,
+      "voiceoverProvider": "gemini",
+      "voiceoverModel": "gemini-3.8-flash-tts",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": false,
+      "formatReason": "Explicit format override (reel).",
+      "publishHourIst": 20,
+      "topicKey": "aap-punjab-mlas-dropped",
+      "status": "published",
+      "instagramMediaId": "17877790032641186",
+      "youtubeVideoId": "b0spBjQ3-vg",
+      "youtubeUrl": "https://www.youtube.com/shorts/b0spBjQ3-vg",
+      "postedAt": "2026-12-23T15:05:36.762Z"
     }
   ]
 }
