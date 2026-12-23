@@ -2457,6 +2457,35 @@
       "status": "published",
       "instagramMediaId": "18180372958459839",
       "postedAt": "2026-12-23T04:52:12.744Z"
+    },
+    {
+      "url": "https://www.thehindu.com/sci-tech/technology/apple-says-security-flaw-exploited-in-extremely-sophisticated-attack/article71847600.ece",
+      "normalizedUrl": "thehindu.com/sci-tech/technology/apple-says-security-flaw-exploited-in-extremely-sophisticated-attack/article71847600.ece",
+      "title": "Apple says security flaw exploited in 'extremely sophisticated attack'",
+      "headline": "APPLE SECURITY FLAW IN SOPHISTICATED ATTACK",
+      "source": "The Hindu - Sci-Tech",
+      "format": "reel",
+      "engineVersion": "v2",
+      "genre": "tech_isro_future",
+      "seriesFranchise": "RULE_CHANGE_ALERT",
+      "hookArchetype": "entity_stakes",
+      "visualTemplate": "KINETIC_STAT",
+      "triggerType": "outrage_debate",
+      "viralScore": 8,
+      "reelDurationSec": 14.42,
+      "distinctPhotoCount": 1,
+      "voiceoverProvider": "gemini",
+      "voiceoverModel": "gemini-3.8-flash-tts",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": true,
+      "formatReason": "Explicit format override (reel).",
+      "publishHourIst": 13,
+      "topicKey": "apple-security-flaw",
+      "status": "published",
+      "instagramMediaId": "18204180757383923",
+      "youtubeVideoId": "mhGL3HEOQ8Q",
+      "youtubeUrl": "https://www.youtube.com/shorts/mhGL3HEOQ8Q",
+      "postedAt": "2026-12-23T08:02:11.685Z"
     }
   ]
 }
