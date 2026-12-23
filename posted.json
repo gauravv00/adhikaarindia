@@ -2401,6 +2401,33 @@
         "privacyStatus": "public",
         "lastChecked": "2026-12-22T19:14:15.942Z"
       }
+    },
+    {
+      "url": "https://www.ndtv.com/india-news/telangana-sir-over-73-lakh-names-excluded-from-final-electoral-roll-12501705#publisher=newsstand",
+      "normalizedUrl": "ndtv.com/india-news/telangana-sir-over-73-lakh-names-excluded-from-final-electoral-roll-12501705",
+      "title": "Telangana SIR: Over 73 Lakh Names Excluded From Final Electoral Roll",
+      "headline": "73 LAKH NAMES DROPPED IN TELANGANA ROLL",
+      "source": "NDTV - India",
+      "format": "reel",
+      "engineVersion": "v2",
+      "genre": "law_civic_outrage",
+      "seriesFranchise": "RULE_CHANGE_ALERT",
+      "hookArchetype": "stat_shock",
+      "visualTemplate": "KINETIC_STAT",
+      "triggerType": "outrage_debate",
+      "viralScore": 9,
+      "reelDurationSec": 15.13,
+      "distinctPhotoCount": 1,
+      "voiceoverProvider": "gemini",
+      "voiceoverModel": "gemini-3.8-flash-tts",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": true,
+      "formatReason": "Explicit format override (reel).",
+      "publishHourIst": 8,
+      "topicKey": "telangana-voter-deletion",
+      "status": "published",
+      "instagramMediaId": "17934105834184354",
+      "postedAt": "2026-12-23T03:02:42.812Z"
     }
   ]
 }
