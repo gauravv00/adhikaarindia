@@ -2428,6 +2428,35 @@
       "status": "published",
       "instagramMediaId": "17934105834184354",
       "postedAt": "2026-12-23T03:02:42.812Z"
+    },
+    {
+      "url": "https://www.thehindu.com/news/cities/Delhi/over-100-flights-face-delays-as-dense-fog-impacts-operations-at-delhi-airport/article71847740.ece",
+      "normalizedUrl": "thehindu.com/news/cities/Delhi/over-100-flights-face-delays-as-dense-fog-impacts-operations-at-delhi-airport/article71847740.ece",
+      "title": "Over 100 flights face delays as dense fog impacts operations at Delhi airport",
+      "headline": "OVER 100 FLIGHTS DELAYED AT DELHI AIRPORT",
+      "source": "The Hindu - National",
+      "format": "reel",
+      "engineVersion": "v2",
+      "genre": "wallet_policy",
+      "seriesFranchise": "BIG_STORY",
+      "hookArchetype": "entity_stakes",
+      "visualTemplate": "HERO_PHOTO",
+      "triggerType": "wallet_shock",
+      "viralScore": 8,
+      "reelDurationSec": 16.64,
+      "distinctPhotoCount": 1,
+      "voiceoverProvider": "gemini",
+      "voiceoverModel": "gemini-3.8-flash-tts",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": false,
+      "formatReason": "Tier-1 Breaking Radar (WAVE:4x outlets in 8m)",
+      "isBreaking": true,
+      "waveOutlets": 4,
+      "publishHourIst": 10,
+      "topicKey": "delhi-airport-fog-delays",
+      "status": "published",
+      "instagramMediaId": "18180372958459839",
+      "postedAt": "2026-12-23T04:52:12.744Z"
     }
   ]
 }
