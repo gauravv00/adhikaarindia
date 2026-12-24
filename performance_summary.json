@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-23T07:38:25.580Z",
+  "generatedAt": "2026-12-24T07:41:53.386Z",
   "accountFollowers": 11,
-  "accountMediaCount": 125,
-  "totalPublished": 82,
-  "analyzedPosts": 74,
-  "v2ReelsAnalyzed": 14,
+  "accountMediaCount": 127,
+  "totalPublished": 84,
+  "analyzedPosts": 78,
+  "v2ReelsAnalyzed": 18,
   "minQualifiedReach": 25,
   "minReliableReach": 50,
   "scoringFormula": "rate = ((shares*4 + saved*3 + comments*2 + likes) / (reach + 200)) * 100; score = rate + (reach >= 25 ? 1.5*log10(reach/10) + reelRetentionBonus : 0)",
-  "formatInsight": "Reels strongly dominate discovery (241.28 avg reach, ~136.32x vs Carousels at 1.77 avg reach; score 2.61 vs 0.08). Default to \"reel\" and reserve \"carousel\" only for rare high-save multi-point explainers.",
+  "formatInsight": "Reels strongly dominate discovery (227 avg reach, ~128.25x vs Carousels at 1.77 avg reach; score 2.55 vs 0.08). Default to \"reel\" and reserve \"carousel\" only for rare high-save multi-point explainers.",
   "topGenres": [
     {
       "genre": "india_sports_pride",
@@ -36,14 +36,14 @@
     },
     {
       "genre": "wallet_policy",
-      "posts": 9,
-      "qualifiedPosts": 8,
-      "avgEngagementScore": 2.22,
-      "avgEngagementRate": 0.25,
-      "avgReach": 227.44,
-      "avgShares": 0,
-      "avgSaved": 0.11,
-      "avgLikes": 1.22,
+      "posts": 10,
+      "qualifiedPosts": 9,
+      "avgEngagementScore": 2.32,
+      "avgEngagementRate": 0.35,
+      "avgReach": 216,
+      "avgShares": 0.1,
+      "avgSaved": 0.1,
+      "avgLikes": 1.1,
       "avgComments": 0
     },
     {
@@ -60,14 +60,14 @@
     },
     {
       "genre": "law_civic_outrage",
-      "posts": 10,
-      "qualifiedPosts": 7,
-      "avgEngagementScore": 1.91,
-      "avgEngagementRate": 0.34,
-      "avgReach": 177.8,
-      "avgShares": 0.4,
+      "posts": 12,
+      "qualifiedPosts": 9,
+      "avgEngagementScore": 1.85,
+      "avgEngagementRate": 0.28,
+      "avgReach": 160.67,
+      "avgShares": 0.33,
       "avgSaved": 0,
-      "avgLikes": 1.4,
+      "avgLikes": 1.17,
       "avgComments": 0
     },
     {
@@ -84,14 +84,14 @@
     },
     {
       "genre": "tech_isro_future",
-      "posts": 6,
-      "qualifiedPosts": 3,
-      "avgEngagementScore": 1,
-      "avgEngagementRate": 0.2,
-      "avgReach": 37.83,
+      "posts": 7,
+      "qualifiedPosts": 4,
+      "avgEngagementScore": 1.06,
+      "avgEngagementRate": 0.24,
+      "avgReach": 36.86,
       "avgShares": 0,
       "avgSaved": 0,
-      "avgLikes": 0.5,
+      "avgLikes": 0.57,
       "avgComments": 0
     }
   ],
@@ -110,14 +110,14 @@
     },
     {
       "trigger_type": "wallet_shock",
-      "posts": 6,
-      "qualifiedPosts": 6,
-      "avgEngagementScore": 2.31,
-      "avgEngagementRate": 0.22,
-      "avgReach": 151.5,
-      "avgShares": 0,
+      "posts": 7,
+      "qualifiedPosts": 7,
+      "avgEngagementScore": 2.44,
+      "avgEngagementRate": 0.37,
+      "avgReach": 146,
+      "avgShares": 0.14,
       "avgSaved": 0,
-      "avgLikes": 0.67,
+      "avgLikes": 0.57,
       "avgComments": 0
     },
     {
@@ -134,14 +134,14 @@
     },
     {
       "trigger_type": "outrage_debate",
-      "posts": 9,
-      "qualifiedPosts": 7,
-      "avgEngagementScore": 2.15,
-      "avgEngagementRate": 0.37,
-      "avgReach": 193,
-      "avgShares": 0.44,
+      "posts": 11,
+      "qualifiedPosts": 9,
+      "avgEngagementScore": 1.99,
+      "avgEngagementRate": 0.34,
+      "avgReach": 164.64,
+      "avgShares": 0.36,
       "avgSaved": 0,
-      "avgLikes": 1.56,
+      "avgLikes": 1.36,
       "avgComments": 0
     },
     {
@@ -170,28 +170,28 @@
     },
     {
       "trigger_type": "power_shift",
-      "posts": 4,
-      "qualifiedPosts": 1,
-      "avgEngagementScore": 0.64,
-      "avgEngagementRate": 0.13,
-      "avgReach": 27.75,
+      "posts": 5,
+      "qualifiedPosts": 2,
+      "avgEngagementScore": 0.91,
+      "avgEngagementRate": 0.1,
+      "avgReach": 43.6,
       "avgShares": 0,
       "avgSaved": 0,
-      "avgLikes": 0.25,
+      "avgLikes": 0.2,
       "avgComments": 0
     }
   ],
   "topSeriesFranchises": [
     {
       "series_franchise": "BIG_STORY",
-      "posts": 3,
-      "qualifiedPosts": 3,
-      "avgEngagementScore": 3.21,
-      "avgEngagementRate": 0.84,
-      "avgReach": 399.33,
-      "avgShares": 1.33,
+      "posts": 5,
+      "qualifiedPosts": 5,
+      "avgEngagementScore": 2.96,
+      "avgEngagementRate": 0.76,
+      "avgReach": 283.8,
+      "avgShares": 1,
       "avgSaved": 0,
-      "avgLikes": 4,
+      "avgLikes": 2.4,
       "avgComments": 0
     },
     {
@@ -232,28 +232,28 @@
     },
     {
       "series_franchise": "RULE_CHANGE_ALERT",
-      "posts": 4,
-      "qualifiedPosts": 4,
-      "avgEngagementScore": 2.25,
-      "avgEngagementRate": 0.24,
-      "avgReach": 143.25,
+      "posts": 6,
+      "qualifiedPosts": 6,
+      "avgEngagementScore": 1.93,
+      "avgEngagementRate": 0.23,
+      "avgReach": 107.67,
       "avgShares": 0,
       "avgSaved": 0,
-      "avgLikes": 0.75,
+      "avgLikes": 0.67,
       "avgComments": 0
     }
   ],
   "topHookArchetypes": [
     {
       "hook_archetype": "stat_shock",
-      "posts": 3,
-      "qualifiedPosts": 3,
-      "avgEngagementScore": 3.73,
-      "avgEngagementRate": 1.05,
-      "avgReach": 421,
-      "avgShares": 1.33,
+      "posts": 5,
+      "qualifiedPosts": 5,
+      "avgEngagementScore": 2.86,
+      "avgEngagementRate": 0.63,
+      "avgReach": 282.6,
+      "avgShares": 0.8,
       "avgSaved": 0,
-      "avgLikes": 4.67,
+      "avgLikes": 2.8,
       "avgComments": 0
     },
     {
@@ -265,6 +265,18 @@
       "avgReach": 109,
       "avgShares": 0.25,
       "avgSaved": 0.25,
+      "avgLikes": 0.5,
+      "avgComments": 0
+    },
+    {
+      "hook_archetype": "entity_stakes",
+      "posts": 2,
+      "qualifiedPosts": 2,
+      "avgEngagementScore": 2.33,
+      "avgEngagementRate": 0.85,
+      "avgReach": 71.5,
+      "avgShares": 0.5,
+      "avgSaved": 0,
       "avgLikes": 0.5,
       "avgComments": 0
     },
@@ -298,7 +310,7 @@
       "qualifiedPosts": 4,
       "avgEngagementScore": 1.97,
       "avgEngagementRate": 0.08,
-      "avgReach": 131,
+      "avgReach": 131.25,
       "avgShares": 0,
       "avgSaved": 0,
       "avgLikes": 0.25,
@@ -308,24 +320,36 @@
   "topVisualTemplates": [
     {
       "visual_template": "HERO_PHOTO",
-      "posts": 13,
-      "qualifiedPosts": 13,
-      "avgEngagementScore": 2.65,
-      "avgReach": 192.85,
-      "avgWatchTimeMs": 5337.92,
-      "avgSkipRatePct": 59.65,
-      "avgCompletionPct": 35.91,
-      "avgShares": 0.38,
-      "avgSaved": 0.08
+      "posts": 14,
+      "qualifiedPosts": 14,
+      "avgEngagementScore": 2.69,
+      "avgReach": 187.29,
+      "avgWatchTimeMs": 5309.14,
+      "avgSkipRatePct": 59.37,
+      "avgCompletionPct": 35.46,
+      "avgShares": 0.43,
+      "avgSaved": 0.07
+    },
+    {
+      "visual_template": "KINETIC_STAT",
+      "posts": 3,
+      "qualifiedPosts": 3,
+      "avgEngagementScore": 1.53,
+      "avgReach": 59.67,
+      "avgWatchTimeMs": 3535.33,
+      "avgSkipRatePct": 66.9,
+      "avgCompletionPct": 25.26,
+      "avgShares": 0,
+      "avgSaved": 0
     }
   ],
   "retentionCoaching": {
-    "active": false,
+    "active": true,
     "minV2ReelsRequired": 15,
-    "v2ReelsAnalyzed": 14,
-    "avgV2SkipRatePct": 59.65,
-    "avgV2WatchTimeMs": 5337.92,
-    "avgV2CompletionPct": 35.91,
+    "v2ReelsAnalyzed": 18,
+    "avgV2SkipRatePct": 60.7,
+    "avgV2WatchTimeMs": 4996.12,
+    "avgV2CompletionPct": 33.66,
     "winners": [
       {
         "headline": "VIRAT KOHLI OFFERED $50 MILLION BY PSL TEAM",
@@ -344,24 +368,24 @@
         "seriesFranchise": "BIG_STORY",
         "hookArchetype": "stat_shock",
         "visualTemplate": "HERO_PHOTO",
-        "reach": 1030,
+        "reach": 1032,
         "skipRatePct": 39.2,
-        "watchTimeSec": 7.91,
+        "watchTimeSec": 7.9,
         "shares": 4,
         "saved": 0,
-        "score": 5.82
+        "score": 5.81
       },
       {
-        "headline": "7 DEAD IN BANGLADESH CLASHES OVER HASINA RETURN",
-        "seriesFranchise": "INDIA_POWER_PLAY",
-        "hookArchetype": "power_clash",
-        "visualTemplate": "HERO_PHOTO",
-        "reach": 105,
-        "skipRatePct": 51.4,
-        "watchTimeSec": 6.43,
+        "headline": "AAP DROPS 40% OF ITS MLAS IN PUNJAB",
+        "seriesFranchise": "BIG_STORY",
+        "hookArchetype": "stat_shock",
+        "visualTemplate": "KINETIC_STAT",
+        "reach": 107,
+        "skipRatePct": 50.5,
+        "watchTimeSec": 5.13,
         "shares": 0,
         "saved": 0,
-        "score": 2.05
+        "score": 1.99
       }
     ],
     "losers": [
@@ -390,23 +414,23 @@
         "score": 1.41
       },
       {
-        "headline": "3 CRORE AADHAAR NUMBERS DEACTIVATED BY UIDAI",
+        "headline": "APPLE SECURITY FLAW IN SOPHISTICATED ATTACK",
         "seriesFranchise": "RULE_CHANGE_ALERT",
-        "hookArchetype": "stat_shock",
-        "visualTemplate": "HERO_PHOTO",
-        "reach": 110,
-        "skipRatePct": 67.9,
-        "watchTimeSec": 4.45,
+        "hookArchetype": "entity_stakes",
+        "visualTemplate": "KINETIC_STAT",
+        "reach": 31,
+        "skipRatePct": 75.8,
+        "watchTimeSec": 3.17,
         "shares": 0,
         "saved": 0,
-        "score": 2.54
+        "score": 1.46
       }
     ]
   },
   "youtubeSummary": {
-    "totalShortsTracked": 1,
+    "totalShortsTracked": 3,
     "totalViews": 7,
-    "avgViews": 7,
+    "avgViews": 2.33,
     "totalLikes": 4,
     "totalComments": 0,
     "topShorts": [
@@ -415,8 +439,28 @@
         "youtubeVideoId": "WsQtoPDzt3I",
         "youtubeUrl": "https://www.youtube.com/shorts/WsQtoPDzt3I",
         "visualTemplate": "HERO_PHOTO",
-        "views": 7,
+        "views": 4,
         "likes": 4,
+        "comments": 0,
+        "privacyStatus": "public"
+      },
+      {
+        "headline": "APPLE SECURITY FLAW IN SOPHISTICATED ATTACK",
+        "youtubeVideoId": "mhGL3HEOQ8Q",
+        "youtubeUrl": "https://www.youtube.com/shorts/mhGL3HEOQ8Q",
+        "visualTemplate": "KINETIC_STAT",
+        "views": 3,
+        "likes": 0,
+        "comments": 0,
+        "privacyStatus": "public"
+      },
+      {
+        "headline": "AAP DROPS 40% OF ITS MLAS IN PUNJAB",
+        "youtubeVideoId": "b0spBjQ3-vg",
+        "youtubeUrl": "https://www.youtube.com/shorts/b0spBjQ3-vg",
+        "visualTemplate": "KINETIC_STAT",
+        "views": 0,
+        "likes": 0,
         "comments": 0,
         "privacyStatus": "public"
       }
@@ -424,19 +468,19 @@
   },
   "formatComparison": {
     "reel": {
-      "posts": 43,
-      "qualifiedPosts": 43,
-      "avgReach": 241.28,
-      "avgSaved": 0.07,
-      "avgShares": 0.16,
-      "avgLikes": 1.51,
+      "posts": 47,
+      "qualifiedPosts": 47,
+      "avgReach": 227,
+      "avgSaved": 0.06,
+      "avgShares": 0.17,
+      "avgLikes": 1.4,
       "avgComments": 0,
       "avgEngagementRate": 0.37,
-      "avgEngagementScore": 2.61,
-      "avgPlays": 288.26,
-      "avgWatchTimeMs": 5584.91,
-      "avgSkipRatePct": 58.23,
-      "avgCompletionPct": 37.6,
+      "avgEngagementScore": 2.55,
+      "avgPlays": 270.87,
+      "avgWatchTimeMs": 5440.26,
+      "avgSkipRatePct": 58.73,
+      "avgCompletionPct": 36.65,
       "avgRewatchRatio": 1.2
     },
     "carousel": {
@@ -463,11 +507,11 @@
     }
   },
   "viralScoreCalibration": {
-    "calibratedPosts": 37,
+    "calibratedPosts": 41,
     "excludedLowReachPosts": 12,
-    "pearsonCorrelation": 0.01,
-    "highScoreAvgEngagement": 2.74,
-    "midScoreAvgEngagement": 2.57,
+    "pearsonCorrelation": 0.02,
+    "highScoreAvgEngagement": 2.65,
+    "midScoreAvgEngagement": 2.53,
     "byPredictedScore": [
       {
         "viralScore": 10,
@@ -480,33 +524,33 @@
       },
       {
         "viralScore": 9,
-        "posts": 16,
-        "avgEngagementScore": 2.76,
-        "avgEngagementRate": 0.45,
-        "avgReach": 247.75,
-        "avgShares": 0.31,
+        "posts": 17,
+        "avgEngagementScore": 2.66,
+        "avgEngagementRate": 0.42,
+        "avgReach": 235.76,
+        "avgShares": 0.29,
         "avgSaved": 0
       },
       {
         "viralScore": 8,
-        "posts": 17,
-        "avgEngagementScore": 2.5,
-        "avgEngagementRate": 0.34,
-        "avgReach": 225.18,
-        "avgShares": 0.12,
-        "avgSaved": 0.12
+        "posts": 19,
+        "avgEngagementScore": 2.48,
+        "avgEngagementRate": 0.4,
+        "avgReach": 209,
+        "avgShares": 0.16,
+        "avgSaved": 0.11
       },
       {
         "viralScore": 7,
-        "posts": 3,
-        "avgEngagementScore": 2.99,
-        "avgEngagementRate": 0.23,
-        "avgReach": 480.33,
+        "posts": 4,
+        "avgEngagementScore": 2.74,
+        "avgEngagementRate": 0.17,
+        "avgReach": 387,
         "avgShares": 0,
-        "avgSaved": 0.33
+        "avgSaved": 0.25
       }
     ],
-    "insight": "Well-calibrated on reach-qualified posts: 9-10 picks average 2.74 score vs 2.57 for 7-8 picks (r=0.01) (12 low-reach post(s) excluded)."
+    "insight": "Well-calibrated on reach-qualified posts: 9-10 picks average 2.65 score vs 2.53 for 7-8 picks (r=0.02) (12 low-reach post(s) excluded)."
   },
   "topPosts": [
     {
@@ -515,13 +559,13 @@
       "genre": "law_civic_outrage",
       "triggerType": "outrage_debate",
       "viralScore": 9,
-      "reach": 1030,
+      "reach": 1032,
       "saved": 0,
       "shares": 4,
       "likes": 11,
       "comments": 0,
-      "engagement_rate": 2.2,
-      "engagement_score": 5.82,
+      "engagement_rate": 2.19,
+      "engagement_score": 5.81,
       "postedAt": "2026-12-21T16:52:54.917Z"
     },
     {
