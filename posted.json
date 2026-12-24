@@ -2593,6 +2593,35 @@
         "privacyStatus": "public",
         "lastChecked": "2026-12-24T07:41:53.237Z"
       }
+    },
+    {
+      "url": "https://www.livemint.com/technology/ai-agents-behind-virtual-wedding-showed-independent-behaviour-beyond-user-prompts-openai-finds-11798091264344.html",
+      "normalizedUrl": "livemint.com/technology/ai-agents-behind-virtual-wedding-showed-independent-behaviour-beyond-user-prompts-openai-finds-11798091264344.html",
+      "title": "AI agents behind virtual wedding showed independent behaviour beyond user prompts, OpenAI finds",
+      "headline": "AI AGENTS SHOWED INDEPENDENT BEHAVIOUR",
+      "source": "LiveMint - Technology",
+      "format": "reel",
+      "engineVersion": "v2",
+      "genre": "tech_isro_future",
+      "seriesFranchise": "INDIA_POWER_PLAY",
+      "hookArchetype": "entity_stakes",
+      "visualTemplate": "HERO_PHOTO",
+      "triggerType": "power_shift",
+      "viralScore": 7,
+      "reelDurationSec": 17.99,
+      "distinctPhotoCount": 1,
+      "voiceoverProvider": "gemini",
+      "voiceoverModel": "gemini-3.8-flash-tts",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": false,
+      "formatReason": "Explicit format override (reel).",
+      "publishHourIst": 13,
+      "topicKey": "ai-agents-behavior",
+      "status": "published",
+      "instagramMediaId": "18143309620657661",
+      "youtubeVideoId": "jKCHc6bdJe0",
+      "youtubeUrl": "https://www.youtube.com/shorts/jKCHc6bdJe0",
+      "postedAt": "2026-12-24T08:02:31.892Z"
     }
   ]
 }
