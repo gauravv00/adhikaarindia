@@ -2622,6 +2622,35 @@
       "youtubeVideoId": "jKCHc6bdJe0",
       "youtubeUrl": "https://www.youtube.com/shorts/jKCHc6bdJe0",
       "postedAt": "2026-12-24T08:02:31.892Z"
+    },
+    {
+      "url": "https://www.thehindu.com/sport/cricket/vijay-hazare-trophy-jaiswals-unbeaten-ton-powers-mumbai-past-hyderabad/article71853362.ece",
+      "normalizedUrl": "thehindu.com/sport/cricket/vijay-hazare-trophy-jaiswals-unbeaten-ton-powers-mumbai-past-hyderabad/article71853362.ece",
+      "title": "Vijay Hazare Trophy: Jaiswal’s unbeaten ton powers Mumbai past Hyderabad",
+      "headline": "JAISWAL HITS THIRD STRAIGHT TON IN VIJAY HAZARE",
+      "source": "The Hindu - Sport",
+      "format": "reel",
+      "engineVersion": "v2",
+      "genre": "india_sports_pride",
+      "seriesFranchise": "SPORTS_PRIDE",
+      "hookArchetype": "pride_milestone",
+      "visualTemplate": "HERO_PHOTO",
+      "triggerType": "national_pride",
+      "viralScore": 8,
+      "reelDurationSec": 15.71,
+      "distinctPhotoCount": 1,
+      "voiceoverProvider": "gemini",
+      "voiceoverModel": "gemini-3.8-flash-tts",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": false,
+      "formatReason": "Explicit format override (reel).",
+      "publishHourIst": 20,
+      "topicKey": "jaiswal-vijay-hazare-century",
+      "status": "published",
+      "instagramMediaId": "18098730404185788",
+      "youtubeVideoId": "XNFjihPwMdc",
+      "youtubeUrl": "https://www.youtube.com/shorts/XNFjihPwMdc",
+      "postedAt": "2026-12-24T15:02:21.659Z"
     }
   ]
 }
