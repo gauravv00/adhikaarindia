@@ -2651,6 +2651,35 @@
       "youtubeVideoId": "XNFjihPwMdc",
       "youtubeUrl": "https://www.youtube.com/shorts/XNFjihPwMdc",
       "postedAt": "2026-12-24T15:02:21.659Z"
+    },
+    {
+      "url": "https://www.livemint.com/news/india/indiafrance-rafale-deal-hyderabad-may-get-final-assembly-line-for-96-made-in-india-fighter-jets-report-says-11798128043467.html",
+      "normalizedUrl": "livemint.com/news/india/indiafrance-rafale-deal-hyderabad-may-get-final-assembly-line-for-96-made-in-india-fighter-jets-report-says-11798128043467.html",
+      "title": "India-France Rafale deal: Hyderabad may get final assembly line for 96 Made-in-India fighter jets, report says",
+      "headline": "INDIA FRANCE RAFALE DEAL TO HYDERABAD",
+      "source": "LiveMint - News",
+      "format": "reel",
+      "engineVersion": "v2",
+      "genre": "india_geopolitics",
+      "seriesFranchise": "INDIA_POWER_PLAY",
+      "hookArchetype": "power_clash",
+      "visualTemplate": "HERO_PHOTO",
+      "triggerType": "national_pride",
+      "viralScore": 8,
+      "reelDurationSec": 16.72,
+      "distinctPhotoCount": 1,
+      "voiceoverProvider": "gemini",
+      "voiceoverModel": "gemini-3.8-flash-tts",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": false,
+      "formatReason": "Explicit format override (reel).",
+      "publishHourIst": 8,
+      "topicKey": "rafale-assembly-hyderabad",
+      "status": "published",
+      "instagramMediaId": "18046227488902420",
+      "youtubeVideoId": "MLBNFgDE9jI",
+      "youtubeUrl": "https://www.youtube.com/shorts/MLBNFgDE9jI",
+      "postedAt": "2026-12-25T03:02:12.061Z"
     }
   ]
 }
