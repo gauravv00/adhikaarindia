@@ -2680,6 +2680,37 @@
       "youtubeVideoId": "MLBNFgDE9jI",
       "youtubeUrl": "https://www.youtube.com/shorts/MLBNFgDE9jI",
       "postedAt": "2026-12-25T03:02:12.061Z"
+    },
+    {
+      "url": "https://www.ndtv.com/india-news/video-all-flights-cancelled-at-srinagar-airport-amid-heavy-snowfall-12511144#publisher=newsstand",
+      "normalizedUrl": "ndtv.com/india-news/video-all-flights-cancelled-at-srinagar-airport-amid-heavy-snowfall-12511144",
+      "title": "Video: All Flights Cancelled At Srinagar Airport Amid Heavy Snowfall",
+      "headline": "ALL FLIGHTS CANCELLED AT SRINAGAR AIRPORT",
+      "source": "NDTV - India",
+      "format": "reel",
+      "engineVersion": "v2",
+      "genre": "law_civic_outrage",
+      "seriesFranchise": "BIG_STORY",
+      "hookArchetype": "entity_stakes",
+      "visualTemplate": "HERO_PHOTO",
+      "triggerType": "wallet_shock",
+      "viralScore": 8,
+      "reelDurationSec": 14.06,
+      "distinctPhotoCount": 2,
+      "voiceoverProvider": "gemini",
+      "voiceoverModel": "gemini-3.8-flash-tts+gemini-3.8-flash-lite-tts",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": true,
+      "formatReason": "Tier-1 Breaking Radar (WAVE:4x outlets in 5m)",
+      "isBreaking": true,
+      "waveOutlets": 4,
+      "publishHourIst": 11,
+      "topicKey": "srinagar-airport-snowfall",
+      "status": "published",
+      "instagramMediaId": "18112230797328832",
+      "youtubeVideoId": "Ziry0foWy_k",
+      "youtubeUrl": "https://www.youtube.com/shorts/Ziry0foWy_k",
+      "postedAt": "2026-12-25T06:12:19.871Z"
     }
   ]
 }
