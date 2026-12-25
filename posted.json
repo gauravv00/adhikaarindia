@@ -2771,6 +2771,35 @@
         "privacyStatus": "public",
         "lastChecked": "2026-12-25T07:54:35.835Z"
       }
+    },
+    {
+      "url": "https://www.ndtv.com/world-news/sheikh-hasinas-new-homecoming-plan-bangladesh-despite-death-sentence-awami-league-plans-mass-welcome-12512619#publisher=newsstand",
+      "normalizedUrl": "ndtv.com/world-news/sheikh-hasinas-new-homecoming-plan-bangladesh-despite-death-sentence-awami-league-plans-mass-welcome-12512619",
+      "title": "Sheikh Hasina's New Homecoming Plan Despite Death Sentence, Awami League Preps Mass Welcome",
+      "headline": "SHEIKH HASINA PLANS RETURN TO BANGLADESH",
+      "source": "NDTV - World",
+      "format": "reel",
+      "engineVersion": "v2",
+      "genre": "india_geopolitics",
+      "seriesFranchise": "BIG_STORY",
+      "hookArchetype": "entity_stakes",
+      "visualTemplate": "HERO_PHOTO",
+      "triggerType": "power_shift",
+      "viralScore": 8,
+      "reelDurationSec": 15.27,
+      "distinctPhotoCount": 2,
+      "voiceoverProvider": "gemini",
+      "voiceoverModel": "gemini-3.8-flash-tts",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": false,
+      "formatReason": "Explicit format override (reel).",
+      "publishHourIst": 20,
+      "topicKey": "sheikh-hasina-return-plan",
+      "status": "published",
+      "instagramMediaId": "18124289303049467",
+      "youtubeVideoId": "SP2GhMfTp-Q",
+      "youtubeUrl": "https://www.youtube.com/shorts/SP2GhMfTp-Q",
+      "postedAt": "2026-12-25T15:03:10.627Z"
     }
   ]
 }
