@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-25T07:54:35.977Z",
+  "generatedAt": "2026-12-26T07:38:48.509Z",
   "accountFollowers": 11,
-  "accountMediaCount": 131,
-  "totalPublished": 88,
-  "analyzedPosts": 80,
-  "v2ReelsAnalyzed": 20,
+  "accountMediaCount": 133,
+  "totalPublished": 90,
+  "analyzedPosts": 83,
+  "v2ReelsAnalyzed": 23,
   "minQualifiedReach": 25,
   "minReliableReach": 50,
   "scoringFormula": "rate = ((shares*4 + saved*3 + comments*2 + likes) / (reach + 200)) * 100; score = rate + (reach >= 25 ? 1.5*log10(reach/10) + reelRetentionBonus : 0)",
-  "formatInsight": "Reels strongly dominate discovery (220.76 avg reach, ~124.72x vs Carousels at 1.77 avg reach; score 2.51 vs 0.08). Default to \"reel\" and reserve \"carousel\" only for rare high-save multi-point explainers.",
+  "formatInsight": "Reels strongly dominate discovery (214.25 avg reach, ~121.05x vs Carousels at 1.77 avg reach; score 2.55 vs 0.08). Default to \"reel\" and reserve \"carousel\" only for rare high-save multi-point explainers.",
   "topGenres": [
     {
       "genre": "india_sports_pride",
@@ -16,7 +16,7 @@
       "qualifiedPosts": 10,
       "avgEngagementScore": 2.52,
       "avgEngagementRate": 0.42,
-      "avgReach": 111,
+      "avgReach": 111.1,
       "avgShares": 0.1,
       "avgSaved": 0,
       "avgLikes": 0.9,
@@ -60,26 +60,26 @@
     },
     {
       "genre": "law_civic_outrage",
-      "posts": 12,
-      "qualifiedPosts": 9,
-      "avgEngagementScore": 1.86,
-      "avgEngagementRate": 0.28,
-      "avgReach": 160.83,
-      "avgShares": 0.33,
+      "posts": 13,
+      "qualifiedPosts": 10,
+      "avgEngagementScore": 2.06,
+      "avgEngagementRate": 0.45,
+      "avgReach": 157.08,
+      "avgShares": 0.46,
       "avgSaved": 0,
-      "avgLikes": 1.17,
+      "avgLikes": 1.08,
       "avgComments": 0
     },
     {
       "genre": "india_geopolitics",
-      "posts": 5,
-      "qualifiedPosts": 3,
-      "avgEngagementScore": 1.74,
-      "avgEngagementRate": 0.32,
-      "avgReach": 161.4,
+      "posts": 7,
+      "qualifiedPosts": 5,
+      "avgEngagementScore": 2.01,
+      "avgEngagementRate": 0.28,
+      "avgReach": 145.29,
       "avgShares": 0,
-      "avgSaved": 0.2,
-      "avgLikes": 1,
+      "avgSaved": 0.14,
+      "avgLikes": 0.86,
       "avgComments": 0
     },
     {
@@ -88,7 +88,7 @@
       "qualifiedPosts": 5,
       "avgEngagementScore": 1.08,
       "avgEngagementRate": 0.21,
-      "avgReach": 37.13,
+      "avgReach": 37.25,
       "avgShares": 0,
       "avgSaved": 0,
       "avgLikes": 0.5,
@@ -98,26 +98,26 @@
   "topTriggerTypes": [
     {
       "trigger_type": "national_pride",
-      "posts": 9,
-      "qualifiedPosts": 9,
-      "avgEngagementScore": 2.84,
-      "avgEngagementRate": 0.49,
-      "avgReach": 290.33,
-      "avgShares": 0.22,
-      "avgSaved": 0.11,
-      "avgLikes": 1.67,
+      "posts": 10,
+      "qualifiedPosts": 10,
+      "avgEngagementScore": 2.79,
+      "avgEngagementRate": 0.47,
+      "avgReach": 272.2,
+      "avgShares": 0.2,
+      "avgSaved": 0.1,
+      "avgLikes": 1.6,
       "avgComments": 0
     },
     {
       "trigger_type": "wallet_shock",
-      "posts": 7,
-      "qualifiedPosts": 7,
-      "avgEngagementScore": 2.44,
-      "avgEngagementRate": 0.37,
-      "avgReach": 146.14,
-      "avgShares": 0.14,
+      "posts": 8,
+      "qualifiedPosts": 8,
+      "avgEngagementScore": 2.7,
+      "avgEngagementRate": 0.64,
+      "avgReach": 141.88,
+      "avgShares": 0.38,
       "avgSaved": 0,
-      "avgLikes": 0.57,
+      "avgLikes": 0.5,
       "avgComments": 0
     },
     {
@@ -157,6 +157,18 @@
       "avgComments": 0
     },
     {
+      "trigger_type": "power_shift",
+      "posts": 7,
+      "qualifiedPosts": 4,
+      "avgEngagementScore": 1.26,
+      "avgEngagementRate": 0.07,
+      "avgReach": 51.43,
+      "avgShares": 0,
+      "avgSaved": 0,
+      "avgLikes": 0.14,
+      "avgComments": 0
+    },
+    {
       "trigger_type": "achievement",
       "posts": 3,
       "qualifiedPosts": 1,
@@ -167,40 +179,28 @@
       "avgSaved": 0,
       "avgLikes": 1.33,
       "avgComments": 0
-    },
-    {
-      "trigger_type": "power_shift",
-      "posts": 6,
-      "qualifiedPosts": 3,
-      "avgEngagementScore": 0.96,
-      "avgEngagementRate": 0.08,
-      "avgReach": 42.83,
-      "avgShares": 0,
-      "avgSaved": 0,
-      "avgLikes": 0.17,
-      "avgComments": 0
     }
   ],
   "topSeriesFranchises": [
     {
       "series_franchise": "BIG_STORY",
-      "posts": 5,
-      "qualifiedPosts": 5,
-      "avgEngagementScore": 2.96,
-      "avgEngagementRate": 0.76,
-      "avgReach": 283.8,
+      "posts": 7,
+      "qualifiedPosts": 7,
+      "avgEngagementScore": 3.21,
+      "avgEngagementRate": 0.91,
+      "avgReach": 233.29,
       "avgShares": 1,
       "avgSaved": 0,
-      "avgLikes": 2.4,
+      "avgLikes": 1.71,
       "avgComments": 0
     },
     {
       "series_franchise": "SPORTS_PRIDE",
       "posts": 5,
       "qualifiedPosts": 5,
-      "avgEngagementScore": 2.55,
+      "avgEngagementScore": 2.56,
       "avgEngagementRate": 0.45,
-      "avgReach": 112.6,
+      "avgReach": 112.8,
       "avgShares": 0.2,
       "avgSaved": 0,
       "avgLikes": 0.6,
@@ -220,14 +220,14 @@
     },
     {
       "series_franchise": "INDIA_POWER_PLAY",
-      "posts": 3,
-      "qualifiedPosts": 3,
-      "avgEngagementScore": 2.05,
+      "posts": 4,
+      "qualifiedPosts": 4,
+      "avgEngagementScore": 2.11,
       "avgEngagementRate": 0.33,
-      "avgReach": 82,
+      "avgReach": 88.75,
       "avgShares": 0,
-      "avgSaved": 0.33,
-      "avgLikes": 0,
+      "avgSaved": 0.25,
+      "avgLikes": 0.25,
       "avgComments": 0
     },
     {
@@ -257,12 +257,24 @@
       "avgComments": 0
     },
     {
+      "hook_archetype": "entity_stakes",
+      "posts": 5,
+      "qualifiedPosts": 5,
+      "avgEngagementScore": 2.7,
+      "avgEngagementRate": 0.85,
+      "avgReach": 79.4,
+      "avgShares": 0.6,
+      "avgSaved": 0,
+      "avgLikes": 0.2,
+      "avgComments": 0
+    },
+    {
       "hook_archetype": "pride_milestone",
       "posts": 5,
       "qualifiedPosts": 5,
       "avgEngagementScore": 2.57,
       "avgEngagementRate": 0.59,
-      "avgReach": 108.4,
+      "avgReach": 108.6,
       "avgShares": 0.2,
       "avgSaved": 0.2,
       "avgLikes": 0.4,
@@ -282,14 +294,14 @@
     },
     {
       "hook_archetype": "power_clash",
-      "posts": 2,
-      "qualifiedPosts": 2,
-      "avgEngagementScore": 2.23,
-      "avgEngagementRate": 0.17,
-      "avgReach": 106,
+      "posts": 3,
+      "qualifiedPosts": 3,
+      "avgEngagementScore": 2.25,
+      "avgEngagementRate": 0.22,
+      "avgReach": 106.67,
       "avgShares": 0,
       "avgSaved": 0,
-      "avgLikes": 0.5,
+      "avgLikes": 0.67,
       "avgComments": 0
     },
     {
@@ -303,32 +315,20 @@
       "avgSaved": 0,
       "avgLikes": 0.25,
       "avgComments": 0
-    },
-    {
-      "hook_archetype": "entity_stakes",
-      "posts": 3,
-      "qualifiedPosts": 3,
-      "avgEngagementScore": 1.95,
-      "avgEngagementRate": 0.57,
-      "avgReach": 60.67,
-      "avgShares": 0.33,
-      "avgSaved": 0,
-      "avgLikes": 0.33,
-      "avgComments": 0
     }
   ],
   "topVisualTemplates": [
     {
       "visual_template": "HERO_PHOTO",
-      "posts": 16,
-      "qualifiedPosts": 16,
-      "avgEngagementScore": 2.54,
-      "avgReach": 173,
-      "avgWatchTimeMs": 5116.56,
-      "avgSkipRatePct": 60.2,
-      "avgCompletionPct": 33.85,
-      "avgShares": 0.38,
-      "avgSaved": 0.06
+      "posts": 19,
+      "qualifiedPosts": 19,
+      "avgEngagementScore": 2.66,
+      "avgReach": 162.74,
+      "avgWatchTimeMs": 6234.32,
+      "avgSkipRatePct": 59.19,
+      "avgCompletionPct": 41.09,
+      "avgShares": 0.42,
+      "avgSaved": 0.05
     },
     {
       "visual_template": "KINETIC_STAT",
@@ -346,10 +346,10 @@
   "retentionCoaching": {
     "active": true,
     "minV2ReelsRequired": 15,
-    "v2ReelsAnalyzed": 20,
-    "avgV2SkipRatePct": 61.29,
-    "avgV2WatchTimeMs": 4868.11,
-    "avgV2CompletionPct": 32.5,
+    "v2ReelsAnalyzed": 23,
+    "avgV2SkipRatePct": 60.27,
+    "avgV2WatchTimeMs": 5867.32,
+    "avgV2CompletionPct": 38.94,
     "winners": [
       {
         "headline": "VIRAT KOHLI OFFERED $50 MILLION BY PSL TEAM",
@@ -376,16 +376,16 @@
         "score": 5.81
       },
       {
-        "headline": "AAP DROPS 40% OF ITS MLAS IN PUNJAB",
-        "seriesFranchise": "BIG_STORY",
-        "hookArchetype": "stat_shock",
-        "visualTemplate": "KINETIC_STAT",
-        "reach": 107,
-        "skipRatePct": 50.5,
-        "watchTimeSec": 5.13,
+        "headline": "INDIA FRANCE RAFALE DEAL TO HYDERABAD",
+        "seriesFranchise": "INDIA_POWER_PLAY",
+        "hookArchetype": "power_clash",
+        "visualTemplate": "HERO_PHOTO",
+        "reach": 108,
+        "skipRatePct": 47.2,
+        "watchTimeSec": 6.08,
         "shares": 0,
         "saved": 0,
-        "score": 1.99
+        "score": 2.29
       }
     ],
     "losers": [
@@ -428,9 +428,9 @@
     ]
   },
   "youtubeSummary": {
-    "totalShortsTracked": 7,
-    "totalViews": 33,
-    "avgViews": 4.71,
+    "totalShortsTracked": 9,
+    "totalViews": 38,
+    "avgViews": 4.22,
     "totalLikes": 5,
     "totalComments": 0,
     "topShorts": [
@@ -439,7 +439,7 @@
         "youtubeVideoId": "XNFjihPwMdc",
         "youtubeUrl": "https://www.youtube.com/shorts/XNFjihPwMdc",
         "visualTemplate": "HERO_PHOTO",
-        "views": 26,
+        "views": 30,
         "likes": 1,
         "comments": 0,
         "privacyStatus": "public"
@@ -465,20 +465,20 @@
         "privacyStatus": "public"
       },
       {
-        "headline": "AAP DROPS 40% OF ITS MLAS IN PUNJAB",
-        "youtubeVideoId": "b0spBjQ3-vg",
-        "youtubeUrl": "https://www.youtube.com/shorts/b0spBjQ3-vg",
-        "visualTemplate": "KINETIC_STAT",
-        "views": 0,
+        "headline": "ALL FLIGHTS CANCELLED AT SRINAGAR AIRPORT",
+        "youtubeVideoId": "Ziry0foWy_k",
+        "youtubeUrl": "https://www.youtube.com/shorts/Ziry0foWy_k",
+        "visualTemplate": "HERO_PHOTO",
+        "views": 1,
         "likes": 0,
         "comments": 0,
         "privacyStatus": "public"
       },
       {
-        "headline": "AI AGENTS SHOWED INDEPENDENT BEHAVIOUR",
-        "youtubeVideoId": "jKCHc6bdJe0",
-        "youtubeUrl": "https://www.youtube.com/shorts/jKCHc6bdJe0",
-        "visualTemplate": "HERO_PHOTO",
+        "headline": "AAP DROPS 40% OF ITS MLAS IN PUNJAB",
+        "youtubeVideoId": "b0spBjQ3-vg",
+        "youtubeUrl": "https://www.youtube.com/shorts/b0spBjQ3-vg",
+        "visualTemplate": "KINETIC_STAT",
         "views": 0,
         "likes": 0,
         "comments": 0,
@@ -488,20 +488,20 @@
   },
   "formatComparison": {
     "reel": {
-      "posts": 49,
-      "qualifiedPosts": 49,
-      "avgReach": 220.76,
+      "posts": 52,
+      "qualifiedPosts": 52,
+      "avgReach": 214.25,
       "avgSaved": 0.06,
-      "avgShares": 0.16,
-      "avgLikes": 1.35,
+      "avgShares": 0.19,
+      "avgLikes": 1.29,
       "avgComments": 0,
-      "avgEngagementRate": 0.36,
-      "avgEngagementScore": 2.51,
-      "avgPlays": 263.29,
-      "avgWatchTimeMs": 5372.37,
-      "avgSkipRatePct": 59.04,
-      "avgCompletionPct": 36.07,
-      "avgRewatchRatio": 1.2
+      "avgEngagementRate": 0.39,
+      "avgEngagementScore": 2.55,
+      "avgPlays": 255.17,
+      "avgWatchTimeMs": 5766.02,
+      "avgSkipRatePct": 58.74,
+      "avgCompletionPct": 38.59,
+      "avgRewatchRatio": 1.19
     },
     "carousel": {
       "posts": 13,
@@ -527,11 +527,11 @@
     }
   },
   "viralScoreCalibration": {
-    "calibratedPosts": 43,
+    "calibratedPosts": 46,
     "excludedLowReachPosts": 12,
-    "pearsonCorrelation": 0.09,
+    "pearsonCorrelation": 0.06,
     "highScoreAvgEngagement": 2.65,
-    "midScoreAvgEngagement": 2.44,
+    "midScoreAvgEngagement": 2.54,
     "byPredictedScore": [
       {
         "viralScore": 10,
@@ -553,24 +553,24 @@
       },
       {
         "viralScore": 8,
-        "posts": 20,
-        "avgEngagementScore": 2.45,
-        "avgEngagementRate": 0.38,
-        "avgReach": 203.9,
-        "avgShares": 0.15,
-        "avgSaved": 0.1
+        "posts": 23,
+        "avgEngagementScore": 2.56,
+        "avgEngagementRate": 0.45,
+        "avgReach": 191.35,
+        "avgShares": 0.22,
+        "avgSaved": 0.09
       },
       {
         "viralScore": 7,
         "posts": 5,
         "avgEngagementScore": 2.43,
         "avgEngagementRate": 0.14,
-        "avgReach": 317.4,
+        "avgReach": 317.6,
         "avgShares": 0,
         "avgSaved": 0.2
       }
     ],
-    "insight": "Well-calibrated on reach-qualified posts: 9-10 picks average 2.65 score vs 2.44 for 7-8 picks (r=0.09) (12 low-reach post(s) excluded)."
+    "insight": "Well-calibrated on reach-qualified posts: 9-10 picks average 2.65 score vs 2.54 for 7-8 picks (r=0.06) (12 low-reach post(s) excluded)."
   },
   "topPosts": [
     {
@@ -604,6 +604,21 @@
       "postedAt": "2026-12-18T07:02:38.452Z"
     },
     {
+      "headline": "ALL FLIGHTS CANCELLED AT SRINAGAR AIRPORT",
+      "format": "reel",
+      "genre": "law_civic_outrage",
+      "triggerType": "wallet_shock",
+      "viralScore": 8,
+      "reach": 112,
+      "saved": 0,
+      "shares": 2,
+      "likes": 0,
+      "comments": 0,
+      "engagement_rate": 2.56,
+      "engagement_score": 4.55,
+      "postedAt": "2026-12-25T06:12:19.871Z"
+    },
+    {
       "headline": "VERSTAPPEN'S EX-ENGINEER LANDS AT MCLAREN EARLY",
       "format": "reel",
       "genre": "motorsport",
@@ -632,21 +647,6 @@
       "engagement_rate": 0.68,
       "engagement_score": 4.13,
       "postedAt": "2026-12-13T08:04:19.759Z"
-    },
-    {
-      "headline": "BILKIS BANO WINS SC RIGHT TO FIGHT 2002 CONVICTS",
-      "format": "reel",
-      "genre": "unclassified",
-      "triggerType": "unclassified",
-      "viralScore": null,
-      "reach": 555,
-      "saved": 0,
-      "shares": 0,
-      "likes": 6,
-      "comments": 0,
-      "engagement_rate": 0.79,
-      "engagement_score": 3.88,
-      "postedAt": "2026-12-07T08:03:06.682Z"
     }
   ]
 }
