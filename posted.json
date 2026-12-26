@@ -2800,6 +2800,35 @@
       "youtubeVideoId": "SP2GhMfTp-Q",
       "youtubeUrl": "https://www.youtube.com/shorts/SP2GhMfTp-Q",
       "postedAt": "2026-12-25T15:03:10.627Z"
+    },
+    {
+      "url": "https://www.thehindu.com/sport/after-gukeshs-title-heartbreak-indian-stars-eye-redemption-at-world-rapid-and-blitz/article71857448.ece",
+      "normalizedUrl": "thehindu.com/sport/after-gukeshs-title-heartbreak-indian-stars-eye-redemption-at-world-rapid-and-blitz/article71857448.ece",
+      "title": "After Gukesh's title heartbreak, Indian stars eye redemption at World Rapid and Blitz",
+      "headline": "INDIAN STARS EYE REDEMPTION AT WORLD RAPID",
+      "source": "The Hindu - Sport",
+      "format": "reel",
+      "engineVersion": "v2",
+      "genre": "india_sports_pride",
+      "seriesFranchise": "SPORTS_PRIDE",
+      "hookArchetype": "pride_milestone",
+      "visualTemplate": "HERO_PHOTO",
+      "triggerType": "national_pride",
+      "viralScore": 7,
+      "reelDurationSec": 16.17,
+      "distinctPhotoCount": 1,
+      "voiceoverProvider": "gemini",
+      "voiceoverModel": "gemini-3.8-flash-tts",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": false,
+      "formatReason": "Explicit format override (reel).",
+      "publishHourIst": 8,
+      "topicKey": "world-rapid-blitz-redemption",
+      "status": "published",
+      "instagramMediaId": "18112987937195714",
+      "youtubeVideoId": "ooixHm_SL0E",
+      "youtubeUrl": "https://www.youtube.com/shorts/ooixHm_SL0E",
+      "postedAt": "2026-12-26T03:02:36.818Z"
     }
   ]
 }
