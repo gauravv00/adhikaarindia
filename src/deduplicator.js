@@ -369,6 +369,7 @@ export async function recordArticle(store, record, filePath = config.postedFile)
     topicKey: normalizeTopicKey(record.topicKey),
     status: record.status || 'published',
     instagramMediaId: record.instagramMediaId || null,
+    ...(record.openingCommentId ? { openingCommentId: record.openingCommentId } : {}),
     ...(record.youtubeVideoId ? { youtubeVideoId: record.youtubeVideoId } : {}),
     ...(record.youtubeUrl ? { youtubeUrl: record.youtubeUrl } : {}),
     postedAt: now.toISOString(),

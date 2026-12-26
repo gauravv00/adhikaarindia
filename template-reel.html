@@ -78,57 +78,61 @@
     }
 
     /* =========================================================================
-       STRICT 4-BAND SOLID-SURFACE LAYOUT (ZERO GRADIENTS, ZERO OVERLAP)
-       Band 0: y=0..259     Top IG/YT safe buffer (#0B0D12)
-       Band 1: y=260..386   Header + progress bar (#0B0D12 solid mat)
-       Band 2: y=386..1046  Media stage (660px tall: transparent cutout for real
-                            FFmpeg-animated photo(s) + optional solid module)
-       Band 3: y=1046..1174 Dedicated empty subtitle lane (#0B0D12 solid mat;
-                            ASS captions draw strictly at y=1076..1138)
-       Band 4: y=1174..1496 Lower editorial stage (322px tall, left:64 right:168)
-       Band 5: y=1496..1920 Bottom IG/YT safe buffer (#0B0D12 solid mat)
+       FULL-BLEED BROADCAST LAYOUT (ZERO LETTERBOX BARS, ZERO OVERLAP)
+       Photo stage: y=0..1460 (76% of 9:16 screen, full-bleed edge-to-edge top)
+       Top scrim:   y=0..400  Smooth dark gradient for header legibility
+       Header:      y=236..324 Desk badge + logo + segment progress (below IG top bar)
+       Bottom scrim:y=840..1920 Smooth gradient melting photo into #0B0D12 stage
+       Subtitles:   y=1076..1138 Dedicated .ass kinetic caption lane (Beats 2-4)
+       Lower stage: y=1170..1504 Hook / Beat Card / Verdict CTA (left:64 right:168)
+       Bottom safe: y=1504..1920 IG/YT bottom chrome safe zone (#0B0D12)
        ========================================================================= */
 
-    /* Solid top matte covering y=0..386 (never touches photo!) */
-    .matte-top {
+    /* Smooth top legibility scrim (never a hard black letterbox bar) */
+    .scrim-top {
       position: absolute;
       top: 0;
       left: 0;
       width: 1080px;
-      height: 386px;
-      background: #0B0D12;
+      height: 400px;
+      background: linear-gradient(
+        to bottom,
+        rgba(8, 10, 15, 0.80) 0%,
+        rgba(8, 10, 15, 0.46) 58%,
+        rgba(8, 10, 15, 0) 100%
+      );
       z-index: 2;
-      border-bottom: 2px solid #222836;
+      pointer-events: none;
     }
 
-    /* Solid lower matte covering below the active photo cutout down to y=1920 */
-    .matte-bottom {
+    /* Smooth editorial lower scrim melting photo cleanly into #0B0D12 bottom chrome */
+    .scrim-bottom {
       position: absolute;
-      top: 1046px;
+      top: 840px;
       left: 0;
       width: 1080px;
       bottom: 0;
-      background: #0B0D12;
+      background: linear-gradient(
+        to bottom,
+        rgba(11, 13, 18, 0) 0%,
+        rgba(11, 13, 18, 0.56) 24%,
+        rgba(11, 13, 18, 0.92) 50%,
+        #0B0D12 60%,
+        #0B0D12 100%
+      );
       z-index: 2;
-    }
-
-    .canvas[data-template="KINETIC_STAT"] .matte-bottom {
-      top: 846px;
-    }
-
-    .canvas[data-template="COURT_CIRCULAR_ZOOM"] .matte-bottom {
-      top: 766px;
+      pointer-events: none;
     }
 
     /* Static cover photos (visible ONLY when showBackground=true for cover PNG) */
     .bg-single {
       position: absolute;
-      top: 386px;
+      top: 0;
       left: 0;
       width: 1080px;
-      height: 660px;
+      height: 1460px;
       object-fit: cover;
-      object-position: center 20%;
+      object-position: center 22%;
       display: none;
       z-index: 1;
     }
@@ -137,20 +141,12 @@
       display: block;
     }
 
-    .canvas[data-template="KINETIC_STAT"] .bg-single {
-      height: 460px;
-    }
-
-    .canvas[data-template="COURT_CIRCULAR_ZOOM"] .bg-single {
-      height: 380px;
-    }
-
     .bg-split-wrap {
       position: absolute;
-      top: 386px;
+      top: 0;
       left: 0;
       width: 1080px;
-      height: 660px;
+      height: 1460px;
       display: none;
       z-index: 1;
     }
@@ -163,32 +159,16 @@
 
     .bg-split-img {
       width: 535px;
-      height: 660px;
+      height: 1460px;
       object-fit: cover;
-      object-position: center 20%;
+      object-position: center 22%;
       display: block;
     }
 
-    /* Crisp bottom media hairline separating Band 2 from Band 3 (Subtitle Lane) */
-    .media-divider {
-      position: absolute;
-      top: 1046px;
-      left: 0;
-      width: 1080px;
-      height: 4px;
-      background: var(--desk-accent);
-      z-index: 6;
-    }
-
-    .canvas[data-template="KINETIC_STAT"] .media-divider,
-    .canvas[data-template="COURT_CIRCULAR_ZOOM"] .media-divider {
-      display: none;
-    }
-
-    /* ---- BAND 1: Top Safe-Zone Brand & Progress Header (y=260..376) ---- */
+    /* ---- Top Safe-Zone Brand & Progress Header (y=236..324) ---- */
     .top-header {
       position: absolute;
-      top: 268px;
+      top: 236px;
       left: 64px;
       right: 64px;
       height: 68px;
@@ -209,6 +189,7 @@
       text-transform: uppercase;
       padding: 12px 24px;
       line-height: 1;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
     }
 
     .brand-logo {
@@ -217,11 +198,12 @@
       height: auto;
       display: block;
       object-fit: contain;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.6));
     }
 
     .top-progress {
       position: absolute;
-      top: 352px;
+      top: 318px;
       left: 64px;
       right: 64px;
       height: 6px;
@@ -233,7 +215,7 @@
     .top-seg {
       flex: 1;
       height: 6px;
-      background-color: #252C3B;
+      background-color: rgba(255, 255, 255, 0.28);
     }
 
     .top-seg.done {
@@ -374,19 +356,20 @@
       background: #FFD400;
     }
 
-    /* Template 2: COURT_CIRCULAR_ZOOM official paper extract (y=780..1046, height=266px) */
+    /* Template 2: COURT_CIRCULAR_ZOOM official paper extract floating above subtitles (y=756..1024) */
     .court-module {
       position: absolute;
-      top: 780px;
+      top: 756px;
       left: 64px;
       right: 64px;
-      height: 266px;
+      height: 268px;
       z-index: 10;
       background: #F7F4EC;
       border-top: 6px solid #DE1829;
       border-left: 2px solid #D5CFC0;
       border-right: 2px solid #D5CFC0;
       border-bottom: 2px solid #D5CFC0;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.52);
       padding: 20px 30px 22px 30px;
       display: flex;
       flex-direction: column;
@@ -454,29 +437,29 @@
       box-decoration-break: clone;
     }
 
-    /* Template 3: SPLIT_CLASH crisp divider + center badge + safe corner tags (y=386..1046) */
+    /* Template 3: SPLIT_CLASH crisp divider + center badge + safe corner tags (over full-bleed split) */
     .split-module {
       position: absolute;
-      top: 386px;
+      top: 0;
       left: 0;
       width: 1080px;
-      height: 660px;
+      height: 1046px;
       z-index: 10;
       pointer-events: none;
     }
 
     .split-divider {
       position: absolute;
-      top: 0;
+      top: 344px;
       left: 535px;
       width: 10px;
-      height: 660px;
+      height: 690px;
       background: #FFD400;
     }
 
     .split-badge {
       position: absolute;
-      top: 282px;
+      top: 616px;
       left: 490px;
       width: 100px;
       height: 100px;
@@ -490,13 +473,14 @@
       font-weight: 900;
       letter-spacing: 0.04em;
       text-transform: uppercase;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
     }
 
     .split-tag {
       position: absolute;
-      bottom: 24px;
+      bottom: 32px;
       max-width: 440px;
-      background: #111111;
+      background: rgba(11, 13, 18, 0.92);
       color: #FFFFFF;
       font-size: 22px;
       font-weight: 900;
@@ -507,6 +491,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
     }
 
     .split-tag-left {
@@ -565,13 +550,14 @@
 
     .hook-headline {
       color: #FFFFFF;
-      font-size: 62px;
+      font-size: 64px;
       font-weight: 900;
-      line-height: 1.07;
+      line-height: 1.06;
       letter-spacing: -0.01em;
       text-transform: uppercase;
       margin-bottom: 14px;
       width: 100%;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.72);
     }
 
     .hook-headline .hl {
@@ -584,6 +570,7 @@
       font-weight: 500;
       line-height: 1.3;
       width: 100%;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
     }
 
     /* Solid Broadcast Lower-Third Card (generous internal padding so text never touches borders!) */
@@ -683,10 +670,9 @@
       <img id="bg-split-right" class="bg-split-img" alt="" />
     </div>
 
-    <!-- Solid non-gradient studio mattes -->
-    <div class="matte-top"></div>
-    <div class="matte-bottom"></div>
-    <div class="media-divider"></div>
+    <!-- Smooth full-bleed broadcast scrims (zero harsh letterbox bars) -->
+    <div class="scrim-top"></div>
+    <div class="scrim-bottom"></div>
 
     <!-- Band 1: Top Safe-Zone Brand Header -->
     <div class="top-header">
@@ -845,10 +831,10 @@
       const courtModule = document.getElementById('court-module');
       const splitModule = document.getElementById('split-module');
 
-      const validTemplates = ['HERO_PHOTO', 'KINETIC_STAT', 'COURT_CIRCULAR_ZOOM', 'SPLIT_CLASH'];
-      const template = validTemplates.includes(String(data.visualTemplate || '').toUpperCase())
-        ? String(data.visualTemplate).toUpperCase()
-        : 'HERO_PHOTO';
+      // KINETIC_STAT disabled (caused severe reach/retention drop); coerce safely to HERO_PHOTO
+      const validTemplates = ['HERO_PHOTO', 'COURT_CIRCULAR_ZOOM', 'SPLIT_CLASH'];
+      const rawTemplate = String(data.visualTemplate || '').toUpperCase();
+      const template = validTemplates.includes(rawTemplate) ? rawTemplate : 'HERO_PHOTO';
       canvasEl.setAttribute('data-template', template);
 
       const seriesKey = String(data.seriesFranchise || '').trim().toUpperCase();
@@ -944,7 +930,7 @@
         beatEl.classList.add('hidden');
         const h1 = document.getElementById('hook-headline');
         const sub = document.getElementById('hook-sub');
-        h1.style.fontSize = '62px';
+        h1.style.fontSize = '64px';
         h1.innerHTML = renderHighlightedHeadline(data.headline, data.highlightWords);
         if (data.isVideoOverlay) {
           sub.classList.add('hidden');
@@ -987,8 +973,9 @@
         }
 
         if (data.showCta) {
-          ctaBanner.textContent = stripEmDashes(data.dmSendPrompt || 'SEND THIS TO SOMEONE AFFECTED').toUpperCase();
+          ctaBanner.textContent = stripEmDashes(data.dmSendPrompt || 'COMMENT YOUR VERDICT BELOW').toUpperCase();
           ctaBanner.classList.remove('hidden');
+          ctaFollowCue.textContent = 'COMMENT YES OR NO BELOW  •  FOLLOW @THEADHIKARINDIA';
           ctaFollowCue.classList.remove('hidden');
         } else {
           ctaBanner.classList.add('hidden');

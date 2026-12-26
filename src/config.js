@@ -258,6 +258,7 @@ export const config = {
   igUserId: cleanSecret(process.env.IG_USER_ID),
   igAccessToken: cleanSecret(process.env.IG_ACCESS_TOKEN),
   igGraphVersion: cleanSecret(process.env.IG_GRAPH_VERSION) || 'v21.0',
+  enableAutoComment: process.env.ENABLE_AUTO_COMMENT !== 'false',
 
   // YouTube Shorts Syndication (free YouTube Data API v3: 10,000 units/day = up to 6 Shorts/day)
   enableYoutubeShorts: process.env.ENABLE_YOUTUBE_SHORTS !== 'false',

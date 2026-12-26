@@ -17,7 +17,11 @@ import { formatEditorialWithGemini, selectMostViralCandidates } from './src/aiFo
 import { renderPost, renderCarousel } from './src/renderer.js';
 import { generateReel } from './src/reelGenerator.js';
 import { requestTelegramApproval } from './src/telegramGate.js';
-import { publishToInstagram } from './src/instagramPublisher.js';
+import {
+  publishToInstagram,
+  buildOpeningDebateComment,
+  postOpeningComment,
+} from './src/instagramPublisher.js';
 import { publishShortToYouTube, isYoutubeConfigured } from './src/youtubePublisher.js';
 
 const CACHE_FILE = path.join(config.outputDir, 'breaking_candidates.json');
@@ -449,6 +453,11 @@ async function publishBreakingCandidates(candidates, store, flags) {
         caption: editorial.instagram_caption,
       });
 
+      const openingCommentMsg = buildOpeningDebateComment(editorial);
+      const commentResult = openingCommentMsg
+        ? await postOpeningComment({ mediaId: result.mediaId, message: openingCommentMsg })
+        : { commentId: null };
+
       let ytResult = null;
       if (renderResult.format === 'reel' && renderResult.videoPath && isYoutubeConfigured()) {
         try {
@@ -489,6 +498,7 @@ async function publishBreakingCandidates(candidates, store, flags) {
         topicKey: article.topicKey,
         status: 'published',
         instagramMediaId: result.mediaId,
+        openingCommentId: commentResult?.commentId || null,
         youtubeVideoId: ytResult?.videoId || null,
         youtubeUrl: ytResult?.url || null,
       });

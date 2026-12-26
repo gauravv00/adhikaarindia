@@ -1,8 +1,9 @@
 name: Auto News Publisher (The Adhikar India)
 
 on:
-  # Triggered on 3 high-conviction IST daily windows via cron-job.org (GitHub native cron is delayed/dropped on free tier):
-  #   8:30 AM IST (03:00 UTC) | 1:30 PM IST (08:00 UTC) | 8:30 PM IST (15:00 UTC)
+  # Triggered on 3 peak-reach IST daily windows via cron-job.org (GitHub native cron is delayed/dropped on free tier):
+  #   1:30 PM IST (08:00 UTC) | 6:30 PM IST (13:00 UTC) | 9:00 PM IST (15:30 UTC)
+  #   (Moved 8:30 AM IST slot to 6:30 PM IST after analytics showed Midday/Night avg 265 reach vs Morning 136 reach)
   workflow_dispatch:
     inputs:
       max_posts:
@@ -82,6 +83,7 @@ jobs:
           CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          ENABLE_AUTO_COMMENT: ${{ vars.ENABLE_AUTO_COMMENT || 'true' }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}

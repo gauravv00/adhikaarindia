@@ -90,36 +90,32 @@ function selectMusicBedPath(editorial = {}) {
 
 /**
  * Picks the strongest safe visual template given editorial metadata + real photo count:
+ *  - KINETIC_STAT is disabled (analytics showed 67.1% skip rate & 42 median reach vs HERO_PHOTO)
  *  - SPLIT_CLASH strictly requires >= 2 distinct real photos (never renders fake placeholders!)
- *  - KINETIC_STAT requires before/after stat values
  *  - COURT_CIRCULAR_ZOOM requires a verified doc_quote
- *  - Otherwise falls back cleanly to HERO_PHOTO
+ *  - Otherwise defaults cleanly to full-bleed HERO_PHOTO
  */
 export function resolveEffectiveVisualTemplate(editorial = {}, distinctPhotoCount = 1) {
   const requested = String(editorial.visual_template || 'HERO_PHOTO').trim().toUpperCase();
   const vc = editorial.visual_card && typeof editorial.visual_card === 'object' ? editorial.visual_card : {};
 
-  if (requested === 'SPLIT_CLASH') {
-    if (distinctPhotoCount >= 2) return 'SPLIT_CLASH';
-    if (vc.stat_before_value && vc.stat_after_value) return 'KINETIC_STAT';
+  if (requested === 'KINETIC_STAT') {
     return 'HERO_PHOTO';
   }
-  if (requested === 'KINETIC_STAT') {
-    if (vc.stat_before_value && vc.stat_after_value) return 'KINETIC_STAT';
-    return 'HERO_PHOTO';
+  if (requested === 'SPLIT_CLASH') {
+    return distinctPhotoCount >= 2 ? 'SPLIT_CLASH' : 'HERO_PHOTO';
   }
   if (requested === 'COURT_CIRCULAR_ZOOM') {
-    if (vc.doc_quote) return 'COURT_CIRCULAR_ZOOM';
-    return 'HERO_PHOTO';
+    return vc.doc_quote ? 'COURT_CIRCULAR_ZOOM' : 'HERO_PHOTO';
   }
   return VISUAL_TEMPLATES.includes(requested) ? requested : 'HERO_PHOTO';
 }
 
+// Full-bleed 1080x1460 photo stage (top 76% of 9:16 screen, zero top letterbox bar)
 const TEMPLATE_MEDIA_GEOMETRY = {
-  HERO_PHOTO: { mode: 'single', plateW: 1296, plateH: 792, outW: 1080, outH: 660 },
-  KINETIC_STAT: { mode: 'single', plateW: 1296, plateH: 552, outW: 1080, outH: 460 },
-  COURT_CIRCULAR_ZOOM: { mode: 'single', plateW: 1296, plateH: 456, outW: 1080, outH: 380 },
-  SPLIT_CLASH: { mode: 'split', plateW: 642, plateH: 792, outW: 535, outH: 660 },
+  HERO_PHOTO: { mode: 'single', plateW: 1296, plateH: 1752, outW: 1080, outH: 1460 },
+  COURT_CIRCULAR_ZOOM: { mode: 'single', plateW: 1296, plateH: 1752, outW: 1080, outH: 1460 },
+  SPLIT_CLASH: { mode: 'split', plateW: 642, plateH: 1752, outW: 535, outH: 1460 },
 };
 
 async function resolveImageItems(imageSources) {
@@ -486,9 +482,9 @@ export async function generateReel({
   let voTimings = null;
 
   if (hasMatchingVo) {
-    const leadIn = 0.10;
-    const gap = 0.07;
-    const tail = 0.20;
+    const leadIn = 0.04;
+    const gap = 0.05;
+    const tail = 0.15;
     let cursor = 0;
 
     for (let i = 0; i < numPhases; i++) {
@@ -613,23 +609,26 @@ export async function generateReel({
   for (let i = 0; i < numPhases; i++) {
     const { start, end } = phaseWindows[i];
     const phaseFrames = Math.max(12, Math.round((end - start) * fps));
-    const step = (0.06 / phaseFrames).toFixed(6);
-    const zoomInExpr = `min(zoom+${step},1.07)`;
-    const zoomOutExpr = `if(eq(on,1),1.07,max(zoom-${step},1.01))`;
+    // Punchier Frame-0 zoom-in for immediate 0-2s visual hook; smooth editorial motion on beats
+    const zoomSpan = i === 0 ? 0.10 : 0.07;
+    const maxZoom = (1 + zoomSpan).toFixed(2);
+    const step = (zoomSpan / phaseFrames).toFixed(6);
+    const zoomInExpr = `min(zoom+${step},${maxZoom})`;
+    const zoomOutExpr = `if(eq(on,1),${maxZoom},max(zoom-${step},1.01))`;
     const pInfo = plateInputIndices[i];
 
     if (pInfo.mode === 'split') {
-      // Two side-by-side real photos with opposing motion inside Band 2 (y=386..1046)
+      // Two side-by-side full-bleed photos (y=0..1460) with opposing motion
       videoFilters.push(
-        `[${pInfo.leftIdx}:v]zoompan=z='${i % 2 === 0 ? zoomInExpr : zoomOutExpr}':x='iw/2-(iw/zoom/2)':y='ih*0.36-(ih/zoom/2)':d=${phaseFrames}:s=${pInfo.outW}x${pInfo.outH}:fps=${fps},setsar=1,pad=${pInfo.outW + 10}:${pInfo.outH}:0:0:color=#0B0D12[sp_l${i + 1}]`,
-        `[${pInfo.rightIdx}:v]zoompan=z='${i % 2 === 0 ? zoomOutExpr : zoomInExpr}':x='iw/2-(iw/zoom/2)':y='ih*0.36-(ih/zoom/2)':d=${phaseFrames}:s=${pInfo.outW}x${pInfo.outH}:fps=${fps},setsar=1[sp_r${i + 1}]`,
-        `[sp_l${i + 1}][sp_r${i + 1}]hstack=inputs=2,pad=1080:1920:0:386:color=#0B0D12,format=rgba[hero${i + 1}]`
+        `[${pInfo.leftIdx}:v]zoompan=z='${i % 2 === 0 ? zoomInExpr : zoomOutExpr}':x='iw/2-(iw/zoom/2)':y='ih*0.30-(ih/zoom/2)':d=${phaseFrames}:s=${pInfo.outW}x${pInfo.outH}:fps=${fps},setsar=1,pad=${pInfo.outW + 10}:${pInfo.outH}:0:0:color=#0B0D12[sp_l${i + 1}]`,
+        `[${pInfo.rightIdx}:v]zoompan=z='${i % 2 === 0 ? zoomOutExpr : zoomInExpr}':x='iw/2-(iw/zoom/2)':y='ih*0.30-(ih/zoom/2)':d=${phaseFrames}:s=${pInfo.outW}x${pInfo.outH}:fps=${fps},setsar=1[sp_r${i + 1}]`,
+        `[sp_l${i + 1}][sp_r${i + 1}]hstack=inputs=2,pad=1080:1920:0:0:color=#0B0D12,format=rgba[hero${i + 1}]`
       );
     } else {
       const zoomExpr = i % 2 === 0 ? zoomInExpr : zoomOutExpr;
-      // Place real photo strictly at y=386 on solid #0B0D12 canvas (zero gradients, zero overlap)
+      // Full-bleed dynamic photo filling y=0..1460 (top 76% of frame, zero top black bar)
       videoFilters.push(
-        `[${pInfo.idx}:v]zoompan=z='${zoomExpr}':x='iw/2-(iw/zoom/2)':y='ih*0.36-(ih/zoom/2)':d=${phaseFrames}:s=${pInfo.outW}x${pInfo.outH}:fps=${fps},setsar=1,pad=1080:1920:0:386:color=#0B0D12,format=rgba[hero${i + 1}]`
+        `[${pInfo.idx}:v]zoompan=z='${zoomExpr}':x='iw/2-(iw/zoom/2)':y='ih*0.30-(ih/zoom/2)':d=${phaseFrames}:s=${pInfo.outW}x${pInfo.outH}:fps=${fps},setsar=1,pad=1080:1920:0:0:color=#0B0D12,format=rgba[hero${i + 1}]`
       );
     }
     heroConcatInputs.push(`[hero${i + 1}]`);

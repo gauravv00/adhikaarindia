@@ -336,6 +336,68 @@ export async function publishReelToInstagram({ videoPath, coverImagePath, captio
 }
 
 /**
+ * Builds a clean, debate-sparking first comment from an editorial package's cta_question.
+ */
+export function buildOpeningDebateComment(editorial = {}) {
+  const question = String(editorial?.cta_question || '')
+    .replace(/[—–]/g, ',')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!question) return '';
+
+  const isYesNo = /\bYES\s+or\s+NO\??$/i.test(question);
+  const promptLine = isYesNo
+    ? 'Drop YES or NO + your reason below. Reading every take.'
+    : 'Drop your verdict below. Reading every reply.';
+  return `Your take: ${question}\n${promptLine}`;
+}
+
+/**
+ * Posts a non-fatal opening debate comment on a newly published IG media item via
+ * POST /{ig-media-id}/comments (requires `instagram_manage_comments` scope).
+ * Always catches permission/transient errors so publishing never fails.
+ */
+export async function postOpeningComment({ mediaId, message, delayMs = 3000 }) {
+  if (!config.enableAutoComment || !mediaId || !message || !config.igAccessToken) {
+    return { commentId: null, skipped: true };
+  }
+
+  if (delayMs > 0) {
+    await new Promise((r) => setTimeout(r, delayMs));
+  }
+
+  const baseUrl = `https://graph.facebook.com/${config.igGraphVersion}`;
+  const params = new URLSearchParams({
+    message: String(message).slice(0, 1200),
+    access_token: config.igAccessToken,
+  });
+
+  try {
+    const data = await graphRequest(
+      `${baseUrl}/${mediaId}/comments`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: params.toString(),
+      },
+      { label: `Instagram POST /${mediaId}/comments`, retries: 1 }
+    );
+    const commentId = data?.id || null;
+    if (commentId) {
+      console.log(`[instagramPublisher] Posted opening debate comment on ${mediaId} (commentId=${commentId}).`);
+    }
+    return { commentId, skipped: false };
+  } catch (err) {
+    const permHint =
+      err.metaCode === 10 || err.metaCode === 200
+        ? ' (add "instagram_manage_comments" permission to IG_ACCESS_TOKEN to enable)'
+        : '';
+    console.warn(`[instagramPublisher] Opening debate comment skipped (non-fatal): ${err.message}${permHint}`);
+    return { commentId: null, skipped: true, error: err.message };
+  }
+}
+
+/**
  * Unified Instagram publisher supporting 'carousel', 'reel', and 'image'.
  */
 export async function publishToInstagram(payload) {

@@ -55,9 +55,9 @@ export const HOOK_ARCHETYPES = [
   'power_clash',
 ];
 
+// KINETIC_STAT disabled after live analytics showed 67.1% skip rate & 42 median reach
 export const VISUAL_TEMPLATES = [
   'HERO_PHOTO',
-  'KINETIC_STAT',
   'COURT_CIRCULAR_ZOOM',
   'SPLIT_CLASH',
 ];
@@ -90,14 +90,14 @@ const LEGACY_GENRE_FALLBACK_MAP = {
   geopolitics_world: 'india_geopolitics',
 };
 
-// Weighted pillar quotas (sum = 50) prioritizing high-share India-first Tatva-beating pillars
+// Weighted pillar quotas (sum = 50) calibrated to live IG Reels reach & share data
 const PILLAR_WEIGHTED_QUOTAS = [
   ['wallet_policy', 12],
-  ['india_geopolitics', 11],
-  ['law_civic_outrage', 9],
-  ['tech_isro_future', 7],
-  ['india_sports_pride', 6],
-  ['culture_cinema_creators', 5],
+  ['law_civic_outrage', 11],
+  ['india_geopolitics', 10],
+  ['culture_cinema_creators', 7],
+  ['india_sports_pride', 7],
+  ['tech_isro_future', 3],
 ];
 
 const VIRAL_SELECTOR_SCHEMA = {
@@ -197,11 +197,13 @@ BREAKING WAVE & TREND SIGNALS:
 MANDATORY GATES:
 - HARD REJECT (genre: "irrelevant", trigger_type: "routine_noise", score <= 4):
   1) Any story with NO clear Indian angle or stakes (US-only local crime, WWE, random foreign sports, stock brokerage buy/sell tips).
-  2) Dry macro/regulator filler with no human tension (routine inflation/GDP/repo commentary, "minister says/seeks/urges", generic regulatory draft opinions with no actual binding ban/rule).
-  3) Unverified rumors, speculative transfer/contract offers, or third-party reactions to rumors (e.g. "X reacts to Y offer").
-  4) Routine bilateral match previews/recaps or minor celebrity gossip/airport looks.
+  2) Generic global tech/cybersecurity/AI filler without massive direct impact on millions of Indian consumers or ISRO (e.g., "Apple security flaw in sophisticated attack", "AI agents showed independent behaviour", routine software updates).
+  3) Dry macro/regulator filler or partisan political mudslinging with NO binding outcome (e.g., "Party X demands Minister answer", "leader writes to PM / slams / hits out / seeks debate", generic draft comments). Only cover political stories when an actual arrest, court order, disqualification, bill passage, or major policy change happened.
+  4) Unverified rumors, speculative transfer/contract offers, or third-party reactions to rumors (e.g. "X reacts to Y offer").
+  5) Routine sports tournament previews, "X eyes redemption / looks to bounce back", routine bilateral recaps, or minor celebrity gossip/airport looks.
 - PREFER STORIES WITH A CLEAR NAMED PERSON, BRAND, FILM, OR CONCRETE HUMAN FACE/ENTITY (named-person stories outperform faceless institutional topics by >2x).
-- STRICT GATE for [india_sports_pride, culture_cinema_creators]: ONLY score >= 7 if trigger_type is "national_pride" or "outrage_debate" AND the story clearly affects India or huge Indian fandoms (box-office records, major Bollywood/South cinema controversies, historic cricket/chess/Olympics wins).
+- STRICT GATE for [india_sports_pride, culture_cinema_creators]: ONLY score >= 7 if trigger_type is "national_pride" or "outrage_debate" AND the story is an ACTUAL finished historic result, record, major box-office/fandom milestone, or major controversy affecting India.
+- STRICT GATE for [tech_isro_future]: ONLY score >= 8 if it is an ISRO/Indian space/defence milestone OR directly hits millions of Indian consumers/jobs (WhatsApp, UPI, Aadhaar, Flipkart, Zomato, SIM rules, mass layoffs). Score generic global AI/security stories <= 5.
 - SMART FORMAT MIX:
   • Choose "reel" (~70%) for high-emotion hooks, geopolitics clashes, scams, national pride, viral controversies, and urgent breaking updates.
   • Choose "carousel" (~30%) for dense multi-point wallet/policy explainers, court verdicts, data reports (e.g. NITI Aayog / RBI / SC guidelines), or checklist stories that reward Saves and Story shares.
@@ -262,7 +264,7 @@ const EDITORIAL_SCHEMA = {
       type: Type.STRING,
       enum: VISUAL_TEMPLATES,
       description:
-        'Best visual Reel template (all templates include real relevant news photos): KINETIC_STAT for policy/money/RBI/GST/UPI/tax/price/number changes with clear BEFORE -> NEW contrast; COURT_CIRCULAR_ZOOM for Supreme Court/High Court rulings, MHA notifications, government orders, or official circulars with a quotable clause; SPLIT_CLASH for two-sided matchups, geopolitics clashes (India vs X), sports duos/rivalries, or A-vs-B debates; HERO_PHOTO for urgent breaking scenes or solo named-person stories.',
+        'Best full-bleed visual Reel template: HERO_PHOTO (default for ~75% of stories — urgent breaking scenes, named people, wallet/policy alerts, sports, cinema); SPLIT_CLASH for two-sided matchups, geopolitics clashes (India vs X), or rivalries; COURT_CIRCULAR_ZOOM ONLY for landmark Supreme Court/High Court rulings, MHA notifications, or RBI circulars with a sharp quotable clause.',
     },
     visual_card: {
       type: Type.OBJECT,
@@ -426,27 +428,27 @@ const EDITORIAL_SCHEMA = {
     reel_voiceover: {
       type: Type.OBJECT,
       description:
-        '4 razor-tight spoken English voiceover segments synced 1-to-1 with the 4 fast-cut Reel phases (Hook -> Core Fact -> Real Impact -> Verdict CTA). Pure natural conversational English (no Hindi/Hinglish). Keep visual symbols like ₹ and % concise (e.g. "₹80 crore", "84%") — our TTS layer auto-expands them for speech while kinetic captions keep them punchy! Target 30 to 40 words TOTAL (~11-13s for maximum completion rate; up to 46 words ONLY when has_actionable_checklist is true).',
+        '4 ultra-tight spoken English voiceover segments synced 1-to-1 with the 4 fast-cut Reel phases (Hook -> Core Fact -> Real Impact -> Verdict CTA). Pure natural conversational English (no Hindi/Hinglish). Keep visual symbols like ₹ and % concise (e.g. "₹80 crore", "84%"). Target 26 to 34 words TOTAL (~10.5-13s so viewers finish the Reel and reach the debate CTA; up to 38 words ONLY when has_actionable_checklist is true).',
       properties: {
         hook: {
           type: Type.STRING,
           description:
-            'Phase 1 spoken hook (6 to 9 words, max 68 chars). Name the concrete entity + stakes immediately at 0.0s.',
+            'Phase 1 spoken hook (5 to 7 words, max 54 chars). Drop the concrete entity + shock/stakes immediately at 0.0s.',
         },
         what_happened: {
           type: Type.STRING,
           description:
-            'Phase 2 spoken core fact (10 to 14 words, max 108 chars). Deliver the exact verified development, actor, and standout number fast.',
+            'Phase 2 spoken core fact (8 to 11 words, max 88 chars). Deliver the exact verified development and standout number fast.',
         },
         impact: {
           type: Type.STRING,
           description:
-            'Phase 3 spoken twist & real-world impact (10 to 14 words, max 108 chars). Explain why this hits everyday Indians, India globally, or what changes next.',
+            'Phase 3 spoken twist & real-world impact (8 to 11 words, max 88 chars). Explain why this hits everyday Indians or what changes next.',
         },
         cta: {
           type: Type.STRING,
           description:
-            'Phase 4 spoken verdict CTA (5 to 8 words, max 68 chars). Crisp closing question or DM/save nudge.',
+            'Phase 4 spoken verdict CTA (5 to 7 words, max 56 chars). Punchy 1-word debate prompt (e.g. "Fair or unfair? Comment YES or NO.").',
         },
       },
       required: ['hook', 'what_happened', 'impact', 'cta'],
@@ -489,10 +491,9 @@ STRICT FACTUAL GROUNDING RULES (NON-NEGOTIABLE):
 7. ZERO EM DASHES OR EN DASHES: NEVER use "—" or "–" anywhere in ANY field (headline, subheadline, beats, voiceover, visual_card, cta_question, or instagram_caption). Use commas, colons, periods, or plain hyphens (-) instead.
 
 VISUAL TEMPLATE SELECTION (visual_template + visual_card):
-- KINETIC_STAT: Pick for wallet/policy/tax/RBI/UPI/GST/EPFO/salary/price/budget stories with a sharp BEFORE -> NEW contrast or standout number. Always fill stat_header, stat_before_label, stat_before_value, stat_after_label, stat_after_value.
-- COURT_CIRCULAR_ZOOM: Pick for Supreme Court / High Court verdicts, MHA notifications, RBI circulars, or official government orders. Always fill doc_authority, doc_stamp, doc_quote (<= 112 chars), and doc_highlight (verbatim substring of doc_quote <= 56 chars).
+- HERO_PHOTO (DEFAULT for ~75% of stories): Full-bleed dynamic editorial photo for breaking news, wallet/policy alerts, named-person stories, cinema, and sports. Always prefer HERO_PHOTO unless a story clearly fits SPLIT_CLASH or COURT_CIRCULAR_ZOOM.
 - SPLIT_CLASH: Pick for two-sided geopolitical clashes (India vs US/China/EU), major cricket/sports duos or matchups, or head-to-head rivalries. Always fill split_left_label, split_right_label, and split_badge ("VS", "CLASH", "DUO", or "DEAL").
-- HERO_PHOTO: Pick for urgent breaking scenes, disasters, accidents, or solo celebrity/leader spotlight stories.
+- COURT_CIRCULAR_ZOOM: Pick ONLY for landmark Supreme Court / High Court verdicts, MHA notifications, or RBI circulars with a sharp quotable clause. Always fill doc_authority, doc_stamp, doc_quote (<= 112 chars), and doc_highlight (verbatim substring of doc_quote <= 56 chars).
 
 BRANDED NEWS DESKS (series_franchise):
 - RULE_CHANGE_ALERT: RBI, UPI, SIM/telecom, tax, railway/airline rules, consumer deadlines hitting everyday wallets.
@@ -533,13 +534,12 @@ TATVA-BEATING EDITORIAL CRAFT:
   • Beat 2 (WHY IT MATTERS / THE TWIST): The real consequence for everyday Indians, India globally, or the surprising backstory (text <= 62 chars + detail <= 116 chars).
   • Never repeat the headline verbatim in detail — every card must add fresh value so even muted viewers watch to the end.
 - reel_voiceover (4 ultra-tight spoken English segments, PURE ENGLISH ONLY — no Hindi/Hinglish):
-  • Written like a charismatic, crisp modern Indian digital news anchor (high energy, zero robotic filler) delivering the ENTIRE story in **12 to 15 seconds (32 to 42 words TOTAL; up to 46 words ONLY when has_actionable_checklist is true)** so Reel completion hits 75–110%+.
-  • Tight, natural contractions and punchy transitions ("Here is the catch:", "What changes for you?", "And here is why:").
-  • Keep concise visual numbers/symbols ("₹80 crore", "84%", "RBI") because kinetic captions display this text while our TTS engine automatically speaks "80 crore rupees" and "84 percent". Zero hashtags, emojis, or bullets.
-  • hook (6–9 words): Concrete entity + immediate India/YOU stakes at 0.0s.
-  • what_happened (10–14 words): Core verified fact and standout figure (syncs with Beat 1).
-  • impact (10–14 words): Twist, real-world consequence, or deadline impact (syncs with Beat 2).
-  • cta (5–8 words): Crisp closing question or save/DM nudge (syncs with Verdict CTA).
+  • Written like a charismatic, high-urgency modern Indian digital news anchor delivering the ENTIRE story in **10.5 to 13 seconds (26 to 34 words TOTAL; up to 38 words ONLY when has_actionable_checklist is true)** so Reel completion crosses 60–90%+ and viewers reach the comment CTA.
+  • Zero filler words or slow setups. Keep concise visual numbers/symbols ("₹80 crore", "84%", "RBI") because kinetic captions display this text while our TTS engine automatically speaks "80 crore rupees" and "84 percent". Zero hashtags, emojis, or bullets.
+  • hook (5–7 words): Concrete entity + immediate shock/stakes at 0.0s.
+  • what_happened (8–11 words): Core verified fact and standout figure (syncs with Beat 1).
+  • impact (8–11 words): Twist, real-world consequence, or deadline impact (syncs with Beat 2).
+  • cta (5–7 words): Direct 1-word debate prompt ("Fair or unfair? Comment YES or NO." / syncs with Verdict CTA).
 - instagram_caption (TARGET 750 to 1,350 CHARACTERS; STRICTLY UNDER 2,000 CHARACTERS):
   • MINIMAL EMOJIS: At most 1-2 subtle emojis total. ZERO emojis on bullets or headings.
   • ONE SENTENCE PER LINE: Every new sentence MUST start on a brand-new line.
@@ -726,18 +726,18 @@ function normalizeEditorial(parsed, article) {
     [beat?.stat, beat?.text, beat?.detail].filter(Boolean).join('. ') || fallback;
 
   const reel_voiceover = {
-    hook: cleanReelScript(rawVo.hook || `${headline}. ${subheadline}`, 85),
+    hook: cleanReelScript(rawVo.hook || `${headline}. ${subheadline}`, 68),
     what_happened: cleanReelScript(
       rawVo.what_happened || rawVo.beat1 || beatFallbackSpeech(reel_beats[0], subheadline),
-      130
+      98
     ),
     impact: cleanReelScript(
       rawVo.impact ||
         rawVo.context ||
         beatFallbackSpeech(reel_beats[1], carousel_slides[1]?.body || subheadline),
-      130
+      98
     ),
-    cta: cleanReelScript(rawVo.cta || rawVo.beat2_cta || `${cta_question} Comment below.`, 85),
+    cta: cleanReelScript(rawVo.cta || rawVo.beat2_cta || `${cta_question} Comment YES or NO.`, 68),
   };
 
   return {
@@ -889,13 +889,6 @@ export async function assessImageCleanliness(imageBuffer, mimeType = 'image/jpeg
       .toBuffer();
 
     const ai = new GoogleGenAI({ apiKey: config.geminiApiKey });
-  const retentionCoachingBlock = await loadRetentionCoachingBlock();
-  if (retentionCoachingBlock) {
-    console.log('[aiFormatter] Injected live retention & template coaching brief into scriptwriter prompt.');
-  }
-  const editorialSystemInstruction = retentionCoachingBlock
-    ? `${SYSTEM_INSTRUCTION}\n\n${retentionCoachingBlock}`
-    : SYSTEM_INSTRUCTION;
     const titleCtx = title ? ` Story headline: "${title}".` : '';
     const response = await generateWithFallback(
       ai,
@@ -964,6 +957,20 @@ async function loadHistoricalPerformanceBlock() {
         )
         .join('; ');
       if (topG) lines.push(`- Pillar Performance: ${topG}`);
+
+      const weakPillars = summary.topGenres
+        .map((g) => ({
+          ...g,
+          canonicalGenre: LEGACY_GENRE_FALLBACK_MAP[g.genre] || g.genre,
+        }))
+        .filter((g) => ALLOWED_GENRES.includes(g.canonicalGenre) && g.posts >= 4 && g.avgReach < 80);
+      if (weakPillars.length > 0) {
+        lines.push(
+          `- LOW-REACH PILLAR WARNING (apply an extra-strict India-first consumer stakes bar): ${weakPillars
+            .map((g) => `${g.canonicalGenre} (avgReach=${g.avgReach}, n=${g.posts})`)
+            .join(', ')}`
+        );
+      }
     }
 
     const fmt = summary.formatComparison || {};
@@ -1136,13 +1143,6 @@ export async function selectMostViralCandidates(
   if (pool.length === 0) return [];
 
   const ai = new GoogleGenAI({ apiKey: config.geminiApiKey });
-  const retentionCoachingBlock = await loadRetentionCoachingBlock();
-  if (retentionCoachingBlock) {
-    console.log('[aiFormatter] Injected live retention & template coaching brief into scriptwriter prompt.');
-  }
-  const editorialSystemInstruction = retentionCoachingBlock
-    ? `${SYSTEM_INSTRUCTION}\n\n${retentionCoachingBlock}`
-    : SYSTEM_INSTRUCTION;
   const historicalBlock = await loadHistoricalPerformanceBlock();
   if (historicalBlock) {
     console.log('[aiFormatter] Loaded historical performance_summary.json into Viral Selector prompt.');
@@ -1201,6 +1201,10 @@ export async function selectMostViralCandidates(
   const seenTopic = new Set();
   const viralArticles = [];
 
+  const NON_EVENT_NOISE_REGEX =
+    /\beyes?\s+(redemption|comeback|bounce[- ]?back|revenge|strong\s+start)\b|\b(demands?|seeks?)\s+(?:an?\s+)?(?:answer|reply|probe|debate|resignation|apology)\b/i;
+  const COURT_ORDER_REGEX = /\b(supreme\s+court|high\s+court|\bsc\b|\bhc\b|court\s+orders?)\b/i;
+
   for (const item of ranked.sort((a, b) => (b.viral_score || 0) - (a.viral_score || 0))) {
     const idx = Number(item.index);
     const score = Number(item.viral_score || 0);
@@ -1212,6 +1216,16 @@ export async function selectMostViralCandidates(
     if (score < minScore) continue;
     if (!allowedSet.has(genre)) continue;
     if (triggerType === 'routine_noise') continue;
+
+    // Require higher bar for historically low-reach tech_isro_future pillar (avgReach=59, 69% skip)
+    if (genre === 'tech_isro_future' && score < Math.max(minScore, 8)) continue;
+
+    // Deterministically reject routine sports previews & partisan "demands answer" statements (unless a court order)
+    const rawTitle = String(pool[idx]?.title || '');
+    if (NON_EVENT_NOISE_REGEX.test(rawTitle) && !COURT_ORDER_REGEX.test(rawTitle)) {
+      console.log(`[aiFormatter] Rejected non-event noise candidate: "${rawTitle}"`);
+      continue;
+    }
 
     // Hard-enforce national_pride or outrage_debate gate on sports & entertainment
     if (
@@ -1312,7 +1326,7 @@ export async function formatEditorialWithGemini(article) {
     `Raw Title: ${article.title}`,
     `Source Summary / Excerpt: ${article.summary || '(No additional summary provided; rely strictly on the raw title.)'}`,
     '',
-    'Generate the strict JSON viral editorial package (headline <= 48 chars strictly matching Raw Title with highlight_words, subheadline <= 76 chars, 3-4 carousel_slides, 2 punchy reel_beats, tight 4-segment 12-15s English reel_voiceover [32-42 words total: hook, what_happened, impact, cta], binary cta_question, and viral SEO instagram_caption using the clean Source Publication name) following every factual grounding rule.',
+    'Generate the strict JSON viral editorial package (headline <= 48 chars strictly matching Raw Title with highlight_words, subheadline <= 76 chars, 3-4 carousel_slides, 2 punchy reel_beats, ultra-tight 4-segment 10.5-13s English reel_voiceover [26-34 words total: hook, what_happened, impact, cta], binary cta_question, and viral SEO instagram_caption using the clean Source Publication name) following every factual grounding rule.',
   ]
     .filter(Boolean)
     .join('\n');
