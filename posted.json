@@ -2891,6 +2891,35 @@
         "privacyStatus": "public",
         "lastChecked": "2026-12-26T07:38:48.382Z"
       }
+    },
+    {
+      "url": "https://inc42.com/buzz/rajasthan-takes-100-govt-websites-offline-after-suspected-ransomware-threat/",
+      "normalizedUrl": "inc42.com/buzz/rajasthan-takes-100-govt-websites-offline-after-suspected-ransomware-threat",
+      "title": "Rajasthan Takes 100+ Govt Websites Offline After Suspected Ransomware Threat",
+      "headline": "100+ RAJASTHAN GOVT WEBSITES OFFLINE",
+      "source": "Inc42",
+      "format": "reel",
+      "engineVersion": "v2",
+      "genre": "tech_isro_future",
+      "seriesFranchise": "RULE_CHANGE_ALERT",
+      "hookArchetype": "citizen_warning",
+      "visualTemplate": "KINETIC_STAT",
+      "triggerType": "outrage_debate",
+      "viralScore": 9,
+      "reelDurationSec": 17.65,
+      "distinctPhotoCount": 2,
+      "voiceoverProvider": "gemini",
+      "voiceoverModel": "gemini-3.8-flash-tts",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": false,
+      "formatReason": "Explicit format override (reel).",
+      "publishHourIst": 13,
+      "topicKey": "rajasthan-ransomware-threat",
+      "status": "published",
+      "instagramMediaId": "18135505960866330",
+      "youtubeVideoId": "ynFYdmNnPdw",
+      "youtubeUrl": "https://www.youtube.com/shorts/ynFYdmNnPdw",
+      "postedAt": "2026-12-26T08:02:54.911Z"
     }
   ]
 }
