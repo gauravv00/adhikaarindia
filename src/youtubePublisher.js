@@ -142,15 +142,17 @@ export function buildShortsMetadata(editorial = {}, article = {}) {
     normalizedBody.pop();
   }
 
+  const isHindi = String(editorial?.language || 'en').toLowerCase() === 'hi';
   const igTags = extractHashtags(rawCaption).filter(
     (t) => !['reels', 'instareels', 'instagramreels', 'fyp'].includes(t.toLowerCase())
   );
   const footerHashtags = [
     '#Shorts',
+    ...(isHindi ? ['#HindiNews'] : []),
     '#IndiaNews',
     '#TheAdhikarIndia',
     ...igTags
-      .filter((t) => !['shorts', 'indianews', 'theadhikarindia'].includes(t.toLowerCase()))
+      .filter((t) => !['shorts', 'indianews', 'theadhikarindia', 'hindinews'].includes(t.toLowerCase()))
       .slice(0, 3)
       .map((t) => `#${t}`),
   ];

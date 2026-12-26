@@ -584,6 +584,33 @@ export function buildPerformanceSummary(store, accountStats = {}) {
       })),
   };
 
+  const languageComparison = {};
+  for (const lang of ['en', 'hi']) {
+    const items = analyzed.filter(
+      (e) => (e.format || 'image') === 'reel' && !e.deleted && (e.language === 'hi' ? 'hi' : 'en') === lang
+    );
+    const ins = items.map((i) => i.insights);
+    const qualified = ins.filter((x) => (x.reach || 0) >= MIN_QUALIFIED_REACH);
+    const watchTimes = ins.map((x) => x.ig_reels_avg_watch_time).filter((v) => typeof v === 'number');
+    const skipRates = ins.map((x) => x.reels_skip_rate).filter((v) => typeof v === 'number');
+    const completionPcts = items
+      .filter((e) => typeof e.insights.ig_reels_avg_watch_time === 'number' && e.insights.ig_reels_avg_watch_time > 0)
+      .map((e) => (e.insights.ig_reels_avg_watch_time / ((Number(e.reelDurationSec) || 15) * 1000)) * 100);
+    languageComparison[lang] = {
+      posts: items.length,
+      qualifiedPosts: qualified.length,
+      avgReach: avg(ins.map((x) => x.reach || 0)),
+      avgLikes: avg(ins.map((x) => x.likes || 0)),
+      avgComments: avg(ins.map((x) => x.comments || 0)),
+      avgShares: avg(ins.map((x) => x.shares || 0)),
+      avgSaved: avg(ins.map((x) => x.saved || 0)),
+      avgEngagementScore: avg(ins.map((x) => x.engagement_score || 0)),
+      ...(watchTimes.length > 0 ? { avgWatchTimeMs: avg(watchTimes) } : {}),
+      ...(skipRates.length > 0 ? { avgSkipRatePct: avg(skipRates) } : {}),
+      ...(completionPcts.length > 0 ? { avgCompletionPct: avg(completionPcts) } : {}),
+    };
+  }
+
   const formatGroups = {};
   for (const fmt of ['reel', 'carousel', 'image']) {
     const items = analyzed.filter((e) => (e.format || 'image') === fmt);
@@ -722,6 +749,7 @@ export function buildPerformanceSummary(store, accountStats = {}) {
     topVisualTemplates,
     retentionCoaching,
     youtubeSummary,
+    languageComparison,
     formatComparison: formatGroups,
     viralScoreCalibration: {
       calibratedPosts: calibrated.length,

@@ -973,9 +973,14 @@
         }
 
         if (data.showCta) {
-          ctaBanner.textContent = stripEmDashes(data.dmSendPrompt || 'COMMENT YOUR VERDICT BELOW').toUpperCase();
+          const isHi = String(data.language || 'en').toLowerCase() === 'hi';
+          ctaBanner.textContent = stripEmDashes(
+            data.dmSendPrompt || (isHi ? 'APNI RAY COMMENT MEIN LIKHO' : 'COMMENT YOUR VERDICT BELOW')
+          ).toUpperCase();
           ctaBanner.classList.remove('hidden');
-          ctaFollowCue.textContent = 'COMMENT YES OR NO BELOW  •  FOLLOW @THEADHIKARINDIA';
+          ctaFollowCue.textContent = isHi
+            ? 'COMMENT YES YA NO BELOW  •  FOLLOW @THEADHIKARINDIA'
+            : 'COMMENT YES OR NO BELOW  •  FOLLOW @THEADHIKARINDIA';
           ctaFollowCue.classList.remove('hidden');
         } else {
           ctaBanner.classList.add('hidden');

@@ -9,10 +9,12 @@ import {
   recordArticle,
   getRecentTopics,
   getRecentPublishedGenres,
+  getRecentPublishedLanguages,
   getMinutesSinceLastPublish,
   getBreakingPublishStats,
   getPublishCountInWindow,
 } from './src/deduplicator.js';
+import { resolvePostLanguage } from './index.js';
 import { formatEditorialWithGemini, selectMostViralCandidates } from './src/aiFormatter.js';
 import { renderPost, renderCarousel } from './src/renderer.js';
 import { generateReel } from './src/reelGenerator.js';
@@ -58,6 +60,7 @@ function parseArgs(argv) {
     renderOnly: argv.includes('--render-only'),
     force: argv.includes('--force') || process.env.FORCE_BREAKING === 'true',
     format: config.breakingPostFormat,
+    language: config.postLanguage,
     minOutlets: config.breakingMinOutlets,
     maxAgeMinutes: config.breakingMaxAgeMinutes,
   };
@@ -66,6 +69,12 @@ function parseArgs(argv) {
   if (fmtArg) {
     const val = fmtArg.split('=')[1].trim().toLowerCase();
     if (['image', 'carousel', 'reel'].includes(val)) flags.format = val;
+  }
+
+  const langArg = argv.find((a) => a.startsWith('--lang='));
+  if (langArg) {
+    const val = langArg.split('=')[1].trim().toLowerCase();
+    if (['auto', 'en', 'hi'].includes(val)) flags.language = val;
   }
 
   const minOutletsArg = argv.find((a) => a.startsWith('--min-outlets='));
@@ -290,15 +299,20 @@ async function publishBreakingCandidates(candidates, store, flags) {
         continue;
       }
 
-      const editorial = await formatEditorialWithGemini({
-        ...article,
-        categoryHint: 'BREAKING',
-      });
+      const recentLanguages = getRecentPublishedLanguages(store, 4);
+      const targetLanguage = resolvePostLanguage(flags.language, recentLanguages);
+      const editorial = await formatEditorialWithGemini(
+        {
+          ...article,
+          categoryHint: 'BREAKING',
+        },
+        { language: targetLanguage }
+      );
       // Always stamp crimson BREAKING badge for instant Story-share urgency
       editorial.category_tag = 'BREAKING';
 
       console.log(
-        `[breaking] Editorial ready -> [BREAKING] "${editorial.headline}" (${editorial.headline.length} chars, highlights=${JSON.stringify(editorial.highlight_words)})`
+        `[breaking] Editorial ready -> [BREAKING | ${editorial.language.toUpperCase()}] "${editorial.headline}" (${editorial.headline.length} chars, highlights=${JSON.stringify(editorial.highlight_words)})`
       );
 
       const stamp = Date.now();
@@ -484,6 +498,7 @@ async function publishBreakingCandidates(candidates, store, flags) {
         headline: editorial.headline,
         source: article.source,
         format: renderResult.format,
+        language: editorial.language || targetLanguage,
         engineVersion: 'v2',
         genre: article.genre,
         seriesFranchise: editorial.series_franchise,

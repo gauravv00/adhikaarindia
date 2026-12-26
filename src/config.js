@@ -288,6 +288,7 @@ export const config = {
   breakingRequireSensitiveReview: process.env.BREAKING_REQUIRE_SENSITIVE_REVIEW === 'true',
   enableVisionQa: process.env.ENABLE_VISION_QA !== 'false',
   postFormat: (process.env.POST_FORMAT || 'reel').toLowerCase(), // reel | auto | carousel | image
+  postLanguage: (process.env.POST_LANGUAGE || 'auto').toLowerCase(), // auto (alternates standalone en/hi) | en | hi
   carouselUnlockFollowers: Number(process.env.CAROUSEL_UNLOCK_FOLLOWERS || 3000),
   maxConsecutiveCarousels: Math.max(1, Number(process.env.MAX_CONSECUTIVE_CAROUSELS) || 1),
   maxConsecutiveReels: Math.max(1, Number(process.env.MAX_CONSECUTIVE_REELS) || 999),
@@ -296,7 +297,12 @@ export const config = {
   reelVoiceProvider: (process.env.REEL_VOICE_PROVIDER || 'auto').toLowerCase(), // auto (gemini -> edge fallback) | gemini | edge
   geminiTtsModel: cleanSecret(process.env.GEMINI_TTS_MODEL) || 'gemini-3.8-flash-tts',
   geminiTtsVoice: cleanSecret(process.env.GEMINI_TTS_VOICE) || 'Aoede',
+  geminiTtsHindiVoice:
+    cleanSecret(process.env.GEMINI_TTS_HINDI_VOICE) ||
+    cleanSecret(process.env.GEMINI_TTS_VOICE) ||
+    'Aoede',
   edgeTtsVoice: cleanSecret(process.env.EDGE_TTS_VOICE) || 'en-IN-NeerjaExpressiveNeural',
+  edgeTtsHindiVoice: cleanSecret(process.env.EDGE_TTS_HINDI_VOICE) || 'hi-IN-SwaraNeural',
   edgeTtsRate: cleanSecret(process.env.EDGE_TTS_RATE) || '+10%',
 };
 

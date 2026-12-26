@@ -10,6 +10,7 @@ import {
   getRecentTopics,
   getRecentPublishedFormats,
   getRecentPublishedGenres,
+  getRecentPublishedLanguages,
   getMinutesSinceLastPublish,
   getPublishCountInWindow,
 } from './src/deduplicator.js';
@@ -32,6 +33,7 @@ function parseArgs(argv) {
     force: argv.includes('--force') || process.env.FORCE_PUBLISH === 'true',
     maxPosts: config.maxPostsPerRun,
     format: config.postFormat,
+    language: config.postLanguage,
   };
 
   const maxArg = argv.find((a) => a.startsWith('--max-posts='));
@@ -48,7 +50,29 @@ function parseArgs(argv) {
     }
   }
 
+  const langArg = argv.find((a) => a.startsWith('--lang='));
+  if (langArg) {
+    const val = langArg.split('=')[1].trim().toLowerCase();
+    if (['auto', 'en', 'hi'].includes(val)) {
+      flags.language = val;
+    }
+  }
+
   return flags;
+}
+
+/**
+ * Resolves standalone post language ('en' or 'hi').
+ * In 'auto' mode, alternates cleanly against the most recently published post
+ * so English and Hindi/Hinglish standalone Reels stay balanced for clear A/B telemetry.
+ */
+export function resolvePostLanguage(requestedLanguage, recentLanguages = []) {
+  const req = String(requestedLanguage || 'auto').trim().toLowerCase();
+  if (req === 'hi' || req === 'en') return req;
+  const last = Array.isArray(recentLanguages) && recentLanguages.length > 0
+    ? recentLanguages[recentLanguages.length - 1]
+    : 'en';
+  return last === 'hi' ? 'en' : 'hi';
 }
 
 async function loadAccountFollowers() {
@@ -136,7 +160,8 @@ export function resolvePostFormat(
  * without requiring any external API keys.
  */
 async function runDryRun(flags) {
-  console.log('=== The Adhikar India — Local Dry-Run Test ===');
+  const dryLang = flags.language === 'hi' ? 'hi' : 'en';
+  console.log(`=== The Adhikar India — Local Dry-Run Test (lang=${dryLang.toUpperCase()}) ===`);
   await fs.mkdir(config.outputDir, { recursive: true });
 
   const sampleArticle = {
@@ -145,80 +170,168 @@ async function runDryRun(flags) {
     title: 'Union Cabinet approves next phase of India Semiconductor Mission to boost domestic chip manufacturing',
   };
 
-  const sampleEditorial = {
-    category_tag: 'POLICY',
-    series_franchise: 'RULE_CHANGE_ALERT',
-    series_label: 'RULE CHANGE',
-    hook_archetype: 'entity_stakes',
-    dm_send_prompt: 'SEND TO A FRIEND IN TECH',
-    has_actionable_checklist: true,
-    caption_pointer: 'FULL STEPS IN CAPTION ↓ • SAVE THIS',
-    headline: 'INDIA BETS BIG: NEW CHIP PLANTS CLEARED',
-    highlight_words: ['BIG:', 'CHIP PLANTS'],
-    subheadline: 'Cabinet expands semiconductor incentives to build chips at home',
-    carousel_slides: [
-      {
-        eyebrow: 'THE BIG DECISION',
-        stat: 'PHASE 2',
-        title: 'CABINET EXPANDS SEMICONDUCTOR MISSION',
-        body: 'The Union Cabinet cleared fresh incentives to attract domestic chip fabrication and packaging facilities across India.',
-      },
-      {
-        eyebrow: 'WHY IT MATTERS',
-        stat: 'SUPPLY CHAIN',
-        title: 'CUTTING DEPENDENCE ON FOREIGN CHIPS',
-        body: 'Domestic fabs aim to shield smartphones, EVs, and defence electronics from global chip shortages.',
-      },
-      {
-        eyebrow: 'YOUTH & JOBS',
-        stat: 'FAST-TRACK',
-        title: 'HIGH-SKILLED ENGINEERING JOBS',
-        body: 'Officials confirmed faster approvals and academic research grants for next-generation chip design talent.',
-      },
-    ],
-    cta_question: 'Can India become a global chip manufacturing hub in the next 5 years, YES or NO?',
-    reel_beats: [
-      {
-        tag: 'WHAT HAPPENED',
-        stat: 'PHASE 2',
-        text: 'Cabinet clears fresh capital incentives for domestic chip fabs.',
-        detail: 'New fabrication and packaging plants will be fast-tracked across partner Indian states.',
-      },
-      {
-        tag: 'WHY IT MATTERS',
-        stat: 'TECH JOBS',
-        text: 'India still imports almost all advanced chips today.',
-        detail: 'Domestic fabs aim to shield phones, EVs, and defence tech while creating high-skilled jobs.',
-      },
-    ],
-    reel_voiceover: {
-      hook: 'India just approved ₹76,000 crore for domestic chip plants.',
-      what_happened: 'The Cabinet cleared Phase 2 incentives to build fabs across India.',
-      impact: 'India imports over 90% of advanced chips, so local fabs protect phones and create tech jobs.',
-      cta: 'Can India become a chip hub in 5 years? Comment below.',
-    },
-    instagram_caption: [
-      'India just cleared the next big push to manufacture its own semiconductor chips at home.',
-      '',
-      'The Union Cabinet has approved expanded incentives under the India Semiconductor Mission.',
-      'The move targets domestic chip fabrication, packaging, and next-generation design research.',
-      '',
-      '• Fresh capital support will attract global and domestic chip fabrication plants.',
-      '• Fast-track approvals aim to speed up electronics supply-chain projects across partner states.',
-      '• Academic research grants will train Indian engineers in advanced semiconductor design.',
-      '',
-      'Why it matters:',
-      'Building chips domestically reduces import dependence for phones, cars, and defence tech while creating high-paying tech jobs.',
-      '',
-      'Can India become a global chip hub in the next 5 years, YES or NO?',
-      'Drop your take below and send this to someone in tech.',
-      '',
-      `Source: ${sampleArticle.source}`,
-      'Follow @theadhikarindia for sharp, verified Indian news.',
-      '',
-      '#TheAdhikarIndia #IndiaNews #SemiconductorIndia #MakeInIndia #IndianEconomy',
-    ].join('\n'),
-  };
+  const sampleEditorial =
+    dryLang === 'hi'
+      ? {
+          language: 'hi',
+          category_tag: 'RULE CHANGE',
+          series_franchise: 'RULE_CHANGE_ALERT',
+          series_label: 'RULE CHANGE',
+          hook_archetype: 'stat_shock',
+          dm_send_prompt: 'BHEJO UNKO JO TECH FIELD MEIN HAIN',
+          has_actionable_checklist: false,
+          caption_pointer: '',
+          headline: 'INDIA MEIN AB BANENGE APNE CHIP PLANTS',
+          highlight_words: ['APNE CHIP PLANTS'],
+          subheadline: 'Cabinet ne semiconductor mission ke naye phase ko di manzoori',
+          carousel_slides: [
+            {
+              eyebrow: 'BADA FAISLA',
+              stat: 'PHASE 2',
+              title: 'DOMESTIC CHIP PLANTS KO NAYA BUDGET',
+              body: 'Union Cabinet ne India mein chip fabrication aur packaging units lagane ke liye naye incentives pass kiye hain.',
+            },
+            {
+              eyebrow: 'KYU ZARURI HAI',
+              stat: '90% IMPORT',
+              title: 'FOREIGN CHIPS PAR DEPENDENCY KAM HOGI',
+              body: 'Abhi India apne phones, EVs aur defence systems ke liye zyada advanced chips bahar se mangata hai.',
+            },
+            {
+              eyebrow: 'YOUTH KE LIYE',
+              stat: 'TECH JOBS',
+              title: 'ENGINEERS KE LIYE NAYE CAREER OPTIONS',
+              body: 'Naye design grants aur fast-track approvals se Indian engineers ke liye high-paying tech jobs khulengi.',
+            },
+          ],
+          cta_question: 'Kya India 5 saal mein global chip hub ban payega, YES ya NO?',
+          opening_comment: 'क्या भारत अगले 5 साल में ग्लोबल चिप मैन्युफैक्चरिंग हब बन पाएगा? YES या NO के साथ अपनी वजह नीचे कमेंट में लिखें।',
+          reel_beats: [
+            {
+              tag: 'KYA HUA',
+              stat: 'PHASE 2',
+              text: 'Cabinet ne naye domestic chip plants ko clear kiya.',
+              detail: 'Partner states mein fabrication aur packaging plants ko fast-track approval milega.',
+            },
+            {
+              tag: 'AAP PAR ASAR',
+              stat: '90% IMPORT',
+              text: 'India abhi 90% se zyada advanced chips import karta hai.',
+              detail: 'Local fabs se phones, EVs aur defence tech saste aur safe honge, saath hi nayi tech jobs milengi.',
+            },
+          ],
+          reel_voiceover: {
+            hook: 'Bharat ne apne chip plants par bada faisla liya!',
+            what_happened: 'Kendriya Cabinet ne chip banane ki nayi yojana ko manzoori di.',
+            impact: 'Abhi 90% chips videsh se aate hain, ab nayi tech jobs khulengi.',
+            cta: 'Kya Bharat global chip hub banega? Haan ya Naa, comment karo!',
+          },
+          reel_voiceover_tts: {
+            hook: 'भारत ने अपने चिप प्लांट्स के लिए बड़ा फैसला लिया है!',
+            what_happened: 'केंद्रीय कैबिनेट ने देश में चिप बनाने की नई योजना को मंजूरी दे दी है।',
+            impact: 'अभी भारत 90 प्रतिशत चिप्स विदेश से मंगाता है, जिससे अब नई टेक नौकरियां खुलेंगी।',
+            cta: 'क्या भारत बड़ा चिप हब बन पाएगा? हां या ना, नीचे कमेंट करें!',
+          },
+          instagram_caption: [
+            'भारत ने अब अपने देश में सेमीकंडक्टर चिप्स बनाने के लिए बड़ा कदम उठा लिया है।',
+            '',
+            'केंद्रीय कैबिनेट ने India Semiconductor Mission के अगले फेज को मंजूरी दे दी है।',
+            'इसका मकसद भारत में ही चिप फैब्रिकेशन, पैकेजिंग और डिजाइन रिसर्च को बढ़ावा देना है।',
+            '',
+            '• नए कैपिटल इंसेंटिव्स से ग्लोबल और भारतीय कंपनियों को देश में प्लांट लगाने में मदद मिलेगी।',
+            '• पार्टनर राज्यों में इलेक्ट्रॉनिक्स सप्लाई चेन प्रोजेक्ट्स को फास्ट-ट्रैक अप्रूवल मिलेगा।',
+            '• भारतीय इंजीनियरों को एडवांस्ड चिप डिजाइन की ट्रेनिंग के लिए रिसर्च ग्रांट दी जाएगी।',
+            '',
+            'यह क्यों जरूरी है:',
+            'फिलहाल भारत अपने स्मार्टफोन, इलेक्ट्रिक कार और डिफेंस सिस्टम के लिए ज्यादातर चिप्स विदेश से मंगाता है।',
+            'देश में चिप बनने से टेक्नोलॉजी सुरक्षित होगी और युवाओं को हाई-पेइंग टेक जॉब्स मिलेंगी।',
+            '',
+            'क्या भारत अगले 5 साल में ग्लोबल चिप हब बन पाएगा, YES या NO?',
+            'नीचे कमेंट में अपनी राय दें और इसे अपने टेक वाले दोस्त को भेजें।',
+            '',
+            `Source: ${sampleArticle.source}`,
+            'रोज़ाना तेज़ और सही खबरों के लिए @theadhikarindia को फॉलो करें।',
+            '',
+            '#TheAdhikarIndia #HindiNews #IndiaNews #SemiconductorIndia #MakeInIndia',
+          ].join('\n'),
+        }
+      : {
+          language: 'en',
+          category_tag: 'POLICY',
+          series_franchise: 'RULE_CHANGE_ALERT',
+          series_label: 'RULE CHANGE',
+          hook_archetype: 'entity_stakes',
+          dm_send_prompt: 'SEND TO A FRIEND IN TECH',
+          has_actionable_checklist: true,
+          caption_pointer: 'FULL STEPS IN CAPTION ↓ • SAVE THIS',
+          headline: 'INDIA BETS BIG: NEW CHIP PLANTS CLEARED',
+          highlight_words: ['BIG:', 'CHIP PLANTS'],
+          subheadline: 'Cabinet expands semiconductor incentives to build chips at home',
+          carousel_slides: [
+            {
+              eyebrow: 'THE BIG DECISION',
+              stat: 'PHASE 2',
+              title: 'CABINET EXPANDS SEMICONDUCTOR MISSION',
+              body: 'The Union Cabinet cleared fresh incentives to attract domestic chip fabrication and packaging facilities across India.',
+            },
+            {
+              eyebrow: 'WHY IT MATTERS',
+              stat: 'SUPPLY CHAIN',
+              title: 'CUTTING DEPENDENCE ON FOREIGN CHIPS',
+              body: 'Domestic fabs aim to shield smartphones, EVs, and defence electronics from global chip shortages.',
+            },
+            {
+              eyebrow: 'YOUTH & JOBS',
+              stat: 'FAST-TRACK',
+              title: 'HIGH-SKILLED ENGINEERING JOBS',
+              body: 'Officials confirmed faster approvals and academic research grants for next-generation chip design talent.',
+            },
+          ],
+          cta_question: 'Can India become a global chip manufacturing hub in the next 5 years, YES or NO?',
+          opening_comment: 'Can India really beat China & Taiwan on chip manufacturing within 5 years? Drop YES or NO + your reason below.',
+          reel_beats: [
+            {
+              tag: 'WHAT HAPPENED',
+              stat: 'PHASE 2',
+              text: 'Cabinet clears fresh capital incentives for domestic chip fabs.',
+              detail: 'New fabrication and packaging plants will be fast-tracked across partner Indian states.',
+            },
+            {
+              tag: 'WHY IT MATTERS',
+              stat: 'TECH JOBS',
+              text: 'India still imports almost all advanced chips today.',
+              detail: 'Domestic fabs aim to shield phones, EVs, and defence tech while creating high-skilled jobs.',
+            },
+          ],
+          reel_voiceover: {
+            hook: 'India just cleared Phase 2 for domestic chip plants.',
+            what_happened: 'Cabinet approved fresh incentives to build chip fabs across India.',
+            impact: 'India imports over 90% of advanced chips, so local fabs create tech jobs.',
+            cta: 'Can India become a chip hub? Comment YES or NO.',
+          },
+          reel_voiceover_tts: { hook: '', what_happened: '', impact: '', cta: '' },
+          instagram_caption: [
+            'India just cleared the next big push to manufacture its own semiconductor chips at home.',
+            '',
+            'The Union Cabinet has approved expanded incentives under the India Semiconductor Mission.',
+            'The move targets domestic chip fabrication, packaging, and next-generation design research.',
+            '',
+            '• Fresh capital support will attract global and domestic chip fabrication plants.',
+            '• Fast-track approvals aim to speed up electronics supply-chain projects across partner states.',
+            '• Academic research grants will train Indian engineers in advanced semiconductor design.',
+            '',
+            'Why it matters:',
+            'Building chips domestically reduces import dependence for phones, cars, and defence tech while creating high-paying tech jobs.',
+            '',
+            'Can India become a global chip hub in the next 5 years, YES or NO?',
+            'Drop your take below and send this to someone in tech.',
+            '',
+            `Source: ${sampleArticle.source}`,
+            'Follow @theadhikarindia for sharp, verified Indian news.',
+            '',
+            '#TheAdhikarIndia #IndiaNews #SemiconductorIndia #MakeInIndia #IndianEconomy',
+          ].join('\n'),
+        };
 
   const samplePhotos = [
     'https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=1200&q=85',
@@ -417,10 +530,14 @@ async function runPipeline(flags) {
         continue;
       }
 
-      console.log(`[pipeline] Formatting viral editorial package via ${config.geminiModel}...`);
-      const editorial = await formatEditorialWithGemini(article);
+      const recentLanguages = getRecentPublishedLanguages(store, 4);
+      const targetLanguage = resolvePostLanguage(flags.language, recentLanguages);
       console.log(
-        `[pipeline] Editorial ready -> [${editorial.category_tag}] "${editorial.headline}" (${editorial.headline.length} chars, highlights=${JSON.stringify(editorial.highlight_words)}, slides=${editorial.carousel_slides.length})`
+        `[pipeline] Formatting standalone ${targetLanguage === 'hi' ? 'HINDI/HINGLISH' : 'ENGLISH'} viral editorial package via ${config.geminiModel}...`
+      );
+      const editorial = await formatEditorialWithGemini(article, { language: targetLanguage });
+      console.log(
+        `[pipeline] Editorial ready -> [${editorial.category_tag} | ${editorial.language.toUpperCase()}] "${editorial.headline}" (${editorial.headline.length} chars, highlights=${JSON.stringify(editorial.highlight_words)}, slides=${editorial.carousel_slides.length})`
       );
 
       const guardrailWindow = Math.max(config.maxConsecutiveCarousels, config.maxConsecutiveReels);
@@ -594,6 +711,7 @@ async function runPipeline(flags) {
           headline: editorial.headline,
           source: article.source,
           format: renderResult.format,
+          language: editorial.language || targetLanguage,
           engineVersion: 'v2',
           genre: article.genre,
           seriesFranchise: editorial.series_franchise,

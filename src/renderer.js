@@ -461,6 +461,7 @@ export async function renderReelOverlays({
         stepIndex: totalSteps,
         totalSteps,
         showCta: true,
+        language: editorial.language || 'en',
         dmSendPrompt,
         captionPointer,
         logoUrl: logoDataUri,
