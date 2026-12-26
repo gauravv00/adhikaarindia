@@ -2951,6 +2951,35 @@
       "youtubeVideoId": "8eIrooa1JiA",
       "youtubeUrl": "https://www.youtube.com/shorts/8eIrooa1JiA",
       "postedAt": "2026-12-26T10:13:29.948Z"
+    },
+    {
+      "url": "https://www.ndtv.com/world-news/over-90-dip-in-h-1b-registrations-by-infosys-tcs-amid-us-visa-curbs-12515553#publisher=newsstand",
+      "normalizedUrl": "ndtv.com/world-news/over-90-dip-in-h-1b-registrations-by-infosys-tcs-amid-us-visa-curbs-12515553",
+      "title": "Over 90% Dip In H-1B Registrations By Infosys, TCS Amid US Visa Curbs",
+      "headline": "90% DROP IN H-1B VISAS FOR INFOSYS AND TCS",
+      "source": "NDTV - World",
+      "format": "reel",
+      "engineVersion": "v2",
+      "genre": "india_geopolitics",
+      "seriesFranchise": "INDIA_POWER_PLAY",
+      "hookArchetype": "power_clash",
+      "visualTemplate": "HERO_PHOTO",
+      "triggerType": "wallet_shock",
+      "viralScore": 9,
+      "reelDurationSec": 16.27,
+      "distinctPhotoCount": 1,
+      "voiceoverProvider": "gemini",
+      "voiceoverModel": "gemini-3.8-flash-tts+gemini-3.8-flash-lite-tts+gemini-3.1-flash-tts-preview",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": false,
+      "formatReason": "Explicit format override (reel).",
+      "publishHourIst": 21,
+      "topicKey": "h1b-fee-infosys-tcs",
+      "status": "published",
+      "instagramMediaId": "18126831677091982",
+      "youtubeVideoId": "XguGpZpmjQU",
+      "youtubeUrl": "https://www.youtube.com/shorts/XguGpZpmjQU",
+      "postedAt": "2026-12-26T16:02:27.634Z"
     }
   ]
 }
