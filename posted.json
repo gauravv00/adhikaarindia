@@ -2920,6 +2920,37 @@
       "youtubeVideoId": "ynFYdmNnPdw",
       "youtubeUrl": "https://www.youtube.com/shorts/ynFYdmNnPdw",
       "postedAt": "2026-12-26T08:02:54.911Z"
+    },
+    {
+      "url": "https://www.thehindu.com/news/national/tmc-demands-coal-minister-answer-questions-in-parliament-on-asansol-meghalaya-mine-blasts/article71858722.ece",
+      "normalizedUrl": "thehindu.com/news/national/tmc-demands-coal-minister-answer-questions-in-parliament-on-asansol-meghalaya-mine-blasts/article71858722.ece",
+      "title": "TMC demands Coal Minister answer questions in Parliament on Asansol, Meghalaya mine blasts",
+      "headline": "TMC DEMANDS COAL MINISTER ANSWER ON MINE BLASTS",
+      "source": "The Hindu - National",
+      "format": "reel",
+      "engineVersion": "v2",
+      "genre": "law_civic_outrage",
+      "seriesFranchise": "BIG_STORY",
+      "hookArchetype": "entity_stakes",
+      "visualTemplate": "HERO_PHOTO",
+      "triggerType": "outrage_debate",
+      "viralScore": 8,
+      "reelDurationSec": 14.82,
+      "distinctPhotoCount": 2,
+      "voiceoverProvider": "gemini",
+      "voiceoverModel": "gemini-3.8-flash-tts",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": false,
+      "formatReason": "Tier-1 Breaking Radar (WAVE:4x outlets in 52m)",
+      "isBreaking": true,
+      "waveOutlets": 4,
+      "publishHourIst": 15,
+      "topicKey": "asansol-mine-blasts",
+      "status": "published",
+      "instagramMediaId": "17919354516571223",
+      "youtubeVideoId": "8eIrooa1JiA",
+      "youtubeUrl": "https://www.youtube.com/shorts/8eIrooa1JiA",
+      "postedAt": "2026-12-26T10:13:29.948Z"
     }
   ]
 }
