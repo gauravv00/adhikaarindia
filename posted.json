@@ -3065,6 +3065,36 @@
         "privacyStatus": "public",
         "lastChecked": "2026-12-27T07:35:27.349Z"
       }
+    },
+    {
+      "url": "https://www.thehindu.com/news/national/crosses-a-line-kohli-hits-out-at-fans-for-mobbing-car-with-children-inside/article71861508.ece",
+      "normalizedUrl": "thehindu.com/news/national/crosses-a-line-kohli-hits-out-at-fans-for-mobbing-car-with-children-inside/article71861508.ece",
+      "title": "‘Crosses a line’: Kohli slams fans for mobbing car with children inside during Kabini family trip",
+      "headline": "VIRAT KOHLI SLAMS FANS FOR MOBBING CAR",
+      "source": "The Hindu - National",
+      "format": "reel",
+      "language": "hi",
+      "engineVersion": "v2",
+      "genre": "india_sports_pride",
+      "seriesFranchise": "SPORTS_PRIDE",
+      "hookArchetype": "stat_shock",
+      "visualTemplate": "HERO_PHOTO",
+      "triggerType": "outrage_debate",
+      "viralScore": 9,
+      "reelDurationSec": 13.38,
+      "distinctPhotoCount": 1,
+      "voiceoverProvider": "gemini",
+      "voiceoverModel": "gemini-3.8-flash-lite-tts",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": false,
+      "formatReason": "Explicit format override (reel).",
+      "publishHourIst": 13,
+      "topicKey": "kohli-car-mobbed",
+      "status": "published",
+      "instagramMediaId": "18363559270168237",
+      "youtubeVideoId": "Ln9Q-7GJe0U",
+      "youtubeUrl": "https://www.youtube.com/shorts/Ln9Q-7GJe0U",
+      "postedAt": "2026-12-27T08:02:24.362Z"
     }
   ]
 }
