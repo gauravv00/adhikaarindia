@@ -3095,6 +3095,36 @@
       "youtubeVideoId": "Ln9Q-7GJe0U",
       "youtubeUrl": "https://www.youtube.com/shorts/Ln9Q-7GJe0U",
       "postedAt": "2026-12-27T08:02:24.362Z"
+    },
+    {
+      "url": "https://www.thehindu.com/news/national/uttar-pradesh/mohammed-shami-joins-rld-in-jayant-chaudharys-presence-at-his-native-village-in-ups-amroha/article71861581.ece",
+      "normalizedUrl": "thehindu.com/news/national/uttar-pradesh/mohammed-shami-joins-rld-in-jayant-chaudharys-presence-at-his-native-village-in-ups-amroha/article71861581.ece",
+      "title": "Mohammed Shami joins RLD as NDA eyes Muslim outreach in West U.P.",
+      "headline": "MOHAMMED SHAMI JOINS RLD IN AMROHA",
+      "source": "The Hindu - National",
+      "format": "reel",
+      "language": "en",
+      "engineVersion": "v2",
+      "genre": "wallet_policy",
+      "seriesFranchise": "BIG_STORY",
+      "hookArchetype": "entity_stakes",
+      "visualTemplate": "HERO_PHOTO",
+      "triggerType": "outrage_debate",
+      "viralScore": 9,
+      "reelDurationSec": 12.81,
+      "distinctPhotoCount": 1,
+      "voiceoverProvider": "gemini",
+      "voiceoverModel": "gemini-3.8-flash-tts",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": false,
+      "formatReason": "Explicit format override (reel).",
+      "publishHourIst": 18,
+      "topicKey": "shami-joins-rld",
+      "status": "published",
+      "instagramMediaId": "18082965329737791",
+      "youtubeVideoId": "hbFTj9Ub4Pc",
+      "youtubeUrl": "https://www.youtube.com/shorts/hbFTj9Ub4Pc",
+      "postedAt": "2026-12-27T13:03:20.404Z"
     }
   ]
 }
