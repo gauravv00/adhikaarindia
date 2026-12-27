@@ -3125,6 +3125,36 @@
       "youtubeVideoId": "hbFTj9Ub4Pc",
       "youtubeUrl": "https://www.youtube.com/shorts/hbFTj9Ub4Pc",
       "postedAt": "2026-12-27T13:03:20.404Z"
+    },
+    {
+      "url": "https://www.ndtv.com/india-news/punjab-government-to-challenge-jailed-mp-amritpal-singhs-parole-to-attend-lok-sabha-session-12518346#publisher=newsstand",
+      "normalizedUrl": "ndtv.com/india-news/punjab-government-to-challenge-jailed-mp-amritpal-singhs-parole-to-attend-lok-sabha-session-12518346",
+      "title": "Punjab Government To Challenge Jailed MP Amritpal Singh's Parole To Attend Lok Sabha Session",
+      "headline": "PUNJAB GOVT TO CHALLENGE AMRITPAL SINGH PAROLE",
+      "source": "NDTV - India",
+      "format": "reel",
+      "language": "hi",
+      "engineVersion": "v2",
+      "genre": "law_civic_outrage",
+      "seriesFranchise": "BIG_STORY",
+      "hookArchetype": "verdict_turn",
+      "visualTemplate": "HERO_PHOTO",
+      "triggerType": "outrage_debate",
+      "viralScore": 8,
+      "reelDurationSec": 12.59,
+      "distinctPhotoCount": 1,
+      "voiceoverProvider": "gemini",
+      "voiceoverModel": "gemini-3.8-flash-lite-tts",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": false,
+      "formatReason": "Explicit format override (reel).",
+      "publishHourIst": 21,
+      "topicKey": "amritpal-singh-parole",
+      "status": "published",
+      "instagramMediaId": "18109361714033960",
+      "youtubeVideoId": "Dx0HNCczDYM",
+      "youtubeUrl": "https://www.youtube.com/shorts/Dx0HNCczDYM",
+      "postedAt": "2026-12-27T16:02:32.949Z"
     }
   ]
 }
