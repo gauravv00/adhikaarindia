@@ -3155,6 +3155,38 @@
       "youtubeVideoId": "Dx0HNCczDYM",
       "youtubeUrl": "https://www.youtube.com/shorts/Dx0HNCczDYM",
       "postedAt": "2026-12-27T16:02:32.949Z"
+    },
+    {
+      "url": "https://www.ndtv.com/india-news/protests-across-bengal-over-truck-drivers-death-in-encounter-12518979#publisher=newsstand",
+      "normalizedUrl": "ndtv.com/india-news/protests-across-bengal-over-truck-drivers-death-in-encounter-12518979",
+      "title": "Protests In Bengal Over Truck Driver's Death In Police 'Encounter'",
+      "headline": "CALCUTTA HC REJECTS SECOND AUTOPSY PLEA",
+      "source": "NDTV - India",
+      "format": "reel",
+      "language": "en",
+      "engineVersion": "v2",
+      "genre": "law_civic_outrage",
+      "seriesFranchise": "KNOW_YOUR_ADHIKAR",
+      "hookArchetype": "verdict_turn",
+      "visualTemplate": "COURT_CIRCULAR_ZOOM",
+      "triggerType": "outrage_debate",
+      "viralScore": 9,
+      "reelDurationSec": 13.14,
+      "distinctPhotoCount": 2,
+      "voiceoverProvider": "gemini",
+      "voiceoverModel": "gemini-3.8-flash-tts",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": false,
+      "formatReason": "Tier-1 Breaking Radar (WAVE:4x outlets in 24m)",
+      "isBreaking": true,
+      "waveOutlets": 4,
+      "publishHourIst": 23,
+      "topicKey": "bengal-police-encounter",
+      "status": "published",
+      "instagramMediaId": "17921536638583220",
+      "youtubeVideoId": "gk3oXXBBQDs",
+      "youtubeUrl": "https://www.youtube.com/shorts/gk3oXXBBQDs",
+      "postedAt": "2026-12-27T18:12:18.717Z"
     }
   ]
 }
