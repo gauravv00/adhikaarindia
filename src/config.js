@@ -295,6 +295,7 @@ export const config = {
   reelDurationSec: Number(process.env.REEL_DURATION_SEC || 12),
   enableReelVoiceover: process.env.ENABLE_REEL_VOICEOVER !== 'false',
   reelVoiceProvider: (process.env.REEL_VOICE_PROVIDER || 'auto').toLowerCase(), // auto (gemini -> edge fallback) | gemini | edge
+  reelHindiVoiceProvider: (process.env.REEL_HINDI_VOICE_PROVIDER || '').toLowerCase(), // optional override for Hindi Reels: gemini | edge | auto
   geminiTtsModel: cleanSecret(process.env.GEMINI_TTS_MODEL) || 'gemini-3.8-flash-tts',
   geminiTtsVoice: cleanSecret(process.env.GEMINI_TTS_VOICE) || 'Aoede',
   geminiTtsHindiVoice:

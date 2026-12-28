@@ -116,6 +116,8 @@ jobs:
           REEL_DURATION_SEC: ${{ vars.REEL_DURATION_SEC || '12' }}
           ENABLE_REEL_VOICEOVER: ${{ vars.ENABLE_REEL_VOICEOVER || 'true' }}
           REEL_VOICE_PROVIDER: ${{ vars.REEL_VOICE_PROVIDER || 'auto' }}
+          REEL_HINDI_VOICE_PROVIDER: ${{ vars.REEL_HINDI_VOICE_PROVIDER || '' }}
+          EDGE_TTS_HINDI_VOICE: ${{ vars.EDGE_TTS_HINDI_VOICE || 'hi-IN-SwaraNeural' }}
           EDGE_TTS_RATE: ${{ vars.EDGE_TTS_RATE || '+10%' }}
         run: node index.js --auto
 

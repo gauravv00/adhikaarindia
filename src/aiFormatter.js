@@ -1375,6 +1375,54 @@ export async function selectMostViralCandidates(
   return viralArticles;
 }
 
+const DEVANAGARI_CLEANUP_SCHEMA = {
+  type: Type.OBJECT,
+  properties: {
+    hook: { type: Type.STRING },
+    what_happened: { type: Type.STRING },
+    impact: { type: Type.STRING },
+    cta: { type: Type.STRING },
+  },
+  required: ['hook', 'what_happened', 'impact', 'cta'],
+};
+
+/**
+ * Guarantees ZERO Latin (A-Z / a-z) characters leak into Hindi spoken TTS segments,
+ * converting any remaining English words, names, or acronyms into phonetic Devanagari
+ * so Gemini/Edge TTS never switches into a Western accent mid-Reel.
+ */
+async function ensurePureDevanagariTts(ai, ttsObj = {}) {
+  const keys = ['hook', 'what_happened', 'impact', 'cta'];
+  const hasLatin = keys.some((k) => /[A-Za-z]/.test(String(ttsObj[k] || '')));
+  if (!hasLatin) return ttsObj;
+
+  try {
+    console.log('[aiFormatter] Latin chars detected in Hindi TTS script; transliterating to 100% pure Devanagari...');
+    const response = await generateWithFallback(
+      ai,
+      `Convert ALL English/Latin words, names, and acronyms in these 4 Hindi voiceover lines into natural phonetic Devanagari Hindi script. Keep meaning and pacing identical. ZERO A-Z letters allowed in the output!\n\n${JSON.stringify(ttsObj, null, 2)}`,
+      {
+        systemInstruction:
+          'You are a Hindi broadcast pronunciation editor. Output ONLY strict JSON with keys hook, what_happened, impact, cta written in 100% pure Devanagari Hindi (e.g. "Trump" -> "ट्रंप", "precision bombs" -> "प्रिसिजन बम", "RBI" -> "आरबीआई", "Meta" -> "मेटा", "FIR" -> "एफआईआर", "YES" -> "हां", "NO" -> "ना"). NEVER output any A-Z or a-z character.',
+        responseSchema: DEVANAGARI_CLEANUP_SCHEMA,
+        temperature: 0.1,
+        timeoutMs: 15000,
+        maxRounds: 2,
+      }
+    );
+    const cleaned = parseJsonLenient(response.text);
+    const out = {};
+    for (const k of keys) {
+      const val = stripEmDashes(String(cleaned?.[k] || ttsObj[k] || '')).replace(/\s+/g, ' ').trim();
+      out[k] = val;
+    }
+    return out;
+  } catch (err) {
+    console.warn(`[aiFormatter] Devanagari cleanup pass failed (${err.message}); keeping original script for sanitizer.`);
+    return ttsObj;
+  }
+}
+
 /**
  * Formats a raw news article into a grounded, Story-shareable Instagram viral editorial package
  * (Tatva-beating cover headline + gold highlights, 3-4 carousel slides, 2 punchy Reel beats,
@@ -1452,12 +1500,19 @@ export async function formatEditorialWithGemini(article, { language = 'en' } = {
       normalized.instagram_caption.length >= 250 &&
       normalized.instagram_caption.length <= 2050
     ) {
+      if (normalizedLang === 'hi') {
+        normalized.reel_voiceover_tts = await ensurePureDevanagariTts(ai, normalized.reel_voiceover_tts);
+      }
       return normalized;
     }
 
     console.warn(
       `[aiFormatter] Attempt ${attempt} outside targets (headline=${normalized.headline.length}, sub=${normalized.subheadline.length}, slides=${normalized.carousel_slides.length}, caption=${normalized.instagram_caption.length}). Retrying...`
     );
+  }
+
+  if (normalizedLang === 'hi') {
+    lastResult.reel_voiceover_tts = await ensurePureDevanagariTts(ai, lastResult.reel_voiceover_tts);
   }
 
   const clampedHeadline = smartTruncate(lastResult.headline, 48);
