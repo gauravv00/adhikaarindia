@@ -3279,6 +3279,36 @@
         "privacyStatus": "public",
         "lastChecked": "2026-12-28T08:36:08.253Z"
       }
+    },
+    {
+      "url": "https://www.ndtv.com/world-news/donald-trump-cuba-havana-us-dropped-32-precision-guided-bombs-donald-trump-on-airstrikes-on-cuba-12521428#publisher=newsstand",
+      "normalizedUrl": "ndtv.com/world-news/donald-trump-cuba-havana-us-dropped-32-precision-guided-bombs-donald-trump-on-airstrikes-on-cuba-12521428",
+      "title": "\"Dropped 32 Precision-Guided Bombs\": Donald Trump On Cuba Airstrikes",
+      "headline": "TRUMP: DROPPED 32 PRECISION-GUIDED BOMBS ON CUBA",
+      "source": "NDTV - World",
+      "format": "reel",
+      "language": "hi",
+      "engineVersion": "v2",
+      "genre": "india_geopolitics",
+      "seriesFranchise": "INDIA_POWER_PLAY",
+      "hookArchetype": "power_clash",
+      "visualTemplate": "HERO_PHOTO",
+      "triggerType": "power_shift",
+      "viralScore": 7,
+      "reelDurationSec": 13.23,
+      "distinctPhotoCount": 1,
+      "voiceoverProvider": "gemini",
+      "voiceoverModel": "gemini-3.8-flash-lite-tts",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": false,
+      "formatReason": "Explicit format override (reel).",
+      "publishHourIst": 18,
+      "topicKey": "us-airstrikes-cuba",
+      "status": "published",
+      "instagramMediaId": "18114039719193185",
+      "youtubeVideoId": "VhiBsaAKODE",
+      "youtubeUrl": "https://www.youtube.com/shorts/VhiBsaAKODE",
+      "postedAt": "2026-12-28T13:04:12.231Z"
     }
   ]
 }
