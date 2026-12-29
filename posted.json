@@ -3339,6 +3339,36 @@
       "youtubeVideoId": "5ia0ZlWwLik",
       "youtubeUrl": "https://www.youtube.com/shorts/5ia0ZlWwLik",
       "postedAt": "2026-12-28T16:03:13.309Z"
+    },
+    {
+      "url": "https://www.ndtv.com/world-news/sailor-killed-in-drone-attack-on-vessel-carrying-17-indian-seafarers-12524483#publisher=newsstand",
+      "normalizedUrl": "ndtv.com/world-news/sailor-killed-in-drone-attack-on-vessel-carrying-17-indian-seafarers-12524483",
+      "title": "Sailor Killed In Drone Attack On Vessel Carrying 17 Indian Seafarers",
+      "headline": "SAILOR KILLED IN DRONE ATTACK",
+      "source": "NDTV - World",
+      "format": "reel",
+      "language": "hi",
+      "engineVersion": "v2",
+      "genre": "india_geopolitics",
+      "seriesFranchise": "INDIA_POWER_PLAY",
+      "hookArchetype": "stat_shock",
+      "visualTemplate": "HERO_PHOTO",
+      "triggerType": "outrage_debate",
+      "viralScore": 9,
+      "reelDurationSec": 13.02,
+      "distinctPhotoCount": 1,
+      "voiceoverProvider": "gemini",
+      "voiceoverModel": "gemini-3.8-flash-lite-tts",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": false,
+      "formatReason": "Explicit format override (reel).",
+      "publishHourIst": 13,
+      "topicKey": "indian-seafarers-drone-attack",
+      "status": "published",
+      "instagramMediaId": "18398409433228142",
+      "youtubeVideoId": "nqkyhVS4Q58",
+      "youtubeUrl": "https://www.youtube.com/shorts/nqkyhVS4Q58",
+      "postedAt": "2026-12-29T08:02:30.543Z"
     }
   ]
 }
