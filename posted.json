@@ -3422,6 +3422,36 @@
         "privacyStatus": "public",
         "lastChecked": "2026-12-29T08:40:52.542Z"
       }
+    },
+    {
+      "url": "https://timesofindia.indiatimes.com/india/sing-vande-mataram-if-you-want-to-live-in-bengal-cm-suvendu-warns-madrasas-sets-3-month-ucc-deadline/articleshow/137138969.cms",
+      "normalizedUrl": "timesofindia.indiatimes.com/india/sing-vande-mataram-if-you-want-to-live-in-bengal-cm-suvendu-warns-madrasas-sets-3-month-ucc-deadline/articleshow/137138969.cms",
+      "title": "‘Sing Vande Mataram if you want to live in Bengal’: CM Suvendu warns madrasas, sets 3-month UCC deadline",
+      "headline": "SING VANDE MATARAM OR LEAVE BENGAL: SUVENDU",
+      "source": "Times of India - India",
+      "format": "reel",
+      "language": "en",
+      "engineVersion": "v2",
+      "genre": "law_civic_outrage",
+      "seriesFranchise": "BIG_STORY",
+      "hookArchetype": "entity_stakes",
+      "visualTemplate": "HERO_PHOTO",
+      "triggerType": "outrage_debate",
+      "viralScore": 10,
+      "reelDurationSec": 12.21,
+      "distinctPhotoCount": 2,
+      "voiceoverProvider": "gemini",
+      "voiceoverModel": "gemini-3.8-flash-tts",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": false,
+      "formatReason": "Explicit format override (reel).",
+      "publishHourIst": 18,
+      "topicKey": "vande-mataram-mandate",
+      "status": "published",
+      "instagramMediaId": "18100378937493394",
+      "youtubeVideoId": "mYmnVVQASRk",
+      "youtubeUrl": "https://www.youtube.com/shorts/mYmnVVQASRk",
+      "postedAt": "2026-12-29T13:03:45.384Z"
     }
   ]
 }
