@@ -3482,6 +3482,38 @@
       "youtubeVideoId": "Abph-Gyq7RY",
       "youtubeUrl": "https://www.youtube.com/shorts/Abph-Gyq7RY",
       "postedAt": "2026-12-29T16:03:16.965Z"
+    },
+    {
+      "url": "https://www.hindustantimes.com/india-news/from-airlifting-stranded-civilians-to-dropping-supplies-iaf-bolsters-rescue-efforts-as-avalanches-cut-off-parts-of-kashmir-ladakh-101798560008918.html",
+      "normalizedUrl": "hindustantimes.com/india-news/from-airlifting-stranded-civilians-to-dropping-supplies-iaf-bolsters-rescue-efforts-as-avalanches-cut-off-parts-of-kashmir-ladakh-101798560008918.html",
+      "title": "From airlifting stranded civilians to dropping supplies: IAF bolsters rescue efforts as avalanches cut off parts of Kashmir, Ladakh",
+      "headline": "IAF CHIEFS AIRLIFT STRANDED IN KASHMIR",
+      "source": "Hindustan Times - India",
+      "format": "reel",
+      "language": "en",
+      "engineVersion": "v2",
+      "genre": "law_civic_outrage",
+      "seriesFranchise": "BIG_STORY",
+      "hookArchetype": "stat_shock",
+      "visualTemplate": "HERO_PHOTO",
+      "triggerType": "national_pride",
+      "viralScore": 8,
+      "reelDurationSec": 13.12,
+      "distinctPhotoCount": 1,
+      "voiceoverProvider": "gemini",
+      "voiceoverModel": "gemini-3.8-flash-tts",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": false,
+      "formatReason": "Tier-1 Breaking Radar (WAVE:4x outlets in 60m)",
+      "isBreaking": true,
+      "waveOutlets": 4,
+      "publishHourIst": 23,
+      "topicKey": "iaf-kashmir-avalanches",
+      "status": "published",
+      "instagramMediaId": "18003189027058536",
+      "youtubeVideoId": "PLYu0S-x0gc",
+      "youtubeUrl": "https://www.youtube.com/shorts/PLYu0S-x0gc",
+      "postedAt": "2026-12-29T17:52:43.492Z"
     }
   ]
 }
