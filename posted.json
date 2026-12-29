@@ -3452,6 +3452,36 @@
       "youtubeVideoId": "mYmnVVQASRk",
       "youtubeUrl": "https://www.youtube.com/shorts/mYmnVVQASRk",
       "postedAt": "2026-12-29T13:03:45.384Z"
+    },
+    {
+      "url": "https://www.livemint.com/technology/india-wants-whatsapp-users-to-chat-with-people-on-rival-apps-how-meta-has-introduced-interoperability-in-europe-11798554194113.html",
+      "normalizedUrl": "livemint.com/technology/india-wants-whatsapp-users-to-chat-with-people-on-rival-apps-how-meta-has-introduced-interoperability-in-europe-11798554194113.html",
+      "title": "India wants WhatsApp users to chat with people on rival apps: How Meta has introduced interoperability in Europe",
+      "headline": "WHATSAPP INTEROPERABILITY IN INDIA",
+      "source": "LiveMint - Technology",
+      "format": "reel",
+      "language": "hi",
+      "engineVersion": "v2",
+      "genre": "tech_isro_future",
+      "seriesFranchise": "RULE_CHANGE_ALERT",
+      "hookArchetype": "power_clash",
+      "visualTemplate": "HERO_PHOTO",
+      "triggerType": "power_shift",
+      "viralScore": 8,
+      "reelDurationSec": 13.85,
+      "distinctPhotoCount": 1,
+      "voiceoverProvider": "gemini",
+      "voiceoverModel": "gemini-3.8-flash-lite-tts",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": false,
+      "formatReason": "Explicit format override (reel).",
+      "publishHourIst": 21,
+      "topicKey": "whatsapp-interoperability",
+      "status": "published",
+      "instagramMediaId": "18160111621542319",
+      "youtubeVideoId": "Abph-Gyq7RY",
+      "youtubeUrl": "https://www.youtube.com/shorts/Abph-Gyq7RY",
+      "postedAt": "2026-12-29T16:03:16.965Z"
     }
   ]
 }
