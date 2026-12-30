@@ -20,15 +20,6 @@ on:
           - auto
           - carousel
           - image
-      post_language:
-        description: 'Standalone post language (auto alternates en/hi; hi = Hinglish on-screen + real Hinglish VO + Devanagari description)'
-        required: false
-        type: choice
-        default: 'auto'
-        options:
-          - auto
-          - en
-          - hi
       force_publish:
         description: 'Bypass 110-minute anti-double-post cooldown'
         required: false
@@ -102,7 +93,6 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           MAX_POSTS_PER_RUN: ${{ github.event.inputs.max_posts || '1' }}
           POST_FORMAT: ${{ github.event.inputs.post_format || vars.POST_FORMAT || 'reel' }}
-          POST_LANGUAGE: ${{ github.event.inputs.post_language || vars.POST_LANGUAGE || 'auto' }}
           CAROUSEL_UNLOCK_FOLLOWERS: ${{ vars.CAROUSEL_UNLOCK_FOLLOWERS || '3000' }}
           FORCE_PUBLISH: ${{ github.event.inputs.force_publish == true || github.event.inputs.force_publish == 'true' }}
           MIN_POST_INTERVAL_MINUTES: ${{ vars.MIN_POST_INTERVAL_MINUTES || '110' }}
@@ -116,8 +106,6 @@ jobs:
           REEL_DURATION_SEC: ${{ vars.REEL_DURATION_SEC || '12' }}
           ENABLE_REEL_VOICEOVER: ${{ vars.ENABLE_REEL_VOICEOVER || 'true' }}
           REEL_VOICE_PROVIDER: ${{ vars.REEL_VOICE_PROVIDER || 'auto' }}
-          REEL_HINDI_VOICE_PROVIDER: ${{ vars.REEL_HINDI_VOICE_PROVIDER || '' }}
-          EDGE_TTS_HINDI_VOICE: ${{ vars.EDGE_TTS_HINDI_VOICE || 'hi-IN-SwaraNeural' }}
           EDGE_TTS_RATE: ${{ vars.EDGE_TTS_RATE || '+10%' }}
         run: node index.js --auto
 

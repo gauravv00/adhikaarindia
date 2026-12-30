@@ -17,11 +17,6 @@ const EDGE_FALLBACK_VOICES = [
   'en-IN-NeerjaNeural',
 ];
 
-const EDGE_HINDI_FALLBACK_VOICES = [
-  'hi-IN-SwaraNeural',
-  'hi-IN-MadhurNeural',
-];
-
 function runFfmpeg(args, timeoutMs = 45_000) {
   return new Promise((resolve, reject) => {
     const bin = ffmpegPath || 'ffmpeg';
@@ -54,126 +49,7 @@ function runFfmpeg(args, timeoutMs = 45_000) {
   });
 }
 
-export function hasLatinLetters(text = '') {
-  return /[A-Za-z]/.test(String(text || ''));
-}
-
-function sanitizeForSpeech(text, { language = 'en' } = {}) {
-  const isHindi = String(language || 'en').toLowerCase() === 'hi';
-  if (isHindi) {
-    // Keep Hindi TTS 100% locked in Devanagari Indian Hindi prosody (prevent Latin words/acronyms from triggering Western accent shifts)
-    const hindiTermMap = [
-      [/\bRBI\b/g, 'आरबीआई'],
-      [/\bUPI\b/g, 'यूपीआई'],
-      [/\bGST\b/g, 'जीएसटी'],
-      [/\bIPL\b/g, 'आईपीएल'],
-      [/\bISRO\b/g, 'इसरो'],
-      [/\bUIDAI\b/g, 'यूआईडीएआई'],
-      [/\bEPFO\b/g, 'ईपीएफओ'],
-      [/\bFIR\b/g, 'एफआईआर'],
-      [/\bSMS\b/g, 'एसएमएस'],
-      [/\bSIM\b/g, 'सिम'],
-      [/\bEMI\b/g, 'ईएमआई'],
-      [/\bPM\b/g, 'पीएम'],
-      [/\bCM\b/g, 'सीएम'],
-      [/\bCJI\b/g, 'सीजेआई'],
-      [/\bSC\b/g, 'सुप्रीम कोर्ट'],
-      [/\bHC\b/g, 'हाई कोर्ट'],
-      [/\bBJP\b/g, 'बीजेपी'],
-      [/\bINC\b/g, 'कांग्रेस'],
-      [/\bAAP\b/g, 'आप'],
-      [/\bRLD\b/g, 'आरएलडी'],
-      [/\bTMC\b/g, 'टीएमसी'],
-      [/\bNDA\b/g, 'एनडीए'],
-      [/\bNIA\b/g, 'एनआईए'],
-      [/\bED\b/g, 'ईडी'],
-      [/\bCBI\b/g, 'सीबीआई'],
-      [/\bSEBI\b/g, 'सेबी'],
-      [/\bTRAI\b/g, 'ट्राई'],
-      [/\bDRDO\b/g, 'डीआरडीओ'],
-      [/\bNASA\b/g, 'नासा'],
-      [/\bNATO\b/g, 'नाटो'],
-      [/\bWHO\b/g, 'डब्ल्यूएचओ'],
-      [/\bIMF\b/g, 'आईएमएफ'],
-      [/\bGDP\b/g, 'जीडीपी'],
-      [/\bCEO\b/g, 'सीईओ'],
-      [/\bIPO\b/g, 'आईपीओ'],
-      [/\bFTA\b/g, 'एफटीए'],
-      [/\bBCCI\b/g, 'बीसीसीआई'],
-      [/\bICC\b/g, 'आईसीसी'],
-      [/\bODI\b/g, 'वनडे'],
-      [/\bT20\b/g, 'टी ट्वेंटी'],
-      [/\bNOC\b/g, 'एनओसी'],
-      [/\bPIL\b/g, 'पीआईएल'],
-      [/\bRTI\b/g, 'आरटीआई'],
-      [/\bITR\b/g, 'आईटीआर'],
-      [/\bPAN\b/g, 'पैन'],
-      [/\bKYC\b/g, 'केवाईसी'],
-      [/\bNPS\b/g, 'एनपीएस'],
-      [/\bMHA\b/g, 'गृह मंत्रालय'],
-      [/\bOCI\b/g, 'ओसीआई'],
-      [/\bNRI\b/g, 'एनआरआई'],
-      [/\bDTC\b/g, 'डीटीसी'],
-      [/\bBSF\b/g, 'बीएसएफ'],
-      [/\bIAF\b/g, 'एयरफोर्स'],
-      [/\bCRPF\b/g, 'सीआरपीएफ'],
-      [/\bMP\b/g, 'सांसद'],
-      [/\bMLA\b/g, 'विधायक'],
-      [/\bTCS\b/g, 'टीसीएस'],
-      [/\bEV\b/g, 'ईवी'],
-      [/\bAI\b/g, 'एआई'],
-      [/\bUS\b/g, 'अमेरिका'],
-      [/\bUSA\b/g, 'अमेरिका'],
-      [/\bUK\b/g, 'ब्रिटेन'],
-      [/\bEU\b/g, 'ईयू'],
-      [/\bUN\b/g, 'यूएन'],
-      [/\bH-1B\b/gi, 'एच वन बी'],
-      [/\bMeta\b/gi, 'मेटा'],
-      [/\bTrump\b/gi, 'ट्रंप'],
-      [/\bModi\b/gi, 'मोदी'],
-      [/\bGoogle\b/gi, 'गूगल'],
-      [/\bApple\b/gi, 'एप्पल'],
-      [/\bWhatsApp\b/gi, 'व्हाट्सऐप'],
-      [/\bInstagram\b/gi, 'इंस्टाग्राम'],
-      [/\bYouTube\b/gi, 'यूट्यूब'],
-      [/\bCabinet\b/gi, 'कैबिनेट'],
-      [/\bSupreme Court\b/gi, 'सुप्रीम कोर्ट'],
-      [/\bHigh Court\b/gi, 'हाई कोर्ट'],
-      [/\bGovernment\b/gi, 'सरकार'],
-      [/\bGovt\b/gi, 'सरकार'],
-      [/\bPolice\b/gi, 'पुलिस'],
-      [/\bComment\b/gi, 'कमेंट'],
-      [/\bFollow\b/gi, 'फॉलो'],
-      [/\bShare\b/gi, 'शेयर'],
-      [/\bOrder\b/gi, 'ऑर्डर'],
-      [/\bAction\b/gi, 'एक्शन'],
-      [/\bRule\b/gi, 'रूल'],
-      [/\bPhase\b/gi, 'फेज़'],
-      [/\bFair\b/gi, 'सही'],
-      [/\bYES\b/gi, 'हां'],
-      [/\bNO\b/gi, 'ना'],
-      [/\bIndia\b/gi, 'भारत'],
-    ];
-    let out = String(text || '')
-      .replace(/₹\s*([\d,.]+)\s*(cr|crore|crores|करोड़)\b/gi, '$1 करोड़ रुपये')
-      .replace(/₹\s*([\d,.]+)\s*(lakh|lakhs|लाख)\b/gi, '$1 लाख रुपये')
-      .replace(/₹\s*([\d,.]+)/g, '$1 रुपये')
-      .replace(/\bRs\.?\s*([\d,.]+)\s*(cr|crore|crores)\b/gi, '$1 करोड़ रुपये')
-      .replace(/\bRs\.?\s*([\d,.]+)/g, '$1 रुपये')
-      .replace(/%/g, ' प्रतिशत')
-      .replace(/\$\s*([\d,.]+)\s*(billion|मिलियन|million|अरब|करोड़)?/gi, (_, num, unit = '') => {
-        const u = /billion/i.test(unit) ? 'बिलियन ' : /million/i.test(unit) ? 'मिलियन ' : unit ? `${unit} ` : '';
-        return `${num} ${u}डॉलर`;
-      })
-      .replace(/\$/g, ' डॉलर ');
-    for (const [pattern, replacement] of hindiTermMap) {
-      out = out.replace(pattern, replacement);
-    }
-    return out
-      .replace(/[•|*_~`#]/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-  }
+function sanitizeForSpeech(text) {
   return String(text || '')
     .replace(/₹\s*([\d,.]+)\s*(cr|crore|crores)\b/gi, '$1 crore rupees')
     .replace(/₹\s*([\d,.]+)\s*(lakh|lakhs)\b/gi, '$1 lakh rupees')
@@ -193,24 +69,11 @@ function cleanDisplayCaption(text) {
     .trim();
 }
 
-function extractVoiceoverRawLines(editorial = {}, { preferTtsScript = false } = {}) {
-  const displayVo =
+function extractVoiceoverRawLines(editorial = {}) {
+  const vo =
     editorial.reel_voiceover && typeof editorial.reel_voiceover === 'object'
       ? editorial.reel_voiceover
       : {};
-  const ttsVo =
-    preferTtsScript && editorial.reel_voiceover_tts && typeof editorial.reel_voiceover_tts === 'object'
-      ? editorial.reel_voiceover_tts
-      : {};
-  const vo = {
-    hook: ttsVo.hook || displayVo.hook,
-    what_happened: ttsVo.what_happened || displayVo.what_happened,
-    impact: ttsVo.impact || displayVo.impact,
-    cta: ttsVo.cta || displayVo.cta,
-    beat1: displayVo.beat1,
-    context: displayVo.context,
-    beat2_cta: displayVo.beat2_cta,
-  };
   const rawBeats = Array.isArray(editorial.reel_beats) ? editorial.reel_beats : [];
   const slides = Array.isArray(editorial.carousel_slides) ? editorial.carousel_slides : [];
   const maxBeats = 2;
@@ -265,23 +128,18 @@ function extractVoiceoverRawLines(editorial = {}, { preferTtsScript = false } = 
 
 /**
  * Returns crisp display caption lines preserving visual symbols (₹80 CR, 84%) aligned 1-to-1 with Reel phases.
- * Always returns Latin-script text (English or Romanized Hinglish) so Inter Black .ass captions render cleanly.
  */
 export function buildCaptionDisplayLines(editorial = {}, options = {}) {
-  return extractVoiceoverRawLines(editorial, { ...options, preferTtsScript: false });
+  return extractVoiceoverRawLines(editorial, options);
 }
 
 /**
- * Builds ordered explainer voiceover lines (sanitized for speech pronunciation) aligned 1-to-1
+ * Builds ordered English explainer voiceover lines (sanitized for speech pronunciation) aligned 1-to-1
  * with Reel visual phases: [Hook, Beat 1, Beat 2, Verdict CTA].
- * For Hindi/Hinglish posts (`language === 'hi'`), speaks Devanagari+English-nouns `reel_voiceover_tts`
- * so both Gemini Native TTS and Edge hi-IN neural voices sound genuinely human.
  */
 export function buildVoiceoverScript(editorial = {}, options = {}) {
-  const language = String(options.language || editorial?.language || 'en').toLowerCase() === 'hi' ? 'hi' : 'en';
-  const preferTtsScript = language === 'hi';
-  return extractVoiceoverRawLines(editorial, { ...options, preferTtsScript }).map(
-    (line) => sanitizeForSpeech(line, { language }) || 'Stay tuned with The Adhikar India.'
+  return extractVoiceoverRawLines(editorial, options).map(
+    (line) => sanitizeForSpeech(line) || 'Stay tuned with The Adhikar India.'
   );
 }
 
@@ -359,23 +217,16 @@ async function normalizeClipToWav(rawPath, outWavPath, rawInputArgs = []) {
  * Caches completed segment WAVs across model fallbacks so a 429 on segment 3 resumes cleanly
  * on the next model instead of deleting and re-burning quota for segments 1-2.
  */
-async function synthesizeWithGemini(lines, outputDir, prefix, { language = 'en' } = {}) {
+async function synthesizeWithGemini(lines, outputDir, prefix) {
   if (!config.geminiApiKey) {
     throw new Error('GEMINI_API_KEY is not configured');
   }
 
   const ai = new GoogleGenAI({ apiKey: config.geminiApiKey });
-  const voiceName =
-    language === 'hi'
-      ? config.geminiTtsHindiVoice || config.geminiTtsVoice || 'Aoede'
-      : config.geminiTtsVoice || 'Aoede';
-  // For Hindi Reels, lead with gemini-3.8-flash-lite-tts so all 4 segments stay on one consistent
-  // natural Indian Hindi timbre without tripping flash-tts's 10 req/day Free Tier limit mid-Reel
-  const preferredOrder =
-    language === 'hi'
-      ? ['gemini-3.8-flash-lite-tts', config.geminiTtsModel, ...GEMINI_TTS_MODELS]
-      : [config.geminiTtsModel, ...GEMINI_TTS_MODELS];
-  const modelCandidates = preferredOrder.filter((m, i, arr) => m && arr.indexOf(m) === i);
+  const voiceName = config.geminiTtsVoice || 'Aoede';
+  const modelCandidates = [config.geminiTtsModel, ...GEMINI_TTS_MODELS].filter(
+    (m, i, arr) => m && arr.indexOf(m) === i
+  );
 
   const completedSegments = new Array(lines.length).fill(null);
   const usedModels = [];
@@ -387,15 +238,14 @@ async function synthesizeWithGemini(lines, outputDir, prefix, { language = 'en' 
       for (let i = 0; i < lines.length; i++) {
         if (completedSegments[i]) continue; // Reuse already-synthesized segment WAV across 429 fallback!
 
-        // Explicitly lock BCP-47 Indian locale so Gemini TTS never guesses a foreign accent on short segments
-        const languageCode = language === 'hi' ? 'hi-IN' : 'en-IN';
+        // Explicitly lock Indian English BCP-47 locale so Gemini TTS stays consistent across segments
         const response = await ai.models.generateContent({
           model,
           contents: lines[i],
           config: {
             responseModalities: ['AUDIO'],
             speechConfig: {
-              languageCode,
+              languageCode: 'en-IN',
               voiceConfig: {
                 prebuiltVoiceConfig: {
                   voiceName,
@@ -457,13 +307,12 @@ async function synthesizeWithGemini(lines, outputDir, prefix, { language = 'en' 
 }
 
 /**
- * Synthesizes segments using Microsoft Edge Neural TTS (Indian English or native Hindi hi-IN anchor).
+ * Synthesizes segments using Microsoft Edge Neural TTS (Indian English female anchor).
  */
-async function synthesizeWithEdge(lines, outputDir, prefix, { language = 'en' } = {}) {
-  const isHindi = language === 'hi';
-  const voiceCandidates = isHindi
-    ? [config.edgeTtsHindiVoice, ...EDGE_HINDI_FALLBACK_VOICES].filter((v, i, arr) => v && arr.indexOf(v) === i)
-    : [config.edgeTtsVoice, ...EDGE_FALLBACK_VOICES].filter((v, i, arr) => v && arr.indexOf(v) === i);
+async function synthesizeWithEdge(lines, outputDir, prefix) {
+  const voiceCandidates = [config.edgeTtsVoice, ...EDGE_FALLBACK_VOICES].filter(
+    (v, i, arr) => v && arr.indexOf(v) === i
+  );
   const rate = config.edgeTtsRate || '+10%';
 
   let lastErr = null;
@@ -537,11 +386,9 @@ async function synthesizeWithEdge(lines, outputDir, prefix, { language = 'en' } 
         await fs.writeFile(rawPath, audioBuf);
         const durationSec = await normalizeClipToWav(rawPath, wavPath);
 
-        // Anchor raw WordBoundary timestamps cleanly onto the trimmed WAV [0, durationSec].
-        // For Hindi/Hinglish posts spoken from Devanagari script, omit Devanagari wordMarks so
-        // reelGenerator.js renders crisp Romanized Hinglish displayLines in Inter Black .ass captions!
+        // Anchor raw WordBoundary timestamps cleanly onto the trimmed WAV [0, durationSec]
         let wordMarks = null;
-        if (!isHindi && rawMarks.length > 0) {
+        if (rawMarks.length > 0) {
           const firstStart = rawMarks[0].startSec;
           const lastEnd = rawMarks[rawMarks.length - 1].endSec;
           const rawSpan = Math.max(0.2, lastEnd - firstStart);
@@ -599,22 +446,10 @@ export async function generateReelVoiceover({
   }
 
   await fs.mkdir(outputDir, { recursive: true });
-  const language = String(editorial?.language || 'en').toLowerCase() === 'hi' ? 'hi' : 'en';
-  const lines = buildVoiceoverScript(editorial, { fastBreakingMode, language });
-  const displayLines = buildCaptionDisplayLines(editorial, { fastBreakingMode, language });
+  const lines = buildVoiceoverScript(editorial, { fastBreakingMode });
+  const displayLines = buildCaptionDisplayLines(editorial, { fastBreakingMode });
 
-  if (language === 'hi') {
-    const leaked = lines.filter((l) => hasLatinLetters(l));
-    if (leaked.length > 0) {
-      console.warn(
-        `[voiceover] WARNING: ${leaked.length} Hindi TTS line(s) still contain Latin chars: ${JSON.stringify(leaked)}`
-      );
-    }
-  }
-
-  const requested = String(
-    (language === 'hi' && config.reelHindiVoiceProvider) || provider || 'auto'
-  ).toLowerCase();
+  const requested = String(provider || 'auto').toLowerCase();
   // Default 'auto' uses Gemini Native TTS (human broadcast inflection, zero robotic TTS feel)
   // when GEMINI_API_KEY is configured, falling back to Edge Neural only if Gemini TTS is unavailable
   const order =
@@ -630,8 +465,8 @@ export async function generateReelVoiceover({
     try {
       const result =
         name === 'gemini'
-          ? await synthesizeWithGemini(lines, outputDir, prefix, { language })
-          : await synthesizeWithEdge(lines, outputDir, prefix, { language });
+          ? await synthesizeWithGemini(lines, outputDir, prefix)
+          : await synthesizeWithEdge(lines, outputDir, prefix);
 
       result.segments = result.segments.map((seg, i) => ({
         ...seg,
@@ -641,9 +476,8 @@ export async function generateReelVoiceover({
       const totalSpeechSec = Number(
         result.segments.reduce((acc, s) => acc + s.durationSec, 0).toFixed(2)
       );
-      const langLabel = language === 'hi' ? 'Hinglish' : 'English';
       console.log(
-        `[voiceover] Generated ${result.segments.length}-part ${langLabel} anchor VO via ${result.provider} (${result.voice}, speech=${totalSpeechSec}s: ${result.segments.map((s) => `${s.durationSec.toFixed(1)}s`).join(' + ')})`
+        `[voiceover] Generated ${result.segments.length}-part English anchor VO via ${result.provider} (${result.voice}, speech=${totalSpeechSec}s: ${result.segments.map((s) => `${s.durationSec.toFixed(1)}s`).join(' + ')})`
       );
       return result;
     } catch (err) {

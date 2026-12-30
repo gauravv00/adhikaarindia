@@ -13,15 +13,6 @@ on:
           - reel
           - image
           - carousel
-      post_language:
-        description: 'Standalone post language (auto alternates en/hi)'
-        required: false
-        type: choice
-        default: 'auto'
-        options:
-          - auto
-          - en
-          - hi
       min_outlets:
         description: 'Minimum independent outlets covering the same story (default 4)'
         required: false
@@ -117,14 +108,10 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           BREAKING_POST_FORMAT: ${{ github.event.inputs.breaking_format || vars.BREAKING_POST_FORMAT || 'reel' }}
-          POST_LANGUAGE: ${{ github.event.inputs.post_language || vars.POST_LANGUAGE || 'auto' }}
           BREAKING_MIN_VIRAL_SCORE: ${{ vars.BREAKING_MIN_VIRAL_SCORE || '8' }}
           TOPIC_COOLDOWN_HOURS: ${{ vars.TOPIC_COOLDOWN_HOURS || '120' }}
           ENABLE_REEL_VOICEOVER: ${{ vars.ENABLE_REEL_VOICEOVER || 'true' }}
           REEL_VOICE_PROVIDER: ${{ vars.REEL_VOICE_PROVIDER || 'auto' }}
-          REEL_HINDI_VOICE_PROVIDER: ${{ vars.REEL_HINDI_VOICE_PROVIDER || '' }}
-          EDGE_TTS_HINDI_VOICE: ${{ vars.EDGE_TTS_HINDI_VOICE || 'hi-IN-SwaraNeural' }}
-          EDGE_TTS_RATE: ${{ vars.EDGE_TTS_RATE || '+10%' }}
         run: node breaking.js --publish-cached
 
       - name: Commit updated posted.json back to repo

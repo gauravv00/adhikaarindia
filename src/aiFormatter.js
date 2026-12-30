@@ -431,7 +431,7 @@ const EDITORIAL_SCHEMA = {
     reel_voiceover: {
       type: Type.OBJECT,
       description:
-        '4 ultra-tight on-screen spoken/caption segments synced 1-to-1 with the 4 fast-cut Reel phases (Hook -> Core Fact -> Real Impact -> Verdict CTA). Always in Latin script (English for language=en; crisp conversational Romanized Hinglish for language=hi). Keep visual symbols like ₹ and % concise (e.g. "₹80 crore", "84%"). Target 26 to 34 words TOTAL (~10.5-13s so viewers finish the Reel and reach the debate CTA; up to 38 words ONLY when has_actionable_checklist is true).',
+        '4 ultra-tight spoken English voiceover segments synced 1-to-1 with the 4 fast-cut Reel phases (Hook -> Core Fact -> Real Impact -> Verdict CTA). Pure natural conversational English (no Hindi/Hinglish). Keep visual symbols like ₹ and % concise (e.g. "₹80 crore", "84%"). Target 26 to 34 words TOTAL (~10.5-13s so viewers finish the Reel and reach the debate CTA; up to 38 words ONLY when has_actionable_checklist is true).',
       properties: {
         hook: {
           type: Type.STRING,
@@ -456,27 +456,15 @@ const EDITORIAL_SCHEMA = {
       },
       required: ['hook', 'what_happened', 'impact', 'cta'],
     },
-    reel_voiceover_tts: {
-      type: Type.OBJECT,
-      description:
-        'ONLY for Hindi standalone posts (language=hi): exact spoken match of reel_voiceover written in 100% PURE DEVANAGARI HINDI SCRIPT ONLY (ZERO A-Z Latin letters! Spell every English loanword/acronym phonetically in Devanagari like "कैबिनेट", "आरबीआई", "यूपीआई", "हां या ना", "कमेंट करें") so Gemini Aoede TTS stays locked in a natural Indian Hindi accent with zero foreign-accent switching. For English posts (language=en), return empty strings "" for all 4 fields.',
-      properties: {
-        hook: { type: Type.STRING, description: '100% pure Devanagari spoken match of reel_voiceover.hook (or "" for English posts).' },
-        what_happened: { type: Type.STRING, description: '100% pure Devanagari spoken match of reel_voiceover.what_happened (or "" for English posts).' },
-        impact: { type: Type.STRING, description: '100% pure Devanagari spoken match of reel_voiceover.impact (or "" for English posts).' },
-        cta: { type: Type.STRING, description: '100% pure Devanagari spoken match of reel_voiceover.cta (or "" for English posts).' },
-      },
-      required: ['hook', 'what_happened', 'impact', 'cta'],
-    },
     opening_comment: {
       type: Type.STRING,
       description:
-        'Sharp, polarizing 1-to-2 line first comment posted immediately by @theadhikarindia to ignite comment debates (max 180 chars, zero em dashes, zero spam emojis). English for language=en; clean Devanagari Hindi for language=hi. Must force a clear YES/NO or side-pick.',
+        'Sharp, polarizing 1-to-2 line first comment in English posted immediately by @theadhikarindia to ignite comment debates (max 180 chars, zero em dashes, zero spam emojis). Must force a clear YES/NO or side-pick.',
     },
     instagram_caption: {
       type: Type.STRING,
       description:
-        'Viral-structured Instagram caption (700-1400 chars, strictly under 2000 chars). English for language=en; clean Devanagari Hindi for language=hi (keeping natural acronyms like RBI, UPI, SC, IPL). Line 1 is a scroll-stopping hook. EVERY new sentence starts on a new line. Max 1-2 subtle emojis total, plain • bullets, ends with sharp binary debate CTA + Source + 4-6 hyper-specific hashtags.',
+        'Viral-structured English Instagram caption (700-1400 chars, strictly under 2000 chars). Line 1 is a scroll-stopping hook. EVERY new sentence starts on a new line. Max 1-2 subtle emojis total, plain • bullets, ends with sharp binary debate CTA + Source + 4-6 hyper-specific hashtags.',
     },
   },
   required: [
@@ -495,7 +483,6 @@ const EDITORIAL_SCHEMA = {
     'cta_question',
     'reel_beats',
     'reel_voiceover',
-    'reel_voiceover_tts',
     'opening_comment',
     'instagram_caption',
   ],
@@ -552,7 +539,7 @@ TATVA-BEATING EDITORIAL CRAFT:
 - cta_question (STRICTLY <= 86 CHARS):
   • NEVER ask polite generic questions like "What do you think?". ALWAYS frame a sharp, polarizing 2-sided side-pick people fiercely argue over (e.g. "Should airlines pay ₹10,000 fine for 3-hour delays, YES or NO?" or "Is this fair to middle-class Indians, YES or NO?").
 - opening_comment (STRICTLY <= 180 CHARS, NO EM DASHES):
-  • Provocative, opinion-splitting first comment posted immediately by @theadhikarindia to spark replies (English for language=en; clean Devanagari Hindi for language=hi). Give viewers a clear YES/NO or Side A vs Side B choice.
+  • Provocative, opinion-splitting first comment in English posted immediately by @theadhikarindia to spark replies. Give viewers a clear YES/NO or Side A vs Side B choice.
 - reel_beats (EXACTLY 2 punchy visual beats for a 12–15s fast-cut Reel):
   • Beat 1 (WHAT HAPPENED / THE SHOCK): Core verified action, ruling, or jaw-dropping figure (text <= 62 chars + detail <= 116 chars).
   • Beat 2 (WHY IT MATTERS / THE TWIST): The real consequence for everyday Indians, India globally, or the surprising backstory (text <= 62 chars + detail <= 116 chars).
@@ -579,31 +566,6 @@ TATVA-BEATING EDITORIAL CRAFT:
        • Blank line + 4 to 6 hyper-specific hashtags ONLY (always include #TheAdhikarIndia #IndiaNews + 2-4 exact topic tags; NO spam filler tags).
 
 Return ONLY valid JSON matching the requested schema.`;
-
-const HINDI_HINGLISH_MODE_INSTRUCTION = `STANDALONE HINDI / HINGLISH POST MODE (STRICTLY FOLLOW EVERY SCRIPT RULE):
-You are producing a STANDALONE Hindi/Hinglish Reel for @theadhikarindia designed for maximum Indian mass reach, comments, and shares:
-1. ON-SCREEN TEXT MUST BE NATURAL ROMANIZED HINGLISH (LATIN SCRIPT ONLY, ZERO DEVANAGARI ON SCREEN):
-   - Applies to: headline, highlight_words, subheadline, carousel_slides, reel_beats, cta_question, dm_send_prompt, caption_pointer, visual_card, AND reel_voiceover (used for kinetic on-screen captions).
-   - Write crisp, natural, punchy Indian Hinglish — the way a sharp 25-year-old Delhi/Mumbai creator speaks on Instagram Reels, NOT awkward stiff Google Translate!
-   - Good Hinglish examples:
-     • headline: "DELHI MEIN 10 SAAL PURANI DIESEL CARS SEIZE" / "84% GIG DRIVERS 35 SE KAM UMAR KE" / "AIRLINES PAR AB ₹10,000 FINE?"
-     • subheadline: "Naye order ke baad bina NOC gaadiyan seedhe zabt hongi"
-     • cta_question: "Kya ye naya rule aam aadmi ke saath fair hai, YES ya NO?"
-     • dm_send_prompt: "BHEJO UNKO JO ROZ CAR CHALATE HAIN"
-     • reel_voiceover (26-34 words TOTAL, Roman Hinglish):
-       - hook: "Delhi mein 10 saal purani diesel cars par action shuru!"
-       - what_happened: "Naye order ke mutabik bina valid NOC gaadiyan seedhe seize hongi."
-       - impact: "Isse lakho middle-class families ko bhari nuksan ho sakta hai."
-       - cta: "Kya ye fair hai? YES ya NO, comment karo!"
-2. SPOKEN TTS SCRIPT (reel_voiceover_tts) MUST BE 100% PURE DEVANAGARI HINDI (ZERO LATIN A-Z LETTERS):
-   - NEVER put ANY English/Latin letters (A-Z, a-z) inside reel_voiceover_tts — mixing Latin words like "Cabinet" or "Phase" causes TTS to switch into a Western accent!
-   - Write natural, conversational spoken Hindi (like Aaj Tak / Lallantop / Brut Hindi), and write EVERY unavoidable modern term or acronym strictly in Devanagari script (e.g. "केंद्रीय कैबिनेट ने देश में चिप बनाने की नई योजना को मंजूरी दे दी है।", "आरबीआई", "यूपीआई", "सुप्रीम कोर्ट", "हां या ना, नीचे कमेंट करें!").
-   - Prefer natural Hindi phrasing over awkward English jargon ("मंजूरी दे दी है" instead of "incentives clear किए", "विदेश से मंगाता है" instead of "import करता है", "नई टेक नौकरियां" instead of "tech jobs").
-   - Keep reel_voiceover (on-screen Roman Hinglish kinetic captions) aligned in meaning and pacing with reel_voiceover_tts!
-3. INSTAGRAM DESCRIPTION (instagram_caption) AND opening_comment MUST BE CLEAN DEVANAGARI HINDI:
-   - Write the entire instagram_caption and opening_comment in sharp, conversational Devanagari Hindi (keeping common English acronyms like RBI, UPI, Supreme Court, GST, IPL, YES/NO clean).
-   - Every new sentence on a new line, plain • bullets, bold Devanagari debate question at the end, "Source: <Publication Name>", "रोज़ाना तेज़ और सही खबरों के लिए @theadhikarindia को फॉलो करें।", and 4-6 hashtags including #TheAdhikarIndia #HindiNews #IndiaNews.
-4. ZERO EM DASHES (—) OR EN DASHES (–) anywhere in any field.`;
 
 function smartTruncate(text, maxLen) {
   const cleaned = String(text || '').replace(/\s+/g, ' ').trim();
@@ -653,8 +615,7 @@ function inferSeriesFranchise(rawSeries, article) {
   return 'BIG_STORY';
 }
 
-function normalizeEditorial(parsed, article, { language = 'en' } = {}) {
-  const normalizedLang = String(language || 'en').toLowerCase() === 'hi' ? 'hi' : 'en';
+function normalizeEditorial(parsed, article) {
   const category_tag = sanitizeCategoryTag(parsed.category_tag, article.categoryHint || 'INDIA');
   const series_franchise = inferSeriesFranchise(parsed.series_franchise, article);
   const series_label = SERIES_LABELS[series_franchise] || category_tag;
@@ -788,26 +749,10 @@ function normalizeEditorial(parsed, article, { language = 'en' } = {}) {
       98
     ),
     cta: cleanReelScript(
-      rawVo.cta ||
-        rawVo.beat2_cta ||
-        (normalizedLang === 'hi' ? `${cta_question} Comment karo.` : `${cta_question} Comment YES or NO.`),
+      rawVo.cta || rawVo.beat2_cta || `${cta_question} Comment YES or NO.`,
       68
     ),
   };
-
-  const rawVoTts =
-    parsed.reel_voiceover_tts && typeof parsed.reel_voiceover_tts === 'object'
-      ? parsed.reel_voiceover_tts
-      : {};
-  const reel_voiceover_tts =
-    normalizedLang === 'hi'
-      ? {
-          hook: cleanReelScript(rawVoTts.hook || reel_voiceover.hook, 110),
-          what_happened: cleanReelScript(rawVoTts.what_happened || reel_voiceover.what_happened, 150),
-          impact: cleanReelScript(rawVoTts.impact || reel_voiceover.impact, 150),
-          cta: cleanReelScript(rawVoTts.cta || reel_voiceover.cta, 110),
-        }
-      : { hook: '', what_happened: '', impact: '', cta: '' };
 
   const opening_comment = smartTruncate(
     stripEmDashes(String(parsed.opening_comment || '')).replace(/\s+/g, ' ').trim(),
@@ -815,7 +760,6 @@ function normalizeEditorial(parsed, article, { language = 'en' } = {}) {
   );
 
   return {
-    language: normalizedLang,
     category_tag,
     series_franchise,
     series_label,
@@ -832,7 +776,6 @@ function normalizeEditorial(parsed, article, { language = 'en' } = {}) {
     cta_question,
     reel_beats,
     reel_voiceover,
-    reel_voiceover_tts,
     opening_comment,
     instagram_caption,
   };
@@ -1375,75 +1318,22 @@ export async function selectMostViralCandidates(
   return viralArticles;
 }
 
-const DEVANAGARI_CLEANUP_SCHEMA = {
-  type: Type.OBJECT,
-  properties: {
-    hook: { type: Type.STRING },
-    what_happened: { type: Type.STRING },
-    impact: { type: Type.STRING },
-    cta: { type: Type.STRING },
-  },
-  required: ['hook', 'what_happened', 'impact', 'cta'],
-};
-
-/**
- * Guarantees ZERO Latin (A-Z / a-z) characters leak into Hindi spoken TTS segments,
- * converting any remaining English words, names, or acronyms into phonetic Devanagari
- * so Gemini/Edge TTS never switches into a Western accent mid-Reel.
- */
-async function ensurePureDevanagariTts(ai, ttsObj = {}) {
-  const keys = ['hook', 'what_happened', 'impact', 'cta'];
-  const hasLatin = keys.some((k) => /[A-Za-z]/.test(String(ttsObj[k] || '')));
-  if (!hasLatin) return ttsObj;
-
-  try {
-    console.log('[aiFormatter] Latin chars detected in Hindi TTS script; transliterating to 100% pure Devanagari...');
-    const response = await generateWithFallback(
-      ai,
-      `Convert ALL English/Latin words, names, and acronyms in these 4 Hindi voiceover lines into natural phonetic Devanagari Hindi script. Keep meaning and pacing identical. ZERO A-Z letters allowed in the output!\n\n${JSON.stringify(ttsObj, null, 2)}`,
-      {
-        systemInstruction:
-          'You are a Hindi broadcast pronunciation editor. Output ONLY strict JSON with keys hook, what_happened, impact, cta written in 100% pure Devanagari Hindi (e.g. "Trump" -> "ट्रंप", "precision bombs" -> "प्रिसिजन बम", "RBI" -> "आरबीआई", "Meta" -> "मेटा", "FIR" -> "एफआईआर", "YES" -> "हां", "NO" -> "ना"). NEVER output any A-Z or a-z character.',
-        responseSchema: DEVANAGARI_CLEANUP_SCHEMA,
-        temperature: 0.1,
-        timeoutMs: 15000,
-        maxRounds: 2,
-      }
-    );
-    const cleaned = parseJsonLenient(response.text);
-    const out = {};
-    for (const k of keys) {
-      const val = stripEmDashes(String(cleaned?.[k] || ttsObj[k] || '')).replace(/\s+/g, ' ').trim();
-      out[k] = val;
-    }
-    return out;
-  } catch (err) {
-    console.warn(`[aiFormatter] Devanagari cleanup pass failed (${err.message}); keeping original script for sanitizer.`);
-    return ttsObj;
-  }
-}
-
 /**
  * Formats a raw news article into a grounded, Story-shareable Instagram viral editorial package
  * (Tatva-beating cover headline + gold highlights, 3-4 carousel slides, 2 punchy Reel beats,
- * tight 14-17s 4-part English voiceover, binary debate CTA, and SEO caption).
+ * tight 10.5-13s 4-part English voiceover, binary debate CTA, opening comment, and SEO caption).
  */
-export async function formatEditorialWithGemini(article, { language = 'en' } = {}) {
+export async function formatEditorialWithGemini(article) {
   requireEnv(['GEMINI_API_KEY']);
 
-  const normalizedLang = String(language || 'en').toLowerCase() === 'hi' ? 'hi' : 'en';
   const ai = new GoogleGenAI({ apiKey: config.geminiApiKey });
   const retentionCoachingBlock = await loadRetentionCoachingBlock();
   if (retentionCoachingBlock) {
     console.log('[aiFormatter] Injected live retention & template coaching brief into scriptwriter prompt.');
   }
-  const editorialSystemInstruction = [
-    SYSTEM_INSTRUCTION,
-    normalizedLang === 'hi' ? HINDI_HINGLISH_MODE_INSTRUCTION : '',
-    retentionCoachingBlock || '',
-  ]
-    .filter(Boolean)
-    .join('\n\n');
+  const editorialSystemInstruction = retentionCoachingBlock
+    ? `${SYSTEM_INSTRUCTION}\n\n${retentionCoachingBlock}`
+    : SYSTEM_INSTRUCTION;
 
   const waveNote =
     article.sourceClusterCount >= 2
@@ -1455,13 +1345,7 @@ export async function formatEditorialWithGemini(article, { language = 'en' } = {
 
   const cleanSourceName = String(article.source || 'Indian News Wire').split(' - ')[0].trim();
 
-  const langPromptNote =
-    normalizedLang === 'hi'
-      ? 'TARGET POST LANGUAGE: STANDALONE HINDI/HINGLISH — All on-screen text (headline, beats, cta_question, reel_voiceover) in crisp Romanized Hinglish; reel_voiceover_tts in 100% PURE DEVANAGARI HINDI (ZERO A-Z Latin letters so Aoede voice stays 100% authentic Indian Hindi); instagram_caption & opening_comment in clean Devanagari Hindi.'
-      : 'TARGET POST LANGUAGE: STANDALONE ENGLISH — Pure crisp Indian digital-news English across all fields; leave reel_voiceover_tts fields as empty strings "".';
-
   const basePrompt = [
-    langPromptNote,
     `Source Publication: ${cleanSourceName}`,
     `Pillar / Emotional Trigger: ${article.genre || article.genreHint || 'india'} / ${article.triggerType || 'power_shift'}`,
     `Category Hint: ${article.categoryHint || 'INDIA'}`,
@@ -1471,7 +1355,7 @@ export async function formatEditorialWithGemini(article, { language = 'en' } = {
     `Raw Title: ${article.title}`,
     `Source Summary / Excerpt: ${article.summary || '(No additional summary provided; rely strictly on the raw title.)'}`,
     '',
-    'Generate the strict JSON viral editorial package (headline <= 48 chars strictly matching Raw Title with highlight_words, subheadline <= 76 chars, 3-4 carousel_slides, 2 punchy reel_beats, ultra-tight 4-segment 10.5-13s reel_voiceover [26-34 words total: hook, what_happened, impact, cta], matching reel_voiceover_tts, polarizing binary cta_question, provocative opening_comment, and viral SEO instagram_caption using the clean Source Publication name) following every factual grounding and language rule.',
+    'Generate the strict JSON viral editorial package (headline <= 48 chars strictly matching Raw Title with highlight_words, subheadline <= 76 chars, 3-4 carousel_slides, 2 punchy reel_beats, ultra-tight 4-segment 10.5-13s English reel_voiceover [26-34 words total: hook, what_happened, impact, cta], polarizing binary cta_question, provocative opening_comment, and viral SEO instagram_caption using the clean Source Publication name) following every factual grounding rule.',
   ]
     .filter(Boolean)
     .join('\n');
@@ -1488,7 +1372,7 @@ export async function formatEditorialWithGemini(article, { language = 'en' } = {
       systemInstruction: editorialSystemInstruction,
     });
     const parsed = parseJsonLenient(response.text);
-    const normalized = normalizeEditorial(parsed, article, { language: normalizedLang });
+    const normalized = normalizeEditorial(parsed, article);
     lastResult = normalized;
 
     if (
@@ -1500,9 +1384,6 @@ export async function formatEditorialWithGemini(article, { language = 'en' } = {
       normalized.instagram_caption.length >= 250 &&
       normalized.instagram_caption.length <= 2050
     ) {
-      if (normalizedLang === 'hi') {
-        normalized.reel_voiceover_tts = await ensurePureDevanagariTts(ai, normalized.reel_voiceover_tts);
-      }
       return normalized;
     }
 
@@ -1511,15 +1392,10 @@ export async function formatEditorialWithGemini(article, { language = 'en' } = {
     );
   }
 
-  if (normalizedLang === 'hi') {
-    lastResult.reel_voiceover_tts = await ensurePureDevanagariTts(ai, lastResult.reel_voiceover_tts);
-  }
-
   const clampedHeadline = smartTruncate(lastResult.headline, 48);
   const clampedHighlights = lastResult.highlight_words.filter((w) => clampedHeadline.includes(w));
 
   return {
-    language: lastResult.language,
     category_tag: lastResult.category_tag,
     series_franchise: lastResult.series_franchise,
     series_label: lastResult.series_label,
@@ -1536,7 +1412,6 @@ export async function formatEditorialWithGemini(article, { language = 'en' } = {
     cta_question: lastResult.cta_question,
     reel_beats: lastResult.reel_beats,
     reel_voiceover: lastResult.reel_voiceover,
-    reel_voiceover_tts: lastResult.reel_voiceover_tts,
     opening_comment: lastResult.opening_comment,
     instagram_caption: lastResult.instagram_caption.slice(0, 2000).trim(),
   };

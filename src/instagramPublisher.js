@@ -336,7 +336,7 @@ export async function publishReelToInstagram({ videoPath, coverImagePath, captio
 }
 
 /**
- * Builds a clean, debate-sparking first comment (English for en, Devanagari Hindi for hi).
+ * Builds a clean, debate-sparking opening comment in English.
  */
 export function buildOpeningDebateComment(editorial = {}) {
   const custom = String(editorial?.opening_comment || '')
@@ -352,11 +352,6 @@ export function buildOpeningDebateComment(editorial = {}) {
     .replace(/\s+/g, ' ')
     .trim();
   if (!question) return '';
-
-  const isHindi = String(editorial?.language || 'en').toLowerCase() === 'hi';
-  if (isHindi) {
-    return `आपकी राय क्या है? ${question}\nYES या NO के साथ अपनी वजह नीचे कमेंट में लिखें। हर कमेंट पढ़ रहे हैं।`;
-  }
 
   const isYesNo = /\bYES\s+or\s+NO\??$/i.test(question);
   const promptLine = isYesNo

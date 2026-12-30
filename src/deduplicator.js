@@ -198,21 +198,6 @@ export function getRecentPublishedGenres(store, limit = 6) {
 }
 
 /**
- * Returns the languages ('en' | 'hi') of the last N published posts (most recent last)
- * so auto dual-language mode cleanly alternates standalone English and Hindi/Hinglish posts.
- */
-export function getRecentPublishedLanguages(store, limit = 6) {
-  const entries = store?.posted || [];
-  const langs = [];
-  for (let i = entries.length - 1; i >= 0 && langs.length < limit; i--) {
-    if (entries[i].status === 'published' || !entries[i].status) {
-      langs.push(entries[i].language === 'hi' ? 'hi' : 'en');
-    }
-  }
-  return langs.reverse();
-}
-
-/**
  * Returns minutes elapsed since the most recent published post (or Infinity if none).
  * Pass `{ excludeBreaking: true }` to measure spacing between regular scheduled posts
  * without letting a Breaking Radar alert block the next scheduled Reel/Carousel.
@@ -356,7 +341,6 @@ export async function recordArticle(store, record, filePath = config.postedFile)
     headline: record.headline || '',
     source: record.source || '',
     format: record.format || 'image',
-    language: record.language === 'hi' ? 'hi' : 'en',
     ...(record.engineVersion ? { engineVersion: record.engineVersion } : {}),
     ...(record.genre ? { genre: record.genre } : {}),
     ...(record.seriesFranchise ? { seriesFranchise: record.seriesFranchise } : {}),
