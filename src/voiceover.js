@@ -51,11 +51,11 @@ function runFfmpeg(args, timeoutMs = 45_000) {
 
 function sanitizeForSpeech(text) {
   return String(text || '')
-    .replace(/₹\s*([\d,.]+)\s*(cr|crore|crores)\b/gi, '$1 crore rupees')
-    .replace(/₹\s*([\d,.]+)\s*(lakh|lakhs)\b/gi, '$1 lakh rupees')
-    .replace(/₹\s*([\d,.]+)/g, '$1 rupees')
-    .replace(/\bRs\.?\s*([\d,.]+)\s*(cr|crore|crores)\b/gi, '$1 crore rupees')
-    .replace(/\bRs\.?\s*([\d,.]+)/g, '$1 rupees')
+    .replace(/₹\s*(\d[\d,]*(?:\.\d+)?)\s*(cr|crore|crores)\b/gi, '$1 crore rupees')
+    .replace(/₹\s*(\d[\d,]*(?:\.\d+)?)\s*(lakh|lakhs)\b/gi, '$1 lakh rupees')
+    .replace(/₹\s*(\d[\d,]*(?:\.\d+)?)/g, '$1 rupees')
+    .replace(/\bRs\.?\s*(\d[\d,]*(?:\.\d+)?)\s*(cr|crore|crores)\b/gi, '$1 crore rupees')
+    .replace(/\bRs\.?\s*(\d[\d,]*(?:\.\d+)?)/g, '$1 rupees')
     .replace(/%/g, ' percent')
     .replace(/[•|*_~`#]/g, ' ')
     .replace(/\s+/g, ' ')

@@ -90,13 +90,15 @@ const LEGACY_GENRE_FALLBACK_MAP = {
   geopolitics_world: 'india_geopolitics',
 };
 
-// Weighted pillar quotas (sum = 50) calibrated to live IG Reels reach & share data
+// Weighted pillar quotas (sum = 50) calibrated to ALL 63 live IG Reels (Dec 5-30)
+// Top performers: culture_cinema_creators (810 avg reach, 46% skip), wallet_policy (226), india_geopolitics (172, 53% comp)
+// Weakest: tech_isro_future (56.5 avg reach, 69.6% skip)
 const PILLAR_WEIGHTED_QUOTAS = [
-  ['wallet_policy', 12],
-  ['law_civic_outrage', 11],
-  ['india_geopolitics', 10],
-  ['culture_cinema_creators', 7],
-  ['india_sports_pride', 7],
+  ['wallet_policy', 11],
+  ['culture_cinema_creators', 10],
+  ['india_sports_pride', 9],
+  ['india_geopolitics', 9],
+  ['law_civic_outrage', 8],
   ['tech_isro_future', 3],
 ];
 
@@ -171,12 +173,18 @@ const VIRAL_SELECTOR_SCHEMA = {
 
 const VIRAL_SELECTOR_INSTRUCTION = `You are the Chief Viral Growth Editor for "The Adhikar India" (@theadhikarindia), building India's sharpest, fastest, most shareable independent digital news brand on Instagram (outperforming The Tatva India, Brut India, and Finshots in both emotional punch and factual credibility).
 
-THE STORY-SHARE & CONTROVERSY TEST (YOUR NORTH STAR):
-Before scoring any story >= 7, ask:
-1) "Will a 22-to-32-year-old Indian immediately jump into the comments to argue, pick a side (YES vs NO), or DM this to a WhatsApp/Instagram group?"
-2) "Is there a sharp 50/50 controversy, unfairness, public outrage, corporate/govt clash, or bold verdict that splits opinion?"
-PRIORITIZE CONTROVERSIAL & HIGH-DEBATE STORIES: Actively hunt for polarizing Indian controversies, consumer/wallet unfairness (airlines, banks, fines, taxes, tolls, UPI/SIM rules), shocking court verdicts, celebrity/cinema/cricket rows, workplace/salary/gig clashes, free-speech/censorship battles, and civic accountability failures. Score genuinely polarizing stories 9-10 with trigger_type: "outrage_debate" (while keeping 100% factual credibility and zero unverified defamation).
-If a story is a dry press release with no conflict or emotional tension, score it <= 5 and mark trigger_type: "routine_noise".
+THE STORY-SHARE & BREAKOUT TEST (YOUR NORTH STAR):
+Before scoring any story >= 8, ask:
+1) "Does this have a BIG named person, brand, film, cricket star, landmark court verdict, major national moment, or direct middle-class wallet impact that makes young Indians stop scrolling in 0.5 seconds?"
+2) "Would a 22-to-32-year-old Indian genuinely like, save, or DM this to a friend?"
+PROVEN ACCOUNT WINNERS (prioritize these — they drove every 500–1,260 reach breakout on @theadhikarindia):
+• Major Bollywood / South cinema box-office, controversies & star news (SRK, Rani Mukerji, big OTT/film clashes)
+• Landmark Supreme Court / High Court rulings affecting citizens (NOT routine govt appeal filings)
+• Huge Indian sports pride/drama (Virat Kohli, cricket records, chess, Olympics, historic wins)
+• Major middle-class wallet shocks & consumer news (RBI/UPI/GST/airlines/H-1B/taxes/tolls/salary rules)
+• Big national pride & geopolitical deals (EU/US trade pacts, R-Day/diplomatic milestones, major defence/ISRO wins)
+• Urgent real-world breaking incidents (multi-outlet national waves)
+AVOID partisan politician mudslinging or routine ministry statements — they pull 0 likes and 0 shares. If a story is a dry press release or politician quote with no binding outcome, score it <= 5 and mark trigger_type: "routine_noise".
 
 THE 6 INDIA-FIRST EDITORIAL PILLARS:
 1. india_geopolitics: India on the global stage — diplomacy, trade deals (EU/US/China/Canada), defence, foreign media/Western double standards, global conflicts impacting India, Indian-origin global breakthroughs.
@@ -201,7 +209,7 @@ MANDATORY GATES:
 - HARD REJECT (genre: "irrelevant", trigger_type: "routine_noise", score <= 4):
   1) Any story with NO clear Indian angle or stakes (US-only local crime, WWE, random foreign sports, stock brokerage buy/sell tips).
   2) Generic global tech/cybersecurity/AI filler without massive direct impact on millions of Indian consumers or ISRO (e.g., "Apple security flaw in sophisticated attack", "AI agents showed independent behaviour", routine software updates).
-  3) Dry macro/regulator filler or partisan political mudslinging with NO binding outcome (e.g., "Party X demands Minister answer", "leader writes to PM / slams / hits out / seeks debate", generic draft comments). Only cover political stories when an actual arrest, court order, disqualification, bill passage, or major policy change happened.
+  3) Dry macro/regulator filler, soft requests, or partisan political mudslinging with NO binding outcome (e.g., "Party X demands Minister answer", "Centre asks Meta/X to...", "Politician says X or leave state", "Govt to challenge parole/bail", "leader writes to PM / slams / hits out / seeks debate"). Only cover political stories when an actual arrest, court verdict, disqualification, bill passage, or binding policy rule happened.
   4) Unverified rumors, speculative transfer/contract offers, or third-party reactions to rumors (e.g. "X reacts to Y offer").
   5) Routine sports tournament previews, "X eyes redemption / looks to bounce back", routine bilateral recaps, or minor celebrity gossip/airport looks.
 - PREFER STORIES WITH A CLEAR NAMED PERSON, BRAND, FILM, OR CONCRETE HUMAN FACE/ENTITY (named-person stories outperform faceless institutional topics by >2x).
@@ -500,9 +508,9 @@ STRICT FACTUAL GROUNDING RULES (NON-NEGOTIABLE):
 7. ZERO EM DASHES OR EN DASHES: NEVER use "—" or "–" anywhere in ANY field (headline, subheadline, beats, voiceover, visual_card, cta_question, or instagram_caption). Use commas, colons, periods, or plain hyphens (-) instead.
 
 VISUAL TEMPLATE SELECTION (visual_template + visual_card):
-- HERO_PHOTO (DEFAULT for ~75% of stories): Full-bleed dynamic editorial photo for breaking news, wallet/policy alerts, named-person stories, cinema, and sports. Always prefer HERO_PHOTO unless a story clearly fits SPLIT_CLASH or COURT_CIRCULAR_ZOOM.
+- COURT_CIRCULAR_ZOOM: STRONGLY PREFERRED for every Supreme Court / High Court ruling, MHA notification, or RBI circular with a quotable clause (proven 40.9% skip rate on @theadhikarindia!). Always fill doc_authority, doc_stamp, doc_quote (<= 112 chars), and doc_highlight (verbatim substring of doc_quote <= 56 chars).
 - SPLIT_CLASH: Pick for two-sided geopolitical clashes (India vs US/China/EU), major cricket/sports duos or matchups, or head-to-head rivalries. Always fill split_left_label, split_right_label, and split_badge ("VS", "CLASH", "DUO", or "DEAL").
-- COURT_CIRCULAR_ZOOM: Pick ONLY for landmark Supreme Court / High Court verdicts, MHA notifications, or RBI circulars with a sharp quotable clause. Always fill doc_authority, doc_stamp, doc_quote (<= 112 chars), and doc_highlight (verbatim substring of doc_quote <= 56 chars).
+- HERO_PHOTO (DEFAULT for remaining ~70% of stories): Full-bleed dynamic editorial photo for breaking news, wallet/policy alerts, named-person stories, cinema, and sports.
 
 BRANDED NEWS DESKS (series_franchise):
 - RULE_CHANGE_ALERT: RBI, UPI, SIM/telecom, tax, railway/airline rules, consumer deadlines hitting everyday wallets.
@@ -1222,8 +1230,8 @@ export async function selectMostViralCandidates(
   const viralArticles = [];
 
   const NON_EVENT_NOISE_REGEX =
-    /\beyes?\s+(redemption|comeback|bounce[- ]?back|revenge|strong\s+start)\b|\b(demands?|seeks?)\s+(?:an?\s+)?(?:answer|reply|probe|debate|resignation|apology)\b/i;
-  const COURT_ORDER_REGEX = /\b(supreme\s+court|high\s+court|\bsc\b|\bhc\b|court\s+orders?)\b/i;
+    /\beyes?\s+(redemption|comeback|bounce[- ]?back|revenge|strong\s+start)\b|\b(demands?|seeks?)\s+(?:\S+\s+){0,3}(?:answer|reply|probe|debate|resignation|apology)\b|\b(centre|govt|government|ministry)\s+(asks?|urges?|tells?|writes?\s+to)\s+(?:meta|google|whatsapp|apple|x|twitter|platforms?|states?|firms?)\b|\b(?:govt|government|state)\s+(?:to|plans?\s+to|likely\s+to)\s+challenge\b|\bor\s+leave\s+(?:india|bengal|state|country)\b/i;
+  const COURT_ORDER_REGEX = /\b(supreme\s+court|high\s+court|\bsc\b|\bhc\b|court\s+(?:orders?|rejects?|allows?|quashes?|stays?|rules?|upholds?))\b/i;
 
   for (const item of ranked.sort((a, b) => (b.viral_score || 0) - (a.viral_score || 0))) {
     const idx = Number(item.index);
@@ -1300,19 +1308,18 @@ export async function selectMostViralCandidates(
         ((recentCounts.get(b.genre) || 0) >= 2 ? 1.5 : 0);
       const waveBonusA = (a.sourceClusterCount || 1) >= 2 ? 0.4 : 0;
       const waveBonusB = (b.sourceClusterCount || 1) >= 2 ? 0.4 : 0;
-      // Actively prioritize high-controversy / opinion-splitting debate stories to lift comments & shares
-      const debateBonusA = a.triggerType === 'outrage_debate' ? 0.8 : a.triggerType === 'wallet_shock' ? 0.3 : 0;
-      const debateBonusB = b.triggerType === 'outrage_debate' ? 0.8 : b.triggerType === 'wallet_shock' ? 0.3 : 0;
-      const effA = a.viralScore + waveBonusA + debateBonusA - penA;
-      const effB = b.viralScore + waveBonusB + debateBonusB - penB;
+      // Data-backed trigger weighting from 63 live Reels: national_pride (245 reach, 53% skip, 2.68 score)
+      // and wallet_shock (2.72 score) outperform partisan outrage_debate (154 reach, 2.04 score) & power_shift (90 reach)
+      const triggerAdj = (t) =>
+        t === 'national_pride' ? 0.5 : t === 'wallet_shock' ? 0.3 : t === 'power_shift' ? -0.2 : 0;
+      const effA = a.viralScore + waveBonusA + triggerAdj(a.triggerType) - penA;
+      const effB = b.viralScore + waveBonusB + triggerAdj(b.triggerType) - penB;
       return effB - effA;
     });
   } else if (viralArticles.length > 1) {
-    viralArticles.sort((a, b) => {
-      const debateBonusA = a.triggerType === 'outrage_debate' ? 0.8 : a.triggerType === 'wallet_shock' ? 0.3 : 0;
-      const debateBonusB = b.triggerType === 'outrage_debate' ? 0.8 : b.triggerType === 'wallet_shock' ? 0.3 : 0;
-      return b.viralScore + debateBonusB - (a.viralScore + debateBonusA);
-    });
+    const triggerAdj = (t) =>
+      t === 'national_pride' ? 0.5 : t === 'wallet_shock' ? 0.3 : t === 'power_shift' ? -0.2 : 0;
+    viralArticles.sort((a, b) => b.viralScore + triggerAdj(b.triggerType) - (a.viralScore + triggerAdj(a.triggerType)));
   }
 
   return viralArticles;

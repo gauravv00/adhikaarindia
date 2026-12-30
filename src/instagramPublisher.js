@@ -365,7 +365,7 @@ export function buildOpeningDebateComment(editorial = {}) {
  * POST /{ig-media-id}/comments (requires `instagram_manage_comments` scope).
  * Always catches permission/transient errors so publishing never fails.
  */
-export async function postOpeningComment({ mediaId, message, delayMs = 3000 }) {
+export async function postOpeningComment({ mediaId, message, delayMs = 8000 }) {
   if (!config.enableAutoComment || !mediaId || !message || !config.igAccessToken) {
     return { commentId: null, skipped: true };
   }

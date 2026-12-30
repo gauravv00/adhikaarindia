@@ -1,9 +1,8 @@
 name: Auto News Publisher (The Adhikar India)
 
 on:
-  # Triggered on 3 peak-reach IST daily windows via cron-job.org (GitHub native cron is delayed/dropped on free tier):
-  #   1:30 PM IST (08:00 UTC) | 6:30 PM IST (13:00 UTC) | 9:00 PM IST (15:30 UTC)
-  #   (Moved 8:30 AM IST slot to 6:30 PM IST after analytics showed Midday/Night avg 265 reach vs Morning 136 reach)
+  # Triggered on 2 peak-reach IST daily windows via cron-job.org (quality > volume during cold-start):
+  #   1:30 PM IST (08:00 UTC) | 8:30 PM IST (15:00 UTC)  -> IST cron: "30 13,20 * * *" | UTC cron: "0 8,15 * * *"
   workflow_dispatch:
     inputs:
       max_posts:
@@ -95,12 +94,13 @@ jobs:
           POST_FORMAT: ${{ github.event.inputs.post_format || vars.POST_FORMAT || 'reel' }}
           CAROUSEL_UNLOCK_FOLLOWERS: ${{ vars.CAROUSEL_UNLOCK_FOLLOWERS || '3000' }}
           FORCE_PUBLISH: ${{ github.event.inputs.force_publish == true || github.event.inputs.force_publish == 'true' }}
-          MIN_POST_INTERVAL_MINUTES: ${{ vars.MIN_POST_INTERVAL_MINUTES || '110' }}
+          MIN_POST_INTERVAL_MINUTES: ${{ vars.MIN_POST_INTERVAL_MINUTES || '180' }}
           MIN_BREAKING_BEFORE_SCHEDULED_MINUTES: ${{ vars.MIN_BREAKING_BEFORE_SCHEDULED_MINUTES || '90' }}
-          MAX_TOTAL_POSTS_PER_DAY: ${{ vars.MAX_TOTAL_POSTS_PER_DAY || '4' }}
+          MIN_VIRAL_SCORE: ${{ vars.MIN_VIRAL_SCORE || '8' }}
+          MAX_TOTAL_POSTS_PER_DAY: ${{ vars.MAX_TOTAL_POSTS_PER_DAY || '2' }}
           MAX_CONSECUTIVE_REELS: ${{ vars.MAX_CONSECUTIVE_REELS || '999' }}
           MAX_CONSECUTIVE_CAROUSELS: ${{ vars.MAX_CONSECUTIVE_CAROUSELS || '1' }}
-          MAX_CONSECUTIVE_SAME_GENRE: ${{ vars.MAX_CONSECUTIVE_SAME_GENRE || '2' }}
+          MAX_CONSECUTIVE_SAME_GENRE: ${{ vars.MAX_CONSECUTIVE_SAME_GENRE || '1' }}
           TOPIC_COOLDOWN_HOURS: ${{ vars.TOPIC_COOLDOWN_HOURS || '120' }}
           ENABLE_GOOGLE_TRENDS: ${{ vars.ENABLE_GOOGLE_TRENDS || 'true' }}
           REEL_DURATION_SEC: ${{ vars.REEL_DURATION_SEC || '12' }}
