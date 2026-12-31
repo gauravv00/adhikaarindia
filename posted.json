@@ -3594,6 +3594,36 @@
       "youtubeVideoId": "E_FVfbIS76A",
       "youtubeUrl": "https://www.youtube.com/shorts/E_FVfbIS76A",
       "postedAt": "2026-12-31T09:52:39.794Z"
+    },
+    {
+      "url": "https://sports.ndtv.com/cricket/india-hosts-usa-among-5-teams-to-secure-direct-qualification-in-mens-cricket-event-at-la-olympics-12535526#publisher=newsstand",
+      "normalizedUrl": "sports.ndtv.com/cricket/india-hosts-usa-among-5-teams-to-secure-direct-qualification-in-mens-cricket-event-at-la-olympics-12535526",
+      "title": "India, Hosts USA Among 5 Teams To Secure Direct Qualification In Men's Cricket Event At LA Olympics",
+      "headline": "INDIA QUALIFIES FOR CRICKET AT LA OLYMPICS",
+      "source": "NDTV - Sports",
+      "format": "reel",
+      "engineVersion": "v2",
+      "genre": "india_sports_pride",
+      "seriesFranchise": "SPORTS_PRIDE",
+      "hookArchetype": "pride_milestone",
+      "visualTemplate": "HERO_PHOTO",
+      "triggerType": "national_pride",
+      "viralScore": 9,
+      "reelDurationSec": 9.81,
+      "distinctPhotoCount": 1,
+      "voiceoverProvider": "gemini",
+      "voiceoverModel": "gemini-3.8-flash-lite-tts",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": false,
+      "formatReason": "Explicit format override (reel).",
+      "publishHourIst": 20,
+      "topicKey": "india-la-olympics-cricket",
+      "status": "published",
+      "instagramMediaId": "17888218686629071",
+      "openingCommentId": "18126207535986109",
+      "youtubeVideoId": "OPwIzL0SLvU",
+      "youtubeUrl": "https://www.youtube.com/shorts/OPwIzL0SLvU",
+      "postedAt": "2026-12-31T15:02:54.233Z"
     }
   ]
 }
