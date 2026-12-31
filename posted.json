@@ -3562,6 +3562,38 @@
         "privacyStatus": "public",
         "lastChecked": "2026-12-31T08:17:05.222Z"
       }
+    },
+    {
+      "url": "https://www.hindustantimes.com/india-news/amit-shah-speaks-to-jammu-kashmir-cm-omar-abdullah-as-massive-avalanche-in-gurez-claims-several-lives-news-101798709290269.html",
+      "normalizedUrl": "hindustantimes.com/india-news/amit-shah-speaks-to-jammu-kashmir-cm-omar-abdullah-as-massive-avalanche-in-gurez-claims-several-lives-news-101798709290269.html",
+      "title": "Amit Shah speaks to J&K CM Omar Abdullah after massive avalanche hits Gurez village",
+      "headline": "AMIT SHAH SPEAKS TO OMAR ABDULLAH ON GUREZ",
+      "source": "Hindustan Times - India",
+      "format": "reel",
+      "engineVersion": "v2",
+      "genre": "law_civic_outrage",
+      "seriesFranchise": "BIG_STORY",
+      "hookArchetype": "entity_stakes",
+      "visualTemplate": "HERO_PHOTO",
+      "triggerType": "national_pride",
+      "viralScore": 8,
+      "reelDurationSec": 11.84,
+      "distinctPhotoCount": 1,
+      "voiceoverProvider": "gemini",
+      "voiceoverModel": "gemini-3.8-flash-tts+gemini-3.8-flash-lite-tts+gemini-3.1-flash-tts-preview",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": false,
+      "formatReason": "Tier-1 Breaking Radar (WAVE:5x outlets in 19m)",
+      "isBreaking": true,
+      "waveOutlets": 5,
+      "publishHourIst": 15,
+      "topicKey": "jk-avalanche-gurez",
+      "status": "published",
+      "instagramMediaId": "18106668086190904",
+      "openingCommentId": "18188654992439160",
+      "youtubeVideoId": "E_FVfbIS76A",
+      "youtubeUrl": "https://www.youtube.com/shorts/E_FVfbIS76A",
+      "postedAt": "2026-12-31T09:52:39.794Z"
     }
   ]
 }
