@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T08:18:06.565Z",
+  "generatedAt": "2026-12-31T08:17:05.388Z",
   "accountFollowers": 11,
   "accountMediaCount": 144,
   "totalPublished": 103,
@@ -441,8 +441,8 @@
   },
   "youtubeSummary": {
     "totalShortsTracked": 21,
-    "totalViews": 77,
-    "avgViews": 3.67,
+    "totalViews": 80,
+    "avgViews": 3.81,
     "totalLikes": 5,
     "totalComments": 0,
     "topShorts": [
@@ -451,7 +451,7 @@
         "youtubeVideoId": "XNFjihPwMdc",
         "youtubeUrl": "https://www.youtube.com/shorts/XNFjihPwMdc",
         "visualTemplate": "HERO_PHOTO",
-        "views": 34,
+        "views": 35,
         "likes": 1,
         "comments": 0,
         "privacyStatus": "public"
@@ -481,7 +481,7 @@
         "youtubeVideoId": "gk3oXXBBQDs",
         "youtubeUrl": "https://www.youtube.com/shorts/gk3oXXBBQDs",
         "visualTemplate": "COURT_CIRCULAR_ZOOM",
-        "views": 7,
+        "views": 8,
         "likes": 0,
         "comments": 0,
         "privacyStatus": "public"
@@ -497,34 +497,6 @@
         "privacyStatus": "public"
       }
     ]
-  },
-  "languageComparison": {
-    "en": {
-      "posts": 60,
-      "qualifiedPosts": 59,
-      "avgReach": 197.45,
-      "avgLikes": 1.13,
-      "avgComments": 0,
-      "avgShares": 0.17,
-      "avgSaved": 0.07,
-      "avgEngagementScore": 2.45,
-      "avgWatchTimeMs": 5590.67,
-      "avgSkipRatePct": 58.45,
-      "avgCompletionPct": 37.48
-    },
-    "hi": {
-      "posts": 3,
-      "qualifiedPosts": 3,
-      "avgReach": 120.67,
-      "avgLikes": 0,
-      "avgComments": 0,
-      "avgShares": 0,
-      "avgSaved": 0,
-      "avgEngagementScore": 1.99,
-      "avgWatchTimeMs": 4407.67,
-      "avgSkipRatePct": 57.53,
-      "avgCompletionPct": 33.79
-    }
   },
   "formatComparison": {
     "reel": {
