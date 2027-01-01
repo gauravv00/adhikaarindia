@@ -1,27 +1,15 @@
 {
-  "generatedAt": "2026-12-31T08:17:05.388Z",
+  "generatedAt": "2027-01-01T08:44:42.347Z",
   "accountFollowers": 11,
-  "accountMediaCount": 144,
-  "totalPublished": 103,
-  "analyzedPosts": 95,
-  "v2ReelsAnalyzed": 35,
+  "accountMediaCount": 140,
+  "totalPublished": 105,
+  "analyzedPosts": 97,
+  "v2ReelsAnalyzed": 37,
   "minQualifiedReach": 25,
   "minReliableReach": 50,
   "scoringFormula": "rate = ((shares*4 + saved*3 + comments*2 + likes) / (reach + 200)) * 100; score = rate + (reach >= 25 ? 1.5*log10(reach/10) + reelRetentionBonus : 0)",
-  "formatInsight": "Reels strongly dominate discovery (192.44 avg reach, ~108.72x vs Carousels at 1.77 avg reach; score 2.43 vs 0.08). Default to \"reel\" and reserve \"carousel\" only for rare high-save multi-point explainers.",
+  "formatInsight": "Reels strongly dominate discovery (188.44 avg reach, ~106.46x vs Carousels at 1.77 avg reach; score 2.42 vs 0.08). Default to \"reel\" and reserve \"carousel\" only for rare high-save multi-point explainers.",
   "topGenres": [
-    {
-      "genre": "india_sports_pride",
-      "posts": 12,
-      "qualifiedPosts": 12,
-      "avgEngagementScore": 2.48,
-      "avgEngagementRate": 0.38,
-      "avgReach": 115.92,
-      "avgShares": 0.08,
-      "avgSaved": 0,
-      "avgLikes": 0.83,
-      "avgComments": 0
-    },
     {
       "genre": "culture_cinema_creators",
       "posts": 3,
@@ -33,6 +21,18 @@
       "avgSaved": 0,
       "avgLikes": 2.67,
       "avgComments": 0
+    },
+    {
+      "genre": "india_sports_pride",
+      "posts": 13,
+      "qualifiedPosts": 12,
+      "avgEngagementScore": 2.39,
+      "avgEngagementRate": 0.45,
+      "avgReach": 108.38,
+      "avgShares": 0.08,
+      "avgSaved": 0,
+      "avgLikes": 0.85,
+      "avgComments": 0.08
     },
     {
       "genre": "wallet_policy",
@@ -72,15 +72,15 @@
     },
     {
       "genre": "law_civic_outrage",
-      "posts": 19,
-      "qualifiedPosts": 15,
-      "avgEngagementScore": 1.93,
-      "avgEngagementRate": 0.31,
-      "avgReach": 136.79,
-      "avgShares": 0.32,
+      "posts": 20,
+      "qualifiedPosts": 16,
+      "avgEngagementScore": 1.98,
+      "avgEngagementRate": 0.34,
+      "avgReach": 135.1,
+      "avgShares": 0.3,
       "avgSaved": 0,
-      "avgLikes": 0.74,
-      "avgComments": 0
+      "avgLikes": 0.75,
+      "avgComments": 0.05
     },
     {
       "genre": "tech_isro_future",
@@ -110,15 +110,15 @@
     },
     {
       "trigger_type": "national_pride",
-      "posts": 12,
-      "qualifiedPosts": 12,
-      "avgEngagementScore": 2.68,
-      "avgEngagementRate": 0.42,
-      "avgReach": 244.83,
-      "avgShares": 0.17,
-      "avgSaved": 0.08,
-      "avgLikes": 1.42,
-      "avgComments": 0
+      "posts": 14,
+      "qualifiedPosts": 13,
+      "avgEngagementScore": 2.61,
+      "avgEngagementRate": 0.53,
+      "avgReach": 218.5,
+      "avgShares": 0.14,
+      "avgSaved": 0.07,
+      "avgLikes": 1.36,
+      "avgComments": 0.14
     },
     {
       "trigger_type": "controversy",
@@ -183,28 +183,28 @@
   ],
   "topSeriesFranchises": [
     {
-      "series_franchise": "SPORTS_PRIDE",
-      "posts": 7,
-      "qualifiedPosts": 7,
-      "avgEngagementScore": 2.47,
-      "avgEngagementRate": 0.37,
-      "avgReach": 120.57,
-      "avgShares": 0.14,
+      "series_franchise": "BIG_STORY",
+      "posts": 14,
+      "qualifiedPosts": 13,
+      "avgEngagementScore": 2.5,
+      "avgEngagementRate": 0.53,
+      "avgReach": 162.64,
+      "avgShares": 0.5,
       "avgSaved": 0,
-      "avgLikes": 0.57,
-      "avgComments": 0
+      "avgLikes": 0.93,
+      "avgComments": 0.07
     },
     {
-      "series_franchise": "BIG_STORY",
-      "posts": 13,
-      "qualifiedPosts": 12,
-      "avgEngagementScore": 2.46,
+      "series_franchise": "SPORTS_PRIDE",
+      "posts": 8,
+      "qualifiedPosts": 7,
+      "avgEngagementScore": 2.34,
       "avgEngagementRate": 0.49,
-      "avgReach": 167.23,
-      "avgShares": 0.54,
+      "avgReach": 107.75,
+      "avgShares": 0.13,
       "avgSaved": 0,
-      "avgLikes": 0.92,
-      "avgComments": 0
+      "avgLikes": 0.63,
+      "avgComments": 0.13
     },
     {
       "series_franchise": "KNOW_YOUR_ADHIKAR",
@@ -258,15 +258,15 @@
     },
     {
       "hook_archetype": "pride_milestone",
-      "posts": 6,
+      "posts": 7,
       "qualifiedPosts": 6,
-      "avgEngagementScore": 2.53,
-      "avgEngagementRate": 0.54,
-      "avgReach": 109.17,
-      "avgShares": 0.17,
-      "avgSaved": 0.17,
-      "avgLikes": 0.5,
-      "avgComments": 0
+      "avgEngagementScore": 2.37,
+      "avgEngagementRate": 0.66,
+      "avgReach": 96.14,
+      "avgShares": 0.14,
+      "avgSaved": 0.14,
+      "avgLikes": 0.57,
+      "avgComments": 0.14
     },
     {
       "hook_archetype": "power_clash",
@@ -282,15 +282,15 @@
     },
     {
       "hook_archetype": "entity_stakes",
-      "posts": 9,
-      "qualifiedPosts": 8,
-      "avgEngagementScore": 2.13,
-      "avgEngagementRate": 0.47,
-      "avgReach": 80.89,
-      "avgShares": 0.33,
+      "posts": 10,
+      "qualifiedPosts": 9,
+      "avgEngagementScore": 2.22,
+      "avgEngagementRate": 0.53,
+      "avgReach": 83.1,
+      "avgShares": 0.3,
       "avgSaved": 0,
-      "avgLikes": 0.11,
-      "avgComments": 0
+      "avgLikes": 0.2,
+      "avgComments": 0.1
     },
     {
       "hook_archetype": "verdict_turn",
@@ -324,23 +324,23 @@
       "qualifiedPosts": 1,
       "avgEngagementScore": 2.06,
       "avgReach": 123,
-      "avgWatchTimeMs": 4821,
+      "avgWatchTimeMs": 4805,
       "avgSkipRatePct": 40.9,
-      "avgCompletionPct": 36.69,
+      "avgCompletionPct": 36.57,
       "avgShares": 0,
       "avgSaved": 0
     },
     {
       "visual_template": "HERO_PHOTO",
-      "posts": 29,
-      "qualifiedPosts": 28,
-      "avgEngagementScore": 2.39,
-      "avgReach": 141.38,
-      "avgWatchTimeMs": 5651,
-      "avgSkipRatePct": 58.32,
-      "avgCompletionPct": 38.36,
-      "avgShares": 0.28,
-      "avgSaved": 0.07
+      "posts": 25,
+      "qualifiedPosts": 24,
+      "avgEngagementScore": 2.61,
+      "avgReach": 149.56,
+      "avgWatchTimeMs": 5909.04,
+      "avgSkipRatePct": 57.82,
+      "avgCompletionPct": 40.42,
+      "avgShares": 0.32,
+      "avgSaved": 0.08
     },
     {
       "visual_template": "KINETIC_STAT",
@@ -358,10 +358,10 @@
   "retentionCoaching": {
     "active": true,
     "minV2ReelsRequired": 15,
-    "v2ReelsAnalyzed": 35,
-    "avgV2SkipRatePct": 59.25,
-    "avgV2WatchTimeMs": 5372.76,
-    "avgV2CompletionPct": 36.45,
+    "v2ReelsAnalyzed": 37,
+    "avgV2SkipRatePct": 58.23,
+    "avgV2WatchTimeMs": 5625.79,
+    "avgV2CompletionPct": 38.14,
     "winners": [
       {
         "headline": "VIRAT KOHLI OFFERED $50 MILLION BY PSL TEAM",
@@ -394,7 +394,7 @@
         "visualTemplate": "COURT_CIRCULAR_ZOOM",
         "reach": 123,
         "skipRatePct": 40.9,
-        "watchTimeSec": 4.82,
+        "watchTimeSec": 4.8,
         "shares": 0,
         "saved": 0,
         "score": 2.06
@@ -414,18 +414,6 @@
         "score": 2.09
       },
       {
-        "headline": "NCPCR TO REGULATE SOCIAL MEDIA FOR CHILDREN",
-        "seriesFranchise": "BIG_STORY",
-        "hookArchetype": "citizen_warning",
-        "visualTemplate": "HERO_PHOTO",
-        "reach": 61,
-        "skipRatePct": 81,
-        "watchTimeSec": 2.24,
-        "shares": 0,
-        "saved": 0,
-        "score": 1.41
-      },
-      {
         "headline": "APPLE SECURITY FLAW IN SOPHISTICATED ATTACK",
         "seriesFranchise": "RULE_CHANGE_ALERT",
         "hookArchetype": "entity_stakes",
@@ -436,13 +424,25 @@
         "shares": 0,
         "saved": 0,
         "score": 1.46
+      },
+      {
+        "headline": "73 LAKH NAMES DROPPED IN TELANGANA ROLL",
+        "seriesFranchise": "RULE_CHANGE_ALERT",
+        "hookArchetype": "stat_shock",
+        "visualTemplate": "KINETIC_STAT",
+        "reach": 42,
+        "skipRatePct": 75,
+        "watchTimeSec": 2.33,
+        "shares": 0,
+        "saved": 0,
+        "score": 1.16
       }
     ]
   },
   "youtubeSummary": {
-    "totalShortsTracked": 21,
-    "totalViews": 80,
-    "avgViews": 3.81,
+    "totalShortsTracked": 23,
+    "totalViews": 84,
+    "avgViews": 3.65,
     "totalLikes": 5,
     "totalComments": 0,
     "topShorts": [
@@ -471,7 +471,7 @@
         "youtubeVideoId": "XguGpZpmjQU",
         "youtubeUrl": "https://www.youtube.com/shorts/XguGpZpmjQU",
         "visualTemplate": "HERO_PHOTO",
-        "views": 8,
+        "views": 9,
         "likes": 0,
         "comments": 0,
         "privacyStatus": "public"
@@ -500,19 +500,19 @@
   },
   "formatComparison": {
     "reel": {
-      "posts": 64,
-      "qualifiedPosts": 63,
-      "avgReach": 192.44,
+      "posts": 66,
+      "qualifiedPosts": 64,
+      "avgReach": 188.44,
       "avgSaved": 0.06,
-      "avgShares": 0.16,
+      "avgShares": 0.15,
       "avgLikes": 1.08,
-      "avgComments": 0,
-      "avgEngagementRate": 0.35,
-      "avgEngagementScore": 2.43,
-      "avgPlays": 228.36,
-      "avgWatchTimeMs": 5526.14,
-      "avgSkipRatePct": 58.35,
-      "avgCompletionPct": 37.43,
+      "avgComments": 0.03,
+      "avgEngagementRate": 0.37,
+      "avgEngagementScore": 2.42,
+      "avgPlays": 223.61,
+      "avgWatchTimeMs": 5485.68,
+      "avgSkipRatePct": 58.53,
+      "avgCompletionPct": 37.47,
       "avgRewatchRatio": 1.19
     },
     "carousel": {
@@ -539,11 +539,11 @@
     }
   },
   "viralScoreCalibration": {
-    "calibratedPosts": 57,
-    "excludedLowReachPosts": 13,
+    "calibratedPosts": 58,
+    "excludedLowReachPosts": 14,
     "pearsonCorrelation": 0.03,
     "highScoreAvgEngagement": 2.51,
-    "midScoreAvgEngagement": 2.45,
+    "midScoreAvgEngagement": 2.47,
     "byPredictedScore": [
       {
         "viralScore": 10,
@@ -565,12 +565,12 @@
       },
       {
         "viralScore": 8,
-        "posts": 26,
-        "avgEngagementScore": 2.49,
-        "avgEngagementRate": 0.4,
-        "avgReach": 181.62,
+        "posts": 27,
+        "avgEngagementScore": 2.51,
+        "avgEngagementRate": 0.42,
+        "avgReach": 178.7,
         "avgShares": 0.19,
-        "avgSaved": 0.08
+        "avgSaved": 0.07
       },
       {
         "viralScore": 7,
@@ -582,7 +582,7 @@
         "avgSaved": 0.14
       }
     ],
-    "insight": "Well-calibrated on reach-qualified posts: 9-10 picks average 2.51 score vs 2.45 for 7-8 picks (r=0.03) (13 low-reach post(s) excluded)."
+    "insight": "Well-calibrated on reach-qualified posts: 9-10 picks average 2.51 score vs 2.47 for 7-8 picks (r=0.03) (14 low-reach post(s) excluded)."
   },
   "topPosts": [
     {
