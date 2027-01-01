@@ -3676,6 +3676,38 @@
         "privacyStatus": "public",
         "lastChecked": "2027-01-01T08:44:42.142Z"
       }
+    },
+    {
+      "url": "https://www.hindustantimes.com/india-news/look-forward-to-advancing-shared-aspirations-for-peace-modi-on-bangladesh-pm-s-new-year-wish-101798809161579.html",
+      "normalizedUrl": "hindustantimes.com/india-news/look-forward-to-advancing-shared-aspirations-for-peace-modi-on-bangladesh-pm-s-new-year-wish-101798809161579.html",
+      "title": "PM Modi replies to Tarique Rahman's call for reset in ties: 'Shared aspirations for peace'",
+      "headline": "MODI & TARIQUE RAHMAN RESET INDIA TIES",
+      "source": "Hindustan Times - India",
+      "format": "reel",
+      "engineVersion": "v2",
+      "genre": "india_geopolitics",
+      "seriesFranchise": "INDIA_POWER_PLAY",
+      "hookArchetype": "power_clash",
+      "visualTemplate": "HERO_PHOTO",
+      "triggerType": "power_shift",
+      "viralScore": 8,
+      "reelDurationSec": 13.08,
+      "distinctPhotoCount": 1,
+      "voiceoverProvider": "gemini",
+      "voiceoverModel": "gemini-3.8-flash-tts",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": false,
+      "formatReason": "Tier-1 Breaking Radar (WAVE:4x outlets in 52m)",
+      "isBreaking": true,
+      "waveOutlets": 4,
+      "publishHourIst": 19,
+      "topicKey": "india-bangladesh-reset",
+      "status": "published",
+      "instagramMediaId": "18036093263864086",
+      "openingCommentId": "17922302331558877",
+      "youtubeVideoId": "uQR6kkH-u00",
+      "youtubeUrl": "https://www.youtube.com/shorts/uQR6kkH-u00",
+      "postedAt": "2027-01-01T14:12:13.193Z"
     }
   ]
 }
