@@ -3708,6 +3708,36 @@
       "youtubeVideoId": "uQR6kkH-u00",
       "youtubeUrl": "https://www.youtube.com/shorts/uQR6kkH-u00",
       "postedAt": "2027-01-01T14:12:13.193Z"
+    },
+    {
+      "url": "https://www.livemint.com/news/world/indian-national-killed-in-dubai-in-nad-al-sheba-area-in-us-iran-war-as-debris-falls-who-was-he-still-not-known-11798869420608.html",
+      "normalizedUrl": "livemint.com/news/world/indian-national-killed-in-dubai-in-nad-al-sheba-area-in-us-iran-war-as-debris-falls-who-was-he-still-not-known-11798869420608.html",
+      "title": "Indian national killed in Dubai in Nad Al Sheba area in US-Iran war as debris falls - who was he? Still not known",
+      "headline": "INDIAN KILLED IN DUBAI BY MISSILE DEBRIS",
+      "source": "LiveMint - News",
+      "format": "reel",
+      "engineVersion": "v2",
+      "genre": "wallet_policy",
+      "seriesFranchise": "BIG_STORY",
+      "hookArchetype": "entity_stakes",
+      "visualTemplate": "HERO_PHOTO",
+      "triggerType": "wallet_shock",
+      "viralScore": 9,
+      "reelDurationSec": 11.39,
+      "distinctPhotoCount": 1,
+      "voiceoverProvider": "gemini",
+      "voiceoverModel": "gemini-3.8-flash-tts",
+      "voiceoverVoice": "Aoede",
+      "hasActionableChecklist": false,
+      "formatReason": "Explicit format override (reel).",
+      "publishHourIst": 13,
+      "topicKey": "indian-killed-dubai",
+      "status": "published",
+      "instagramMediaId": "18032594942930711",
+      "openingCommentId": "18661471771048535",
+      "youtubeVideoId": "88f063Kxk-8",
+      "youtubeUrl": "https://www.youtube.com/shorts/88f063Kxk-8",
+      "postedAt": "2027-01-02T08:03:05.306Z"
     }
   ]
 }
